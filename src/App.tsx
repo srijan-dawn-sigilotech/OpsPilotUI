@@ -1,10 +1,14 @@
-import React from 'react'
-import OpsPilotBrand from "./pages/index"
-
+// import React from 'react'
+import MainLayout from './layouts/MainLayout'
+import LoginForm from './pages/sign-in'
+import { Routers } from './router/Routers'
 function OpsPilot() {
   return (
     <div>
-      <OpsPilotBrand/>
+      {/* <Header/> */}
+    <Routers/>
+      {/* <Navbar/> */}
+      {/* <MainLayout/> */}
     </div>
   )
 }
