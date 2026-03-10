@@ -1,4 +1,7 @@
 export const ROUTES={
     login:"/login",
-    home:"/"
+    home:"/",
+    myRunbook:"/myrunbook",
+    tasks:"/task",
+    settings:"/settings"
 }

@@ -1,18 +1,21 @@
 import React from 'react'
-import { Outlet,Navigate } from 'react-router-dom'
+import { Outlet,Navigate, useLocation } from 'react-router-dom'
 import { ROUTES } from '../routes/Routes'
-import { useAuth } from '../hooks/UseAuth';
+import { useAuth } from '../UseAuthhooks/UseAuth';
+import { RouteConfig } from '../routes/RouteConfig';
 
 export default function ProtectedRoutes  ()  {
-      const { isAuthenticated } = useAuth();
-    
+    const {role, isAuthenticated } = useAuth();
+    const location=useLocation();
+
 
     if (!isAuthenticated){
         return <Navigate to={ROUTES.login} replace/>
     }
-    else{
-        return <Outlet/>
+    const routefind=RouteConfig.find(r=>r.path===location.pathname)
+    if(routefind && !routefind?.roles.includes(role)){
+        return <Navigate to={ROUTES.home}/>
     }
-
+    return <Outlet/>
   }
 

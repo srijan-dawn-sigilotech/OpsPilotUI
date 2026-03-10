@@ -1,14 +1,12 @@
 // import React from 'react'
-import MainLayout from './layouts/MainLayout'
-import LoginForm from './pages/sign-in'
+import HeroSection from './components/HeroSection/HeroSection'
 import { Routers } from './router/Routers'
+
 function OpsPilot() {
   return (
     <div>
-      {/* <Header/> */}
-    <Routers/>
-      {/* <Navbar/> */}
-      {/* <MainLayout/> */}
+          <Routers/>
+      {/* <HeroSection/> */}
     </div>
   )
 }

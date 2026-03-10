@@ -1,13 +1,18 @@
 import { Outlet } from "react-router-dom";
-import Header from "../components/Header";
+import Header from "../components/Header/Header";
 import Navbar from "../components/NavBarComponent/Navbar";
 
 const MainLayout = () => {
   return (
     <>
-      <div className="flex w-screen">
+      <div className="flex ">
         <Navbar/>
-        <Header/>
+        <div className="grid w-full">
+          <Header/>
+          <main className="flex-1 overflow-y-auto px-5 py-5 h-[90vh]">
+            <Outlet/>
+          </main>
+        </div>
       </div>
     </>
   );

@@ -44,13 +44,13 @@ export default function LoginForm() {
 
    try {
       const user = await loginService( email, password )
-      console.log("Response:", user);
       const role_name = user.data.user.role
       const accessToken = user.data.access_token;
-      console.log(user.data.user.role)
+      const user_name = user.data.user.username
  
       localStorage.setItem("API_token", JSON.stringify(accessToken));
       localStorage.setItem("role_person",JSON.stringify(role_name));
+      localStorage.setItem("UserName",JSON.stringify(user_name));
 
       setSnackBarMessage("Login successfull")
       setOpenSnackbar(true);

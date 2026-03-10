@@ -4,6 +4,9 @@ import { ROUTES } from "../routes/Routes";
 import Home from "../pages/home";
 import ProtectedRoutes from "./ProtectedRoutes";
 import LoginForm from "../pages/sign-in";
+import Settings from "../pages/settingsUser/Settings";
+import MyTask from "../pages/myTask/MyTask";
+import MyRunbook from "../pages/myRunbook"
 
 export function Routers(){
     return(
@@ -14,6 +17,9 @@ export function Routers(){
         <Route element={<ProtectedRoutes/>}>
             <Route element={<MainLayout/>}>
                 <Route path={ROUTES.home} element={<Home/>}/>
+                <Route path={ROUTES.myRunbook} element={<MyRunbook/>}/>
+                <Route path={ROUTES.settings} element={<Settings/>}/>
+                <Route path={ROUTES.tasks} element={<MyTask/>}/> 
             </Route>
         </Route>
        </Routes>
