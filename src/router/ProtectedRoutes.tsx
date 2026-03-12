@@ -7,7 +7,7 @@ import { RouteConfig } from '../routes/RouteConfig';
 export default function ProtectedRoutes  ()  {
     const {role, isAuthenticated } = useAuth();
     const location=useLocation();
-
+    
 
     if (!isAuthenticated){
         return <Navigate to={ROUTES.login} replace/>

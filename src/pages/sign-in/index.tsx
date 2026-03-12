@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   Box,
   Paper,
@@ -15,56 +15,71 @@ import LockOpenIcon from "@mui/icons-material/LockOpen";
 import LockOutlineIcon from "@mui/icons-material/LockOutline";
 import VisibilityOffIcon from "@mui/icons-material/VisibilityOff";
 import RemoveRedEyeIcon from "@mui/icons-material/RemoveRedEye";
-import Snackbar from '@mui/material/Snackbar';
+import Snackbar from "@mui/material/Snackbar";
 import type { SlideProps } from "@mui/material/Slide";
-import CancelIcon from '@mui/icons-material/Cancel';
+import CancelIcon from "@mui/icons-material/Cancel";
 import { useNavigate } from "react-router-dom";
-import {loginService} from "../../services/login"
-
-
+import { companyLogin, loginService } from "../../services/login";
+import NotificationAppSnackbar from "../../components/UI/NotificationAppSnackbar";
+import { ROUTES } from "../../routes/Routes";
+import ArrowRightAltIcon from "@mui/icons-material/ArrowRightAlt";
+import axios from "axios";
 
 export default function LoginForm() {
-  const navigate=useNavigate();
+  const navigate = useNavigate();
   const [showPassword, setShowPassword] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [openSnackbar, setOpenSnackbar] = useState(false);
-  const [isSuccess,setIsSuccess]=useState(true)
-  const [snackBarMessage, setSnackBarMessage]=useState("")
+  const [isSuccess, setIsSuccess] = useState(true);
+  const [snackBarMessage, setSnackBarMessage] = useState("");
+
+
+   useEffect(() => {
+    if (openSnackbar && isSuccess) {
+          navigate(ROUTES.home);
+    }
+  }, [openSnackbar, isSuccess,navigate]);
   
 
-  function SlideTransition(props: SlideProps) {
-  return <Slide {...props} direction="right" />;
-}
+  // function SlideTransition(props: SlideProps) {
+  //   return <Slide {...props} direction="right" />;
+  // }
 
-  const handleSubmit = async (
-    e: React.FormEvent<HTMLFormElement>
-  ) => {
-     e.preventDefault();
+  const handleForgetPassword = () => navigate(ROUTES.setPassword);
+  const handleCompanyOnBoard = () => navigate(ROUTES.onBoarding);
 
-   try {
-      const user = await loginService( email, password )
-      const role_name = user.data.user.role
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+
+    try {
+      const user = await loginService({email:email,password:password});
+    
+      const role_name = user.data.user.role;
       const accessToken = user.data.access_token;
-      const user_name = user.data.user.username
- 
+      const user_name = user.data.user.username;
+      
       localStorage.setItem("API_token", JSON.stringify(accessToken));
-      localStorage.setItem("role_person",JSON.stringify(role_name));
-      localStorage.setItem("UserName",JSON.stringify(user_name));
-
-      setSnackBarMessage("Login successfull")
+      localStorage.setItem("role_person", JSON.stringify(role_name));
+      localStorage.setItem("UserName", JSON.stringify(user_name));
+      setSnackBarMessage("Login successfull");
       setOpenSnackbar(true);
       setIsSuccess(true);
-      setTimeout(() => {
-          navigate("/");
-        }, 1000);
-    }
-      
-     catch (error:any) {
-      setSnackBarMessage("Login Failed")
+    
+
+    } 
+    catch (error: unknown ) {
+      setSnackBarMessage("Login Failed");
       setOpenSnackbar(true);
-      setIsSuccess(false)
-      console.error("Error:", error.response?.data || error.message);
+      setIsSuccess(false);
+      if(axios.isAxiosError(error)){
+        console.log(error.response?.data)
+      }
+      if(error instanceof Error){
+        console.error("Error:", error.message)
+      }else {
+        console.error('Unexpected error:', error)
+      }
     }
   };
 
@@ -123,9 +138,7 @@ export default function LoginForm() {
                 endAdornment: (
                   <InputAdornment position="end">
                     <IconButton
-                      onClick={() =>
-                        setShowPassword((prev) => !prev)
-                      }
+                      onClick={() => setShowPassword((prev) => !prev)}
                       edge="end"
                     >
                       {showPassword ? (
@@ -152,32 +165,51 @@ export default function LoginForm() {
           <Button
             fullWidth
             sx={{ mt: 1, textTransform: "none" }}
+            onClick={() => handleForgetPassword()}
           >
             Forgot password?
+          </Button>
+
+          <Button fullWidth
+            sx={{textTransform: 'none'}}
+            onClick={handleCompanyOnBoard}
+          >
+            <Box>Company Onboarding</Box>
+            <ArrowRightAltIcon />
           </Button>
         </form>
       </Paper>
 
-      <Snackbar
+      <NotificationAppSnackbar openSnackbar={openSnackbar} onClose={()=>setOpenSnackbar(false)} messageSnackBar={snackBarMessage} backgroundcolor={isSuccess?"rgba(46, 125, 50, 0.95)": "rgba(211, 47, 47, 0.95)"} icon={isSuccess?CheckCircleOutlineIcon:CancelIcon} />
+
+      {/* <Snackbar
         open={openSnackbar}
         autoHideDuration={5000}
         onClose={() => setOpenSnackbar(false)}
         slots={{
-          transition:SlideTransition
+          transition: SlideTransition,
         }}
         message={
           <Box display="flex" alignItems="center" gap={1}>
-              {isSuccess?
-                <CheckCircleOutlineIcon fontSize="small"/>:<CancelIcon fontSize="small"/>}{snackBarMessage}
+            {isSuccess ? (
+              <CheckCircleOutlineIcon fontSize="small" />
+            ) : (
+              <CancelIcon fontSize="small" />
+            )}
+            {snackBarMessage}
           </Box>
         }
         anchorOrigin={{ vertical: "bottom", horizontal: "left" }}
         slotProps={{
-          content:{ sx: {
-            backgroundColor:isSuccess? "rgba(46, 125, 50, 0.95)": "rgba(211, 47, 47, 0.95)",
-          },}
+          content: {
+            sx: {
+              backgroundColor: isSuccess
+                ? "rgba(46, 125, 50, 0.95)"
+                : "rgba(211, 47, 47, 0.95)",
+            },
+          },
         }}
-      />
+      /> */}
     </Box>
   );
 }

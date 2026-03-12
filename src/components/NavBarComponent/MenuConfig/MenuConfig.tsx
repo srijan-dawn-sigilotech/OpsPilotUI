@@ -5,6 +5,7 @@ import {
   SettingsOutlined
 
 } from "@mui/icons-material";
+import SupervisedUserCircleIcon from '@mui/icons-material/SupervisedUserCircle';
 
 import { ROUTES } from "../../../routes/Routes";
 import { ROLES } from "../../../constants/roles";
@@ -49,6 +50,14 @@ export const menuConfig = [
     label: "Settings",
     icon: SettingsOutlined,
     path: ROUTES.settings,
+    roles: [ROLES.COMMANDER,ROLES.OPERATOR,ROLES.MANAGER],
+    
+  },
+  {
+    index:5,
+    label: "User Onboarding",
+    icon: SupervisedUserCircleIcon,
+    path: ROUTES.userOnBoarding,
     roles: [ROLES.COMMANDER,ROLES.OPERATOR,ROLES.MANAGER],
     
   }

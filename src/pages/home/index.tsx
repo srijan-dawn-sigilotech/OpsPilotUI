@@ -1,4 +1,3 @@
-import React from 'react'
 import HeroSection from '../../components/HeroSection/HeroSection'
 import { useAuth } from '../../UseAuthhooks/UseAuth'
 
@@ -8,7 +7,9 @@ const Home = () => {
   return (
     <>
       <HeroSection primaryLabel='Welcome Back, 'secondaryLabel='Manage all the Runbook available on the platform' userName={name}/>
+
     </>
+    // "Hello World"
   )
 }
 

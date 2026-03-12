@@ -1,7 +1,10 @@
 export const ROUTES={
-    login:"/login",
-    home:"/",
+    login:"/",
+    home:"/home",
     myRunbook:"/myrunbook",
     tasks:"/task",
-    settings:"/settings"
+    settings:"/settings",
+    setPassword: '/setPassword',
+    onBoarding: '/companyOnBoarding',
+    userOnBoarding:'/userOnBoarding',
 }

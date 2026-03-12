@@ -9,7 +9,7 @@ const MainLayout = () => {
         <Navbar/>
         <div className="grid w-full">
           <Header/>
-          <main className="flex-1 overflow-y-auto px-5 py-5 h-[90vh]">
+          <main className="flex-1 overflow-y-auto px-5 py-5 h-[90vh] bg-[#f5f5f5]">
             <Outlet/>
           </main>
         </div>
