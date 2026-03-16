@@ -12,14 +12,15 @@ import LockOutlineIcon from "@mui/icons-material/LockOutline";
 import VisibilityOffIcon from "@mui/icons-material/VisibilityOff";
 import RemoveRedEyeIcon from "@mui/icons-material/RemoveRedEye";
 import CancelIcon from '@mui/icons-material/Cancel';
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import {InputTextField} from "../../../components/UI/InputFields";
 import NotificationAppSnackbar from "../../../components/UI/NotificationAppSnackbar";
+import { resetPassword } from "../../../services/login";
+import { ROUTES } from "../../../routes/Routes";
 
 
 
 export default function ChangePasswordForm() {
-  // const navigate=useNavigate();
   const [showPassword, setShowPassword] = useState(false);
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
@@ -27,16 +28,39 @@ export default function ChangePasswordForm() {
   const [openSnackbar, setOpenSnackbar] = useState(false);
   const [isSuccess,setIsSuccess]=useState(true)
   const [snackBarMessage, setSnackBarMessage]=useState("")
-  
 
-  const handleSubmit = async (
-    e: React.FormEvent<HTMLFormElement>
-  ) => {
-     e.preventDefault();
-    console.log(PasswordDetails)
-   setSnackBarMessage("Login Successfull")
-   setIsSuccess(true);
-  };
+  const location = useLocation();
+  const userId = location.state?.userId;
+  const navigate = useNavigate();
+
+const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+  e.preventDefault();
+
+  try {
+    // 1. Call the service with the ID and the form details
+    const res = await resetPassword({
+      oldPassword: PasswordDetails.oldPass,
+      newPassword: PasswordDetails.newPass,
+      retypePassword: PasswordDetails.confirmPass,
+    });
+
+      
+    // 2. Handle Success
+    setSnackBarMessage("Password set successfully! 🚀");
+    setIsSuccess(true);
+    
+    // Optional: Redirect after success
+    setTimeout(() => navigate(ROUTES.home), 2000);
+
+  } catch (error: any) {
+    // 3. Handle Errors (like weak password or expired session)
+    const message = error.response?.data?.message || "Something went wrong";
+    setSnackBarMessage(message);
+    setIsSuccess(false);
+    console.error("Reset Password Error:", error);
+  }
+};
+
 
   return (
     <Box

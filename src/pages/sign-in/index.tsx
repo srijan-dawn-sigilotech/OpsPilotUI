@@ -35,13 +35,17 @@ export default function LoginForm() {
   const [openSnackbar, setOpenSnackbar] = useState(false);
   const [isSuccess, setIsSuccess] = useState(true);
   const [snackBarMessage, setSnackBarMessage] = useState("");
+  const [resetRequired, setResetRequired] = useState("");
 
 
    useEffect(() => {
-    if (openSnackbar && isSuccess) {
+    if (resetRequired) {
+      navigate(ROUTES.setPassword)
+    }
+    else if (openSnackbar && isSuccess && !resetRequired) {
           navigate(ROUTES.home);
     }
-  }, [openSnackbar, isSuccess,navigate]);
+  }, [openSnackbar, isSuccess, resetRequired, navigate]);
   
 
   // function SlideTransition(props: SlideProps) {
@@ -58,6 +62,7 @@ export default function LoginForm() {
       const user = await loginService({email:email,password:password});
   
       const accessToken = user.data.access_token;
+      setResetRequired(user.data.resetRequired)
 
       setToken(accessToken);
 
