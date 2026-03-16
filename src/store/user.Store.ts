@@ -5,7 +5,7 @@
 
 
 
-  
+
 //   return {
 //     token,
 //     role,
@@ -17,30 +17,43 @@
 import { useEffect, useState } from "react";
 import { meService } from "../services/login";
 import { useAuthStore } from "./AuthStore";
+import { useLocation, useNavigate } from "react-router-dom";
+import { ROUTES } from "../routes/Routes";
 
- 
-type User={
-    username: string;
-    role: string;
+
+type User = {
+  username: string;
+  role: string;
+  userId?: number;
 }
 
-export const useStore =()=>{
-  const[user,setUser]=useState<User|null>(null);
-  const token=useAuthStore((state)=>state.token);
+export const useStore = () => {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const [user, setUser] = useState<User | null>(null);
+  const token = useAuthStore((state) => state.token);
+  const userId = location.state?.userId;
+  
+  
+  useEffect(() => {
+    if (!token) {
+      console.log(userId);
+      
+      navigate(ROUTES.setPassword, {
+        state: { userId: Number(userId) }
+      })
+    };
 
-useEffect(()=>{
-  if (!token) return;
-
-  const fetchUser=async ()=>{
-      const res=await meService();
+    const fetchUser = async () => {
+      const res = await meService();
       setUser(res.data);
 
-  }
-  fetchUser();
-    
-},[token])
+    }
+    fetchUser();
+
+  }, [token])
 
 
-return user;
-  
+  return user;
+
 }
