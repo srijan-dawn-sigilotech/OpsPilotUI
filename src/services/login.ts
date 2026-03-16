@@ -32,4 +32,8 @@ export const userRegister = async (data: userRegisterType) => {
   return await axiosClient().post("auth/register", data);
 };
 
+export const meService=()=>{
+  return axiosClient().get("auth/me");
+}
+
 

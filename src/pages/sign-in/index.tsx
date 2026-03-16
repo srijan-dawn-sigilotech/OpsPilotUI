@@ -7,7 +7,6 @@ import {
   Button,
   IconButton,
   InputAdornment,
-  Slide,
 } from "@mui/material";
 import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
 import PersonIcon from "@mui/icons-material/Person";
@@ -15,18 +14,21 @@ import LockOpenIcon from "@mui/icons-material/LockOpen";
 import LockOutlineIcon from "@mui/icons-material/LockOutline";
 import VisibilityOffIcon from "@mui/icons-material/VisibilityOff";
 import RemoveRedEyeIcon from "@mui/icons-material/RemoveRedEye";
-import Snackbar from "@mui/material/Snackbar";
-import type { SlideProps } from "@mui/material/Slide";
 import CancelIcon from "@mui/icons-material/Cancel";
 import { useNavigate } from "react-router-dom";
-import { companyLogin, loginService } from "../../services/login";
+import { loginService } from "../../services/login";
 import NotificationAppSnackbar from "../../components/UI/NotificationAppSnackbar";
 import { ROUTES } from "../../routes/Routes";
 import ArrowRightAltIcon from "@mui/icons-material/ArrowRightAlt";
 import axios from "axios";
+import { useAuthStore } from "../../store/AuthStore";
 
 export default function LoginForm() {
   const navigate = useNavigate();
+
+  const setToken = useAuthStore((state) => state.setToken);
+ 
+
   const [showPassword, setShowPassword] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -54,14 +56,11 @@ export default function LoginForm() {
 
     try {
       const user = await loginService({email:email,password:password});
-    
-      const role_name = user.data.user.role;
+  
       const accessToken = user.data.access_token;
-      const user_name = user.data.user.username;
-      
-      localStorage.setItem("API_token", JSON.stringify(accessToken));
-      localStorage.setItem("role_person", JSON.stringify(role_name));
-      localStorage.setItem("UserName", JSON.stringify(user_name));
+
+      setToken(accessToken);
+
       setSnackBarMessage("Login successfull");
       setOpenSnackbar(true);
       setIsSuccess(true);

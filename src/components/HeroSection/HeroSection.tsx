@@ -1,5 +1,4 @@
-import { Box, Container, Typography } from '@mui/material'
-import React from 'react'
+import { Box, Typography } from '@mui/material'
 import HomeCards from '../UI/HomeCards'
 import { ImportContactsTwoTone } from '@mui/icons-material'
 import MoreHorizTwoToneIcon from '@mui/icons-material/MoreHorizTwoTone';

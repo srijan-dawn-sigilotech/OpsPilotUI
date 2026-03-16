@@ -1,41 +1,20 @@
 import axios from "axios";
-import { getFromLocalStorage } from "../utils/localstorage";
-import { AUTH_TOKEN } from "../constants/constants";
+import { useAuthStore } from "../store/AuthStore";
 
-// const axiosInstance = axios.create({
-//   baseURL: "http://localhost:3002",
-//   headers: {
-//     "Content-Type": "application/json",
-//   },
-// });
 
 const defaultAxiosClient = axios.create({
     baseURL: import.meta.env.VITE_BACKEND_URI
 })
 
-
-const getToken = () => {
-  const token = localStorage.getItem("API_token");
-
-  if (!token) return null;
-
-  try {
-    return JSON.parse(token);
-  } catch {
-    return null;
-  }
-};
-
-
+  
 export const axiosClient = (headers = {}) => {
     defaultAxiosClient.defaults.headers.common = {
         ...defaultAxiosClient.defaults.headers.common,
         ...headers,
     };
     defaultAxiosClient.defaults.headers.common['Content-Type'] = 'application/json';
-    // const token: any = getFromLocalStorage(AUTH_TOKEN)
-    const token = getFromLocalStorage<{ accessToken: string }>("API_token");
-    console.log(token);
+   
+    const token = useAuthStore.getState().token;
     
     if (token) {
         defaultAxiosClient.defaults.headers.common['Authorization'] = `Bearer ${token}`
