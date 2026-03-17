@@ -3,8 +3,6 @@ import {
   Paper,
   Typography,
   Button,
-  InputAdornment,
-  IconButton,
 } from "@mui/material";
 import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
 import PersonIcon from "@mui/icons-material/Person";
@@ -29,10 +27,10 @@ export default function LoginForm() {
   const {
     control,
     handleSubmit,
-    formState: { errors },
+    // formState: { errors },
   } = useForm();
 
-  const [showPassword, setShowPassword] = useState(false);
+  const [showPassword, _setShowPassword] = useState(false);
   // const [email, setEmail] = useState("");
   // const [password, setPassword] = useState("");
   const [openSnackbar, setOpenSnackbar] = useState(false);

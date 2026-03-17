@@ -104,7 +104,7 @@ export function FormInput({
           )}
         </InputLabel>
       )}
-      <FormControl fullWidth {...props}>
+      <FormControl fullWidth sx={{ mb:2 }} {...props}>
         {children}
         <FormHelperText>{errorMsg}</FormHelperText>
       </FormControl>
@@ -228,6 +228,70 @@ export function FormInputTextV2({
         inputRef={field.ref}
         onChange={onChange}
       />
+    </FormInput>
+  );
+}
+
+export function FormInputSelectV2({
+  id,
+  name,
+  control,
+  rules,
+  label,
+  required,
+  menus,
+  defaultLabel,
+  errorMsg = "",
+  noColon = false,
+  bold = false,
+  isHidden,
+}: any) {
+  const fieldName = id ?? name ?? "field";
+
+  const {
+    field,
+    fieldState: { invalid, error },
+  } = useController({
+    name: fieldName,
+    control,
+    rules,
+  });
+
+  if (error?.type === "required") {
+    error.message = "Please fill out this required field";
+  }
+
+  if (isHidden) return <></>;
+
+  return (
+    <FormInput
+      id={id}
+      name={field.name}
+      defaultLabel={defaultLabel}
+      label={label}
+      error={invalid}
+      noColon={noColon}
+      errorMsg={errorMsg || error?.message}
+      required={required}
+      bold={bold}
+    >
+      <Select
+        {...field}
+        fullWidth
+        size="small"
+        displayEmpty
+        value={field.value || ""}
+      >
+        <MenuItem value="" disabled>
+          Select {label}
+        </MenuItem>
+
+        {menus.map((item: string) => (
+          <MenuItem key={item} value={item}>
+            {item}
+          </MenuItem>
+        ))}
+      </Select>
     </FormInput>
   );
 }
