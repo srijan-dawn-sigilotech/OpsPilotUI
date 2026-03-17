@@ -1,34 +1,71 @@
 
-import { NotificationsOutlined,Person } from '@mui/icons-material';
-import { useStore } from '../../store/user.Store';
-
+import {
+  Box,
+  TextField,
+  IconButton,
+  Typography,
+  Avatar,
+} from "@mui/material";
+import { NotificationsOutlined, Person } from "@mui/icons-material";
+import { useStore } from "../../store/user.Store";
 
 const Header = () => {
-    // const {role,name}=useAuth();
-    const userDetails=useStore();
-   
-  return (
-    <>
-    
-        <div className='flex justify-between h-18.5 items-center border-b border-[#E4E4E4] w-full'>
-            <div className='w-92.5 h-11 pl-8 rounded-lg'>
-                <input type="text"  className='border border-stone-300 text-stone-600 focus:outline-none h-full w-full rounded-lg p-4 ' placeholder='Search' /></div>
-                    <div className='flex gap-3 pr-14 '> 
-                        <div className='flex justify-center items-center bg-[#F2F4F7] p-1 rounded-xl h-11 w-11 mt-1'><NotificationsOutlined sx={{color:'gray'}}/></div>
-                    <div className='flex gap-2'>
-                        <div className='flex justify-center items-center  bg-[#F2F4F7] p-1 rounded-full h-11 w-11 mt-1'>
-                            <Person height={24} width={24} sx={{color:'#708090'}}/>
-                           
-                        </div>
-                        <div className=''>
-                            <div className='text-xl font-medium capitalize '>{userDetails?.user?.username}</div>
-                            <div className='text-gray-600 capitalize'>{userDetails?.user?.role}</div>
-                        </div>
-                    </div>
-                    </div>
-        </div>
-    </>
-  )
-}
+  const userDetails = useStore();
 
-export default Header
+  return (
+    <Box
+      display="flex"
+      justifyContent="space-between"
+      alignItems="center"
+      borderBottom="1px solid #E4E4E4"
+      width="100%"
+      height="74px"
+      px={4}
+    >
+      {/* Search */}
+      <Box width="370px">
+        <TextField
+          fullWidth
+          placeholder="Search"
+          variant="outlined"
+          size="small"
+        />
+      </Box>
+
+      {/* Right Section */}
+      <Box display="flex" alignItems="center" gap={2}>
+        
+        {/* Notification */}
+        <IconButton
+          sx={{
+            backgroundColor: "#F2F4F7",
+            width: 44,
+            height: 44,
+            borderRadius: "12px",
+          }}
+        >
+          <NotificationsOutlined sx={{ color: "gray" }} />
+        </IconButton>
+
+        {/* Profile */}
+        <Box display="flex" alignItems="center" gap={1} sx={{}}>
+          <Avatar sx={{ bgcolor: "#F2F4F7", color: "#708090", height:45, width:45 }}>
+            <Person />
+          </Avatar>
+
+          <Box>
+            <Typography fontSize="18px" fontWeight={500} textTransform="capitalize">
+              {userDetails?.username}
+            </Typography>
+
+            <Typography color="gray" textTransform="capitalize">
+              {userDetails?.role}
+            </Typography>
+          </Box>
+        </Box>
+      </Box>
+    </Box>
+  );
+};
+
+export default Header;

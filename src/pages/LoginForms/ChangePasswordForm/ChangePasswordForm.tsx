@@ -12,11 +12,12 @@ import LockOutlineIcon from "@mui/icons-material/LockOutline";
 import VisibilityOffIcon from "@mui/icons-material/VisibilityOff";
 import RemoveRedEyeIcon from "@mui/icons-material/RemoveRedEye";
 import CancelIcon from '@mui/icons-material/Cancel';
-import { useLocation, useNavigate } from "react-router-dom";
+import {  useNavigate } from "react-router-dom";
 import {InputTextField} from "../../../components/UI/InputFields";
 import NotificationAppSnackbar from "../../../components/UI/NotificationAppSnackbar";
 import { resetPassword } from "../../../services/login";
 import { ROUTES } from "../../../routes/Routes";
+import axios from "axios";
 
 
 
@@ -29,8 +30,8 @@ export default function ChangePasswordForm() {
   const [isSuccess,setIsSuccess]=useState(true)
   const [snackBarMessage, setSnackBarMessage]=useState("")
 
-  const location = useLocation();
-  const userId = location.state?.userId;
+  // const location = useLocation();
+  //  const userId = location.state?.userId;
   const navigate = useNavigate();
 
 const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -38,7 +39,7 @@ const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
 
   try {
     // 1. Call the service with the ID and the form details
-    const res = await resetPassword({
+     await resetPassword({
       oldPassword: PasswordDetails.oldPass,
       newPassword: PasswordDetails.newPass,
       retypePassword: PasswordDetails.confirmPass,
@@ -46,16 +47,17 @@ const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
 
       
     // 2. Handle Success
-    setSnackBarMessage("Password set successfully! 🚀");
+    setSnackBarMessage("Password set successfully! ");
     setIsSuccess(true);
     
     // Optional: Redirect after success
     setTimeout(() => navigate(ROUTES.home), 2000);
 
-  } catch (error: any) {
-    // 3. Handle Errors (like weak password or expired session)
-    const message = error.response?.data?.message || "Something went wrong";
-    setSnackBarMessage(message);
+  } catch (error: unknown) {
+    if(axios.isAxiosError(error)){
+        console.error(error)
+    }
+    setSnackBarMessage("Wrong Password");
     setIsSuccess(false);
     console.error("Reset Password Error:", error);
   }

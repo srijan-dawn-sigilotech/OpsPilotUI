@@ -43,7 +43,7 @@ export default function LoginForm() {
       navigate(ROUTES.setPassword)
     }
     else if (openSnackbar && isSuccess && !resetRequired) {
-          navigate(ROUTES.home);
+          navigate(ROUTES.userOnBoarding);
     }
   }, [openSnackbar, isSuccess, resetRequired, navigate]);
   
@@ -97,7 +97,7 @@ export default function LoginForm() {
     >
       <Paper elevation={6} sx={{ width: 400, p: 4, borderRadius: 3 }}>
         <Typography variant="h5" fontWeight={600} textAlign="center" mb={3}>
-          OpsPilot
+          Riyaso
         </Typography>
 
         <form onSubmit={handleSubmit}>
