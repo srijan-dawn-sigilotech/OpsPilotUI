@@ -1,20 +1,15 @@
-import React, { useEffect, useState } from "react";
 import {
   Box,
   Paper,
   Typography,
-  TextField,
   Button,
-  IconButton,
   InputAdornment,
+  IconButton,
 } from "@mui/material";
 import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
 import PersonIcon from "@mui/icons-material/Person";
-import LockOpenIcon from "@mui/icons-material/LockOpen";
-import LockOutlineIcon from "@mui/icons-material/LockOutline";
-import VisibilityOffIcon from "@mui/icons-material/VisibilityOff";
-import RemoveRedEyeIcon from "@mui/icons-material/RemoveRedEye";
 import CancelIcon from "@mui/icons-material/Cancel";
+import LockIcon from '@mui/icons-material/Lock';
 import { useNavigate } from "react-router-dom";
 import { loginService } from "../../services/login";
 import NotificationAppSnackbar from "../../components/UI/NotificationAppSnackbar";
@@ -22,16 +17,24 @@ import { ROUTES } from "../../routes/Routes";
 import ArrowRightAltIcon from "@mui/icons-material/ArrowRightAlt";
 import axios from "axios";
 import { useAuthStore } from "../../store/AuthStore";
+import { FormInputTextV2 } from "../../components/UI/InputFields";
+import { useForm } from "react-hook-form";
+import { useState, useEffect } from "react";
+
 
 export default function LoginForm() {
   const navigate = useNavigate();
-
   const setToken = useAuthStore((state) => state.setToken);
- 
+
+  const {
+    control,
+    handleSubmit,
+    formState: { errors },
+  } = useForm();
 
   const [showPassword, setShowPassword] = useState(false);
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  // const [email, setEmail] = useState("");
+  // const [password, setPassword] = useState("");
   const [openSnackbar, setOpenSnackbar] = useState(false);
   const [isSuccess, setIsSuccess] = useState(true);
   const [snackBarMessage, setSnackBarMessage] = useState("");
@@ -46,38 +49,28 @@ export default function LoginForm() {
           navigate(ROUTES.userOnBoarding);
     }
   }, [openSnackbar, isSuccess, resetRequired, navigate]);
-  
-
-  // function SlideTransition(props: SlideProps) {
-  //   return <Slide {...props} direction="right" />;
-  // }
 
   const handleForgetPassword = () => navigate(ROUTES.setPassword);
   const handleCompanyOnBoard = () => navigate(ROUTES.onBoarding);
 
-  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
+  const onSubmitHandler = async (data: any) => {
+    // e.preventDefault();
 
     try {
-      const user = await loginService({email:email,password:password});
-  
+      const user = await loginService({email:data.email, password:data.password});
+      setSnackBarMessage(user?.data?.message);
       const accessToken = user.data.access_token;
       setResetRequired(user.data.resetRequired)
-
       setToken(accessToken);
-
-      setSnackBarMessage("Login successfull");
       setOpenSnackbar(true);
       setIsSuccess(true);
-    
-
     } 
     catch (error: unknown ) {
-      setSnackBarMessage("Login Failed");
       setOpenSnackbar(true);
       setIsSuccess(false);
       if(axios.isAxiosError(error)){
         console.log(error.response?.data)
+        setSnackBarMessage(error.response?.data?.message);
       }
       if(error instanceof Error){
         console.error("Error:", error.message)
@@ -100,61 +93,29 @@ export default function LoginForm() {
           Riyaso
         </Typography>
 
-        <form onSubmit={handleSubmit}>
-          {/* ================= Username ================= */}
-          <TextField
-            fullWidth
-            label="Email"
+        <form onSubmit={handleSubmit((data: any) => onSubmitHandler(data))}>
+          <FormInputTextV2
+            control={control}
+            name="email"
             type="email"
-            margin="normal"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            slotProps={{
-              input: {
-                startAdornment: (
-                  <InputAdornment position="start">
-                    <PersonIcon color="primary" />
-                  </InputAdornment>
-                ),
-              },
-            }}
+            label="Email"
+            noColon
+            placeholder="Enter your email"
+            rules={{ required: "Please enter email" }}
+            required
+            labelIcon={<PersonIcon color="primary" />}
           />
 
-          {/* ================= Password ================= */}
-          <TextField
-            fullWidth
-            label="Password"
+          <FormInputTextV2
+            control={control}
+            name="password"
             type={showPassword ? "text" : "password"}
-            margin="normal"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            slotProps={{
-              input: {
-                startAdornment: (
-                  <InputAdornment position="start">
-                    {showPassword ? (
-                      <LockOpenIcon color="primary" />
-                    ) : (
-                      <LockOutlineIcon color="primary" />
-                    )}
-                  </InputAdornment>
-                ),
-                endAdornment: (
-                  <InputAdornment position="end">
-                    <IconButton
-                      onClick={() => setShowPassword((prev) => !prev)}
-                      edge="end"
-                    >
-                      {showPassword ? (
-                        <RemoveRedEyeIcon color="primary" />
-                      ) : (
-                        <VisibilityOffIcon color="primary" />
-                      )}
-                    </IconButton>
-                  </InputAdornment>
-                ),
-              },
-            }}
+            label="Password"
+            noColon
+            placeholder="Enter your password"
+            rules={{ required: "Please enter password" }}
+            required
+            labelIcon={<LockIcon color="primary" />}
           />
 
           <Button
