@@ -19,18 +19,19 @@ import { meService } from "../services/login";
 import { useAuthStore } from "./AuthStore";
 import { useLocation, useNavigate } from "react-router-dom";
 import { ROUTES } from "../routes/Routes";
+import type { Role } from "../constants/roles";
 
 
-type User = {
+type user = {
   username: string;
-  role: string;
+  role: Role;
   userId?: number;
 }
 
 export const useStore = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const [user, setUser] = useState<User | null>(null);
+  const [user, setUser] = useState<user | null>(null);
   const token = useAuthStore((state) => state.token);
   const userId = location.state?.userId;
   
@@ -46,12 +47,12 @@ export const useStore = () => {
 
     const fetchUser = async () => {
       const res = await meService();
-      setUser(res.data);
+      setUser(res.data.user);
 
     }
     fetchUser();
 
-  }, [token])
+  }, [token,navigate,userId])
 
 
   return user;

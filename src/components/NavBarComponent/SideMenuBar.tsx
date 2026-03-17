@@ -201,9 +201,9 @@ import ListItemIcon from '@mui/material/ListItemIcon';
 import ListItemText from '@mui/material/ListItemText';
 
 import { menuConfig } from './MenuConfig/MenuConfig';
-import { SettingsOutlined } from '@mui/icons-material';
-import { ROUTES } from '../../routes/Routes';
-import { href, NavLink } from 'react-router-dom';
+
+import {NavLink } from 'react-router-dom';
+import { useStore } from '../../store/user.Store';
 
 const drawerWidth = 240;
 
@@ -260,13 +260,19 @@ const Drawer = styled(MuiDrawer, { shouldForwardProp: (prop) => prop !== 'open' 
 );
 
 export default function MiniDrawer() {
-  const [open, setOpen] = React.useState(false);
+  const [open, setOpen] = React.useState(true);
 
 
   const handleDrawerToggle = () => {
   setOpen((prev) => !prev);
   console.log(open)
 };
+
+const userDetails=useStore();
+const userRole: string | undefined = userDetails?.role;
+const filteredMenu = menuConfig.filter(menu =>
+  menu.roles.includes(userRole as string)
+);
 
   return (
     
@@ -287,7 +293,7 @@ export default function MiniDrawer() {
               <Box className="w-10 h-7 rounded-md bg-linear-to-r from-lime-400 to-emerald-400 " />
               {
                 open===false?<Typography></Typography>: <Typography variant="h6" className="font-semibold" sx={{color:'white'}} >
-              OpsPilot
+              Riyaso
             </Typography>
               }
              
@@ -306,7 +312,7 @@ export default function MiniDrawer() {
             {/* <Divider /> */}
 
             <List>
-              {menuConfig.map((menu) => (
+              {filteredMenu.map((menu) => (
                 <NavLink to={menu.path}>
                 <ListItem  disablePadding sx={{ display: 'block',color:'white' }}>
                   <ListItemButton

@@ -6,7 +6,7 @@ import MoreHorizTwoToneIcon from '@mui/icons-material/MoreHorizTwoTone';
 interface HeroSectionProp{
     primaryLabel:string,
     secondaryLabel:string,
-    userName:string
+    userName:string|undefined
 }
 
 const HeroSection = ({primaryLabel,secondaryLabel,userName}:HeroSectionProp) => {

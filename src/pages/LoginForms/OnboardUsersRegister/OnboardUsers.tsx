@@ -1,22 +1,22 @@
-import React, { useEffect, useState } from "react";
+import React, {  useState } from "react";
 import {
   Box,
   Paper,
   Typography,
-  Button,
-  Snackbar
+  Button
 
 } from "@mui/material";
 import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
 import PersonIcon from "@mui/icons-material/Person";
 import CancelIcon from '@mui/icons-material/Cancel';
-import { useNavigate } from "react-router-dom";
+// import { useNavigate } from "react-router-dom";
 import ApartmentRoundedIcon from '@mui/icons-material/ApartmentRounded';
 import {InputSelect, InputTextField} from "../../../components/UI/InputFields";
 import NotificationAppSnackbar from "../../../components/UI/NotificationAppSnackbar";
-import { companyLogin, userRegister } from "../../../services/login";
-import axios, { isAxiosError } from "axios";
-import { ROUTES } from "../../../routes/Routes";
+import {userRegister } from "../../../services/login";
+import axios from "axios";
+
+
 
 
 const RoleMenus=[
@@ -27,7 +27,7 @@ const RoleMenus=[
 
 
 export default function OnboardUsers() {
-  const navigate=useNavigate();
+  // const navigate=useNavigate();
   // const [showPassword, setShowPassword] = useState(false);
   const [userDetails, setUserDetails] = useState({uName:'',uEmail:'',uRole:''});
   const [openSnackbar, setOpenSnackbar] = useState(false);
@@ -44,6 +44,8 @@ export default function OnboardUsers() {
       console.log(userDetails);
      try {
       const user=await userRegister({role:userDetails.uRole,email:userDetails.uEmail,password:'12345',username:userDetails.uName});
+      console.log(user);
+      
       setOpenSnackbar(true);
       setIsSuccess(true);
       setSnackBarMessage("Login Successfull")

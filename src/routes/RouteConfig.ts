@@ -1,18 +1,20 @@
 import { ROLES } from "../constants/roles";
 import { ROUTES } from "./Routes";
 
+
+
 export const RouteConfig=[
     {
         path:ROUTES.home,
-        roles:[ROLES.COMMANDER,ROLES.ADMIN]
+        roles:[ROLES.COMMANDER,ROLES.OPERATOR]
     },
      {
         path:ROUTES.tasks,
-        roles:[ROLES.OPERATOR,ROLES.ADMIN]
+        roles:[ROLES.COMMANDER,ROLES.OPERATOR]
     },
     {
         path:ROUTES.myRunbook,
-        roles:[ROLES.COMMANDER,ROLES.ADMIN]
+        roles:[ROLES.COMMANDER]
     },
      {
         path:ROUTES.settings,

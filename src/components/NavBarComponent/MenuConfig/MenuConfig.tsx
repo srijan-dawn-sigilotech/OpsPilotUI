@@ -10,7 +10,16 @@ import SupervisedUserCircleIcon from '@mui/icons-material/SupervisedUserCircle';
 import { ROUTES } from "../../../routes/Routes";
 import { ROLES } from "../../../constants/roles";
 
-export const menuConfig = [
+
+export type MenuItem={
+  index:number;
+  label:string;
+  icon:React.ElementType;
+  path:string;
+  roles:string[];
+}
+
+export const menuConfig:MenuItem[] = [
   {
     index:1,
     label: "Home",
@@ -58,7 +67,7 @@ export const menuConfig = [
     label: "User Onboarding",
     icon: SupervisedUserCircleIcon,
     path: ROUTES.userOnBoarding,
-    roles: [ROLES.COMMANDER,ROLES.OPERATOR,ROLES.MANAGER],
+    roles: [ROLES.ADMIN],
     
   }
 ];
