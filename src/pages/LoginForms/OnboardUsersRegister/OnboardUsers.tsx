@@ -1,24 +1,17 @@
 import { useState } from "react";
-import {
-  Box,
-  Paper,
-  Typography,
-  Button
-} from "@mui/material";
-
+import { Box, Paper, Typography, Button } from "@mui/material";
 import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
 import PersonIcon from "@mui/icons-material/Person";
 import ApartmentRoundedIcon from "@mui/icons-material/ApartmentRounded";
 import CancelIcon from "@mui/icons-material/Cancel";
-
 import { useForm } from "react-hook-form";
 import NotificationAppSnackbar from "../../../components/UI/NotificationAppSnackbar";
 import { userRegister } from "../../../services/login";
 import axios from "axios";
+import { FormInputSelectV2, FormInputTextV2 } from "../../../components/UI/InputFields";
+import { ROLES } from "../../../constants/roles";
 
-import { FormInputTextV2, FormInputSelectV2 } from "../../../components/UI/InputFields";
-
-const RoleMenus = ["COMMANDER", "OPERATOR"];
+const RoleMenus = [ROLES.COMMANDER, ROLES.OPERATOR];
 
 export default function OnboardUsers() {
 
@@ -39,8 +32,6 @@ export default function OnboardUsers() {
         password: "12345",
         username: data.username,
       });
-
-      console.log(user);
 
       setOpenSnackbar(true);
       setIsSuccess(true);
@@ -127,5 +118,12 @@ export default function OnboardUsers() {
         icon={isSuccess ? CheckCircleOutlineIcon : CancelIcon}
       />
     </Box>
+
+
   );
 }
+
+
+
+
+

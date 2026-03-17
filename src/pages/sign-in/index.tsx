@@ -38,7 +38,6 @@ export default function LoginForm() {
   const [snackBarMessage, setSnackBarMessage] = useState("");
   const [resetRequired, setResetRequired] = useState("");
 
-
    useEffect(() => {
     if (resetRequired) {
       navigate(ROUTES.setPassword)

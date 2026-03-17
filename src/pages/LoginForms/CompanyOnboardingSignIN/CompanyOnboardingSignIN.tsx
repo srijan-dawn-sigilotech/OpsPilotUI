@@ -29,7 +29,7 @@ export default function CompanyOnboardingSignIn() {
   const [openSnackbar, setOpenSnackbar] = useState(false);
   const [isSuccess,setIsSuccess]=useState(true)
   const [snackBarMessage, setSnackBarMessage]=useState("")
-  
+
 
    useEffect(() => {
     if (openSnackbar && isSuccess) {
@@ -58,15 +58,17 @@ export default function CompanyOnboardingSignIn() {
           
         } 
         catch (error: unknown) {
-          setOpenSnackbar(true);
-          setIsSuccess(false);
-          setSnackBarMessage("Login Failed");
+         
 
             if (axios.isAxiosError(error)) {
-              console.error("Backend Error:", error.response?.data);
+                
+                setSnackBarMessage(error.response?.data?.message||error.response?.data?.error||error.message||"Wrong Password");
             } else {
               console.error(error);
             }
+             setOpenSnackbar(true);
+              setIsSuccess(false);
+            
 }
   };
 

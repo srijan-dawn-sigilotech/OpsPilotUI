@@ -10,6 +10,7 @@ import MyRunbook from "../pages/myRunbook"
 import ChangePasswordForm from "../pages/LoginForms/ChangePasswordForm/ChangePasswordForm";
 import CompanyOnboardingSignIn from "../pages/LoginForms/CompanyOnboardingSignIN/CompanyOnboardingSignIN";
 import OnboardUsers from "../pages/LoginForms/OnboardUsersRegister/OnboardUsers";
+import UserOnboarding from "../pages/UserOnbording";
 
 export function Routers(){
     return(
@@ -25,7 +26,8 @@ export function Routers(){
                 <Route path={ROUTES.myRunbook} element={<MyRunbook/>}/>
                 <Route path={ROUTES.settings} element={<Settings/>}/>
                 <Route path={ROUTES.tasks} element={<MyTask/>}/> 
-                <Route path={ROUTES.userOnBoarding} element={<OnboardUsers/>}/> 
+                <Route path={ROUTES.userOnBoarding} element={<UserOnboarding/>}/> 
+                <Route path={ROUTES.formUserOnboarding} element={<OnboardUsers/>}/> 
             </Route>
         </Route>
        </Routes>

@@ -7,4 +7,5 @@ export const ROUTES={
     setPassword: '/setPassword',
     onBoarding: '/companyOnBoarding',
     userOnBoarding:'/userOnBoarding',
+    formUserOnboarding:'/userOnBoarding/form'
 }
