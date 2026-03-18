@@ -23,14 +23,11 @@ const UserOnboarding = () => {
   const [users, setUsers] = useState<User[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [openModal, setOpenModal] = useState(false);
-
   const [openSnackbar, setOpenSnackbar] = useState(false);
   const [isSuccess, setIsSuccess] = useState(true);
   const [snackBarMessage, setSnackBarMessage] = useState("");
-
   const { control, handleSubmit, reset } = useForm();
 
-  // 🔥 Fetch Users
   const fetchUsers = async () => {
     try {
       const meRes = await axiosClient().get("auth/me");
@@ -52,7 +49,6 @@ const UserOnboarding = () => {
     fetchUsers();
   }, []);
 
-  // 🔥 Submit Handler
   const onSubmitHandler = async (data: any) => {
     try {
       await axiosClient().post("/auth/register", {
@@ -85,7 +81,6 @@ const UserOnboarding = () => {
     { key: "username", header: "User Name" },
     { key: "email", header: "Email" },
     { key: "roleName", header: "Role" },
-    { key: "companyName", header: "Company" },
     {
       key: "createdAt",
       header: "Created At",
