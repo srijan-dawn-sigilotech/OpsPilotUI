@@ -214,7 +214,7 @@ export const DataTable = <TData extends RowData,>({
 			<TableContainer
 				sx={{
 					maxHeight: containerMaxHeight,
-					minHeight: 180,
+					minHeight: 100,
 				}}
 			>
 				<Table stickyHeader size="medium" sx={{ minWidth: "100%" }}>

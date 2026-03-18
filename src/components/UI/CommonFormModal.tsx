@@ -1,0 +1,132 @@
+import {
+  Dialog,
+  DialogContent,
+  DialogActions,
+  IconButton,
+  Typography,
+  Box,
+  Button,
+  CircularProgress,
+  Divider,
+} from "@mui/material";
+import CloseIcon from "@mui/icons-material/Close";
+import React from "react";
+
+type CommonFormModalProps = {
+  open: boolean;
+  title: string;
+  onClose: () => void;
+  onSubmit?: () => void;
+  children: React.ReactNode;
+
+  // optional
+  isLoading?: boolean;
+  width?: number | string;
+  hideFooter?: boolean;
+
+  // form behavior
+  isDisabled?: boolean;
+  isEdit?: boolean;
+
+  okText?: string;
+  cancelText?: string;
+};
+
+const CommonFormModal: React.FC<CommonFormModalProps> = ({
+  open,
+  title,
+  onClose,
+  onSubmit,
+  children,
+  isLoading = false,
+  width = 600,
+  hideFooter = false,
+  isDisabled = false,
+  isEdit = false,
+  okText = "Save",
+  cancelText = "Cancel",
+}) => {
+  const isButtonDisabled = isLoading || isDisabled;
+
+  return (
+    <Dialog
+      open={open}
+      onClose={onClose}
+      maxWidth={false}
+      PaperProps={{
+        sx: {
+          width: width,
+          borderRadius: "12px",
+          overflow: "hidden",
+        },
+      }}
+    >
+      {/* 🔥 Header */}
+      <Box
+        sx={{
+          background: "#1976d2",
+          color: "#fff",
+          px: 2,
+          py: 1.5,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+        }}
+      >
+        <Typography variant="subtitle1" fontWeight={600}>
+          {title}
+        </Typography>
+
+        <IconButton size="small" onClick={onClose} sx={{ color: "#fff" }}>
+          <CloseIcon />
+        </IconButton>
+      </Box>
+
+      {/* 🔥 Content */}
+      <DialogContent
+        dividers
+        sx={{
+          p: 2,
+          maxHeight: "65vh",
+          overflowY: "auto",
+        }}
+      >
+        {children}
+      </DialogContent>
+
+      {/* 🔥 Footer */}
+      {!hideFooter && (
+        <>
+          <Divider />
+          <DialogActions sx={{ px: 2, py: 1.5 }}>
+            <Button
+              onClick={onClose}
+              disabled={isLoading}
+              variant="outlined"
+            >
+              {cancelText}
+            </Button>
+
+            {onSubmit && (
+              <Button
+                variant="contained"
+                onClick={onSubmit}
+                disabled={isButtonDisabled}
+              >
+                {isLoading ? (
+                  <CircularProgress size={20} color="inherit" />
+                ) : isEdit ? (
+                  "Update"
+                ) : (
+                  okText
+                )}
+              </Button>
+            )}
+          </DialogActions>
+        </>
+      )}
+    </Dialog>
+  );
+};
+
+export default CommonFormModal;
