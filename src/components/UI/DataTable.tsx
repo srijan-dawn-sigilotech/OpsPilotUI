@@ -309,9 +309,6 @@ export const DataTable = <TData extends RowData,>({
 										<Typography variant="subtitle1" fontWeight={600} color="text.primary">
 											No records found
 										</Typography>
-										<Typography variant="body2" color="text.secondary">
-											Try changing your filters or data source.
-										</Typography>
 									</Box>
 								</TableCell>
 							</TableRow>
