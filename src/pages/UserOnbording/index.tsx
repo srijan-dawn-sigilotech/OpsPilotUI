@@ -7,7 +7,8 @@ import OnboardUsers from "./UserOnboardingForm";
 import NotificationAppSnackbar from "../../components/UI/NotificationAppSnackbar";
 import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
 import CancelIcon from "@mui/icons-material/Cancel";
-import { meService, userRegister, getUsersByCompanyId, } from "../../services/login";
+import { meService } from "../../services/login";
+import { getUsersByCompanyId, userRegister } from "../../services/user";
 
 type User = {
   userId: number;
