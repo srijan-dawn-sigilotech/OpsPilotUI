@@ -214,7 +214,7 @@ export const DataTable = <TData extends RowData,>({
 			<TableContainer
 				sx={{
 					maxHeight: containerMaxHeight,
-					minHeight: 180,
+					minHeight: 100,
 				}}
 			>
 				<Table stickyHeader size="medium" sx={{ minWidth: "100%" }}>
@@ -308,9 +308,6 @@ export const DataTable = <TData extends RowData,>({
 									<Box>
 										<Typography variant="subtitle1" fontWeight={600} color="text.primary">
 											No records found
-										</Typography>
-										<Typography variant="body2" color="text.secondary">
-											Try changing your filters or data source.
 										</Typography>
 									</Box>
 								</TableCell>

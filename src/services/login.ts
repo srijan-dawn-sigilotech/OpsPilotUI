@@ -12,13 +12,6 @@ export type companyRegisterType={
   description:string
 }
 
-export type userRegisterType={
-  role: string,
-  email: string,
-  password: string,
-  username: string
-}
-
 export type ResetPasswordType = {
   oldPassword: string;
   newPassword: string;
@@ -37,12 +30,6 @@ export const loginService = async (data:LoginType) => {
   return await axiosClient().post("auth/login", data);
 };
 
-export const userRegister = async (data: userRegisterType) => {
-  return await axiosClient().post("auth/register", data);
-};
-
 export const meService=()=>{
   return axiosClient().get("auth/me");
 }
-
-
