@@ -3,12 +3,11 @@ import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { DataTable, type DataTableColumnDef } from "../../components/UI/DataTable";
 import DataTableContainer from "../../components/UI/DataTableContainer";
-import { axiosClient } from "../../services/axios";
 import OnboardUsers from "./UserOnboardingForm";
 import NotificationAppSnackbar from "../../components/UI/NotificationAppSnackbar";
 import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
 import CancelIcon from "@mui/icons-material/Cancel";
-import axios from "axios";
+import { meService, userRegister, getUsersByCompanyId, } from "../../services/login";
 
 type User = {
   userId: number;
@@ -30,13 +29,9 @@ const UserOnboarding = () => {
 
   const fetchUsers = async () => {
     try {
-      const meRes = await axiosClient().get("auth/me");
+      const meRes = await meService();
       const companyId = meRes.data.user.company.companyId;
-
-      const usersRes = await axiosClient().get(
-        `/users/getUsersByCompanyId/${companyId}`
-      );
-
+      const usersRes = await getUsersByCompanyId(companyId);
       setUsers(usersRes.data);
     } catch (error) {
       console.error("Failed to fetch users:", error);
@@ -51,7 +46,7 @@ const UserOnboarding = () => {
 
   const onSubmitHandler = async (data: any) => {
     try {
-      await axiosClient().post("/auth/register", {
+      await userRegister({
         role: data.role,
         email: data.email,
         password: "12345",
@@ -70,10 +65,6 @@ const UserOnboarding = () => {
       setIsSuccess(false);
       setSnackBarMessage("Registration Failed");
       setOpenSnackbar(true);
-
-      if (axios.isAxiosError(error)) {
-        console.error(error.response?.data);
-      }
     }
   };
 

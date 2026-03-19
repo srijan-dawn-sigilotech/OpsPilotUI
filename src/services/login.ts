@@ -45,4 +45,8 @@ export const meService=()=>{
   return axiosClient().get("auth/me");
 }
 
-
+export const getUsersByCompanyId = async (companyId: string) => {
+  return await axiosClient().get(
+    `/users/getUsersByCompanyId/${companyId}`
+  );
+};
