@@ -112,7 +112,7 @@ export default function ChangePasswordForm() {
           <FormInputTextV2
             control={control}
             name="confirmPassword"
-            type={ !showConfirmPassword ? "text" : "password" }
+            type={ !showConfirmPassword ? "password" : "password" }
             label="Confirm Password"
             placeholder="Enter Confirm Password"
             required

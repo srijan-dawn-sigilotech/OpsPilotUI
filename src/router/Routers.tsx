@@ -2,7 +2,7 @@ import { Routes, Route } from "react-router-dom";
 import MainLayout from "../layouts/MainLayout";
 import { ROUTES } from "../routes/Routes";
 import Home from "../pages/home";
-import ProtectedRoutes from "./ProtectedRoutes";
+import ProtectedRoute from "./ProtectedRoute";
 import LoginForm from "../pages/sign-in";
 import Settings from "../pages/settingsUser/Settings";
 import MyTask from "../pages/myTask/MyTask";
@@ -10,6 +10,7 @@ import MyRunbook from "../pages/myRunbook"
 import ChangePasswordForm from "../pages/LoginForms/ChangePasswordForm/ChangePasswordForm";
 import CompanyOnboardingSignIn from "../pages/LoginForms/CompanyOnboardingSignIN/CompanyOnboardingSignIN";
 import UserOnboarding from "../pages/UserOnbording";
+
 
 export function Routers(){
     return(
@@ -19,9 +20,9 @@ export function Routers(){
         <Route path={ROUTES.setPassword} element={<ChangePasswordForm/>}/>
         <Route path={ROUTES.onBoarding} element={<CompanyOnboardingSignIn /> } />
         
-        <Route element={<ProtectedRoutes/>}>
+        <Route element={<ProtectedRoute/>}>
             <Route element={<MainLayout/>}>
-                <Route path={'/home'} element={<Home/>}/>
+                <Route path={ROUTES.home} element={<Home/>}/>
                 <Route path={ROUTES.myRunbook} element={<MyRunbook/>}/>
                 <Route path={ROUTES.settings} element={<Settings/>}/>
                 <Route path={ROUTES.tasks} element={<MyTask/>}/>

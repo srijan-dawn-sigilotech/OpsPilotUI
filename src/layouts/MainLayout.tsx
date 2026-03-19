@@ -2,7 +2,7 @@ import { Outlet } from "react-router-dom";
 import Header from "../components/Header/Header";
 import Navbar from "../components/NavBarComponent/SideMenuBar";
 
-const MainLayout = () => {
+const MainLayout=()=>{
   return (
     <>
       <div className="flex ">

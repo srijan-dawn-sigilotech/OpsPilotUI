@@ -18,11 +18,15 @@ import { useAuthStore } from "../../store/AuthStore";
 import { FormInputTextV2 } from "../../components/UI/InputFields";
 import { useForm } from "react-hook-form";
 import { useState, useEffect } from "react";
+import { ROLE_REDIRECT } from "../../constants/roleRedirect";
 
 
 export default function LoginForm() {
   const navigate = useNavigate();
   const setToken = useAuthStore((state) => state.setToken);
+  const userDetails =  useAuthStore((state)=>state.user);
+  // const [user, setUser] = useState<user | null>(null);
+  const userRole= userDetails?.role
 
   const {
     control,
@@ -37,30 +41,47 @@ export default function LoginForm() {
   const [isSuccess, setIsSuccess] = useState(true);
   const [snackBarMessage, setSnackBarMessage] = useState("");
   const [resetRequired, setResetRequired] = useState("");
+  
 
    useEffect(() => {
-    if (resetRequired) {
+     
+    if (resetRequired ) {
       navigate(ROUTES.setPassword)
     }
+    if(!userRole) navigate(ROUTES.login);
     else if (openSnackbar && isSuccess && !resetRequired) {
-          navigate(ROUTES.userOnBoarding);
+      const redirectPath=ROLE_REDIRECT[userRole];
+          navigate(redirectPath);
     }
-  }, [openSnackbar, isSuccess, resetRequired, navigate]);
+  }, [openSnackbar, isSuccess, resetRequired, navigate,userRole]);
 
   const handleForgetPassword = () => navigate(ROUTES.setPassword);
   const handleCompanyOnBoard = () => navigate(ROUTES.onBoarding);
 
+
+  const fetchMe=useAuthStore((state)=>state.fetchMe);
   const onSubmitHandler = async (data: any) => {
     // e.preventDefault();
 
     try {
       const user = await loginService({email:data.email, password:data.password});
-      setSnackBarMessage(user?.data?.message);
       const accessToken = user.data.access_token;
       setResetRequired(user.data.resetRequired)
       setToken(accessToken);
-      setOpenSnackbar(true);
-      setIsSuccess(true);
+      
+      //---------fetchMeService-------------------
+        await fetchMe();
+       
+
+
+      //--------SnackBar----------------------
+          setSnackBarMessage(user?.data?.message);
+          setOpenSnackbar(true);
+          setIsSuccess(true);
+
+      
+
+
     } 
     catch (error: unknown ) {
       setOpenSnackbar(true);

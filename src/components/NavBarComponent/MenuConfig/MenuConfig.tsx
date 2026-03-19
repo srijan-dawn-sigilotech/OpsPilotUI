@@ -8,7 +8,8 @@ import {
 import SupervisedUserCircleIcon from '@mui/icons-material/SupervisedUserCircle';
 
 import { ROUTES } from "../../../routes/Routes";
-import { ROLES } from "../../../constants/roles";
+
+
 
 
 export type MenuItem={
@@ -16,8 +17,11 @@ export type MenuItem={
   label:string;
   icon:React.ElementType;
   path:string;
-  roles:string[];
+  // roles:string[];
 }
+
+
+
 
 export const menuConfig:MenuItem[] = [
   {
@@ -25,7 +29,7 @@ export const menuConfig:MenuItem[] = [
     label: "Home",
     icon: HomeOutlined,
     path: ROUTES.home,
-    roles: [ROLES.COMMANDER],
+    // roles: [ROLES.COMMANDER],
     
   },
   {
@@ -33,7 +37,7 @@ export const menuConfig:MenuItem[] = [
     label: "My Runbooks",
     icon: ImportContactsOutlined,
     path: ROUTES.myRunbook,
-    roles: [ROLES.COMMANDER],
+    // roles: [ROLES.COMMANDER],
   },
   // {
   //   label: "My Runbooks",
@@ -52,14 +56,14 @@ export const menuConfig:MenuItem[] = [
     label: "My Tasks",
     icon: ListOutlined,
     path: ROUTES.tasks,
-    roles: [ROLES.COMMANDER,ROLES.OPERATOR,ROLES.MANAGER],
+    // roles: [ROLES.COMMANDER,ROLES.OPERATOR,ROLES.MANAGER],
   },
   {
     index:4,
     label: "Settings",
     icon: SettingsOutlined,
     path: ROUTES.settings,
-    roles: [ROLES.COMMANDER,ROLES.OPERATOR,ROLES.MANAGER],
+    // roles: [ROLES.COMMANDER,ROLES.OPERATOR,ROLES.MANAGER],
     
   },
   {
@@ -67,7 +71,7 @@ export const menuConfig:MenuItem[] = [
     label: "User Onboarding",
     icon: SupervisedUserCircleIcon,
     path: ROUTES.userOnBoarding,
-    roles: [ROLES.ADMIN],
+    // roles: [ROLES.ADMIN],
     
   }
 ];
