@@ -19,6 +19,8 @@ import { FormInputTextV2 } from "../../components/UI/InputFields";
 import { useForm } from "react-hook-form";
 import { useState, useEffect } from "react";
 import { ROLE_REDIRECT } from "../../constants/roleRedirect";
+import MainLayout from "../../layouts/MainLayout";
+import { fetchMeHelper } from "../../utils/Helper";
 
 
 export default function LoginForm() {
@@ -41,10 +43,11 @@ export default function LoginForm() {
   const [isSuccess, setIsSuccess] = useState(true);
   const [snackBarMessage, setSnackBarMessage] = useState("");
   const [resetRequired, setResetRequired] = useState("");
+ 
   
 
    useEffect(() => {
-     
+  
     if (resetRequired ) {
       navigate(ROUTES.setPassword)
     }
@@ -53,13 +56,14 @@ export default function LoginForm() {
       const redirectPath=ROLE_REDIRECT[userRole];
           navigate(redirectPath);
     }
+
   }, [openSnackbar, isSuccess, resetRequired, navigate,userRole]);
 
   const handleForgetPassword = () => navigate(ROUTES.setPassword);
   const handleCompanyOnBoard = () => navigate(ROUTES.onBoarding);
 
 
-  const fetchMe=useAuthStore((state)=>state.fetchMe);
+  // const fetchMe=useAuthStore((state)=>state.fetchMe);
   const onSubmitHandler = async (data: any) => {
     // e.preventDefault();
 
@@ -68,9 +72,11 @@ export default function LoginForm() {
       const accessToken = user.data.access_token;
       setResetRequired(user.data.resetRequired)
       setToken(accessToken);
-      
+     
+   
       //---------fetchMeService-------------------
-        await fetchMe();
+        // await fetchMe();
+        await fetchMeHelper();
        
 
 
