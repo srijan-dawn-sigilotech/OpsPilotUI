@@ -4,8 +4,7 @@ import { useAuthStore } from "../store/AuthStore";
 
 const defaultAxiosClient = axios.create({
     baseURL: import.meta.env.VITE_BACKEND_URI
-})
-
+});
   
 export const axiosClient = (headers = {}) => {
     defaultAxiosClient.defaults.headers.common = {
@@ -19,7 +18,7 @@ export const axiosClient = (headers = {}) => {
     if (token) {
         defaultAxiosClient.defaults.headers.common['Authorization'] = `Bearer ${token}`
     }
-    return defaultAxiosClient
+    return defaultAxiosClient;
 }
 
 export const axiosClientWithoutAuth = (headers = {}) => {
@@ -28,12 +27,11 @@ export const axiosClientWithoutAuth = (headers = {}) => {
         ...headers,
     };
     defaultAxiosClient.defaults.headers.common['Content-Type'] = 'application/json';
-    return defaultAxiosClient
+    return defaultAxiosClient;
 }
 
 
-
-// axiosInstance.interceptors.request.use((config)=>{
+// axiosClient.interceptors.request.use((config)=>{
 //     const token=localStorage.getItem("auth");
 //     if(token){
 //         config.headers.Authorization=`Bearer ${token}`

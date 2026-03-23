@@ -4,32 +4,39 @@ import Navbar from "../components/NavBarComponent/SideMenuBar";
 import { useAuthStore } from "../store/AuthStore";
 import { useEffect } from "react";
 import { ROLE_REDIRECT } from "../constants/roleRedirect";
-import { fetchMeHelper } from "../utils/Helper";
-
-
+import { meService } from "../services/login";
+import type { Role } from "../constants/roles";
 
 const MainLayout=()=>{
-    const navigate = useNavigate();
+   const navigate = useNavigate();
+const token = useAuthStore((state) => state.token);
 
-  const user = useAuthStore((state) => state.user);
-  const token = useAuthStore((state) => state.token);
+useEffect(() => {
+   
+  const fetchUser = async () => {
+    const { user, token, setUser } = useAuthStore.getState();
 
-  useEffect(() => {
-    const fetchUser = async () => {
-      await fetchMeHelper();
-    };
+    if (!token) return;
 
-    if (!user && token) {
-      fetchUser();
+    try {
+      const res = await meService();
+      const newUser = res.data.user;
+      console.log(res);
+      setUser(newUser);
+
+      if(user){
+        const redirectPath = ROLE_REDIRECT[newUser.role as Role];
+        navigate(redirectPath);
+      }
+
+    } catch (error) {
+      console.error("fetchMe failed:", error);
+
     }
-  }, [user, token]);
+  };
 
-  useEffect(() => {
-    if (!user) return;
-
-    const redirectPath = ROLE_REDIRECT[user.role];
-    navigate(redirectPath);
-  }, [user, navigate]);
+ fetchUser();
+}, [token]);
 
 
   return (

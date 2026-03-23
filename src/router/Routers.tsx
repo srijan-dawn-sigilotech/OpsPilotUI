@@ -21,7 +21,7 @@ export function Routers(){
         <Route path={ROUTES.onBoarding} element={<CompanyOnboardingSignIn /> } />
         
         <Route element={<ProtectedRoute/>}>
-            <Route element={<MainLayout/>}>
+            <Route  element={<MainLayout/>}>
                 <Route path={ROUTES.home} element={<Home/>}/>
                 <Route path={ROUTES.myRunbook} element={<MyRunbook/>}/>
                 <Route path={ROUTES.settings} element={<Settings/>}/>

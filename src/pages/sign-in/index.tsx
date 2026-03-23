@@ -21,6 +21,7 @@ import { useState, useEffect } from "react";
 import { ROLE_REDIRECT } from "../../constants/roleRedirect";
 import MainLayout from "../../layouts/MainLayout";
 import { fetchMeHelper } from "../../utils/Helper";
+import Home from "../home";
 
 
 export default function LoginForm() {
@@ -47,17 +48,19 @@ export default function LoginForm() {
   
 
    useEffect(() => {
-  
     if (resetRequired ) {
       navigate(ROUTES.setPassword)
     }
-    if(!userRole) navigate(ROUTES.login);
+    // if(!userRole) navigate(ROUTES.login);
+    // else if (openSnackbar && isSuccess && !resetRequired) {
+    //   const redirectPath=ROLE_REDIRECT[userRole];
+    //       navigate(redirectPath);
+    // }
     else if (openSnackbar && isSuccess && !resetRequired) {
-      const redirectPath=ROLE_REDIRECT[userRole];
-          navigate(redirectPath);
+      navigate('/')
     }
 
-  }, [openSnackbar, isSuccess, resetRequired, navigate,userRole]);
+  }, [openSnackbar, isSuccess, resetRequired, navigate]);
 
   const handleForgetPassword = () => navigate(ROUTES.setPassword);
   const handleCompanyOnBoard = () => navigate(ROUTES.onBoarding);
@@ -72,22 +75,10 @@ export default function LoginForm() {
       const accessToken = user.data.access_token;
       setResetRequired(user.data.resetRequired)
       setToken(accessToken);
-     
-   
-      //---------fetchMeService-------------------
-        // await fetchMe();
-        await fetchMeHelper();
-       
-
-
       //--------SnackBar----------------------
           setSnackBarMessage(user?.data?.message);
           setOpenSnackbar(true);
           setIsSuccess(true);
-
-      
-
-
     } 
     catch (error: unknown ) {
       setOpenSnackbar(true);
