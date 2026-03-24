@@ -1,6 +1,6 @@
 export const ROUTES={
-    login:"/",
-    home:"/home",
+    login:"/login",
+    home:"/",
     myRunbook:"/myrunbook",
     tasks:"/task",
     settings:"/settings",

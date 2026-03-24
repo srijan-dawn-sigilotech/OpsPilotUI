@@ -1,8 +1,44 @@
-import { Outlet } from "react-router-dom";
+import { Outlet,useNavigate } from "react-router-dom";
 import Header from "../components/Header/Header";
 import Navbar from "../components/NavBarComponent/SideMenuBar";
+import { useAuthStore } from "../store/AuthStore";
+import { useEffect } from "react";
+import { ROLE_REDIRECT } from "../constants/roleRedirect";
+import { meService } from "../services/login";
+import type { Role } from "../constants/roles";
 
-const MainLayout = () => {
+const MainLayout=()=>{
+   const navigate = useNavigate();
+const token = useAuthStore((state) => state.token);
+
+useEffect(() => {
+   
+  const fetchUser = async () => {
+    const { user, token, setUser } = useAuthStore.getState();
+
+    if (!token) return;
+
+    try {
+      const res = await meService();
+      const newUser = res.data.user;
+      console.log(res);
+      setUser(newUser);
+
+      if(user){
+        const redirectPath = ROLE_REDIRECT[newUser.role as Role];
+        navigate(redirectPath);
+      }
+
+    } catch (error) {
+      console.error("fetchMe failed:", error);
+
+    }
+  };
+
+ fetchUser();
+}, [token]);
+
+
   return (
     <>
       <div className="flex ">

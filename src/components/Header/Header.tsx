@@ -7,11 +7,12 @@ import {
   Avatar,
 } from "@mui/material";
 import { NotificationsOutlined, Person } from "@mui/icons-material";
-import { useStore } from "../../store/user.Store";
+// import { useUserStore } from "../../store/user.Store";
+import { useAuthStore } from "../../store/AuthStore";
 
 const Header = () => {
-  const userDetails = useStore();
-
+   const userDetails =  useAuthStore((state)=>state.user);
+    
   return (
     <Box
       display="flex"
@@ -55,7 +56,7 @@ const Header = () => {
 
           <Box>
             <Typography fontSize="18px" fontWeight={500} textTransform="capitalize">
-              {userDetails?.username}
+              {userDetails?.username|| "Guest"}
             </Typography>
 
             <Typography color="gray" textTransform="capitalize">

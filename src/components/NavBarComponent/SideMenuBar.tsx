@@ -17,7 +17,11 @@ import LogoutIcon from '@mui/icons-material/Logout';
 
 import { menuConfig } from './MenuConfig/MenuConfig';
 import { NavLink, useNavigate } from 'react-router-dom';
-import { useStore } from '../../store/user.Store';
+
+import { ROUTES } from '../../routes/Routes';
+import { hasAccess } from '../../utils/hasAccess';
+import type { Role } from '../../constants/roles';
+import { useAuthStore } from '../../store/AuthStore';
 
 const drawerWidth = 240;
 
@@ -78,14 +82,18 @@ export default function MiniDrawer() {
   const handleLogout = () => {
     localStorage.removeItem("API_token");
     // clearUser();
-    navigate('/');
+    // useAuthStore
+    navigate(ROUTES.login);
   };
 
-  const userDetails = useStore();
-  const userRole: string | undefined = userDetails?.role;
+ const userDetails =  useAuthStore((state)=>state.user);
+ const userRole = (userDetails as any)?.role as Role | undefined;
 
-  const filteredMenu = menuConfig.filter(menu =>
-    menu.roles.includes(userRole as string)
+  // const filteredMenu = menuConfig.filter(menu =>
+  //   menu.roles.includes(userRole as string)
+  // );
+    const filteredMenu = menuConfig.filter((item) =>
+    hasAccess(userRole, item.path)
   );
 
   return (
@@ -195,6 +203,7 @@ export default function MiniDrawer() {
                     color: 'white',
                     mr: open ? 3 : 'auto',
                   }}
+                  onClick={()=>handleLogout()}
                 >
                   <LogoutIcon />
                 </ListItemIcon>

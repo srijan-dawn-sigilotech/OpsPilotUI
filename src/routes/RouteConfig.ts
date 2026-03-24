@@ -6,7 +6,7 @@ import { ROUTES } from "./Routes";
 export const RouteConfig=[
     {
         path:ROUTES.home,
-        roles:[ROLES.COMMANDER,ROLES.OPERATOR]
+        roles:[ROLES.COMMANDER,ROLES.OPERATOR,ROLES.ADMIN]
     },
      {
         path:ROUTES.tasks,
@@ -14,7 +14,7 @@ export const RouteConfig=[
     },
     {
         path:ROUTES.myRunbook,
-        roles:[ROLES.COMMANDER]
+        roles:[ROLES.COMMANDER,ROLES.ADMIN]
     },
      {
         path:ROUTES.settings,
