@@ -1,0 +1,49 @@
+import { Box, Typography } from "@mui/material"
+import DataCardContainer from "../DataCardContainer"
+import { RunbookButton } from "./RunbookButton"
+import TrendingFlatIcon from '@mui/icons-material/TrendingFlat';
+import MoreHorizOutlinedIcon from '@mui/icons-material/MoreHorizOutlined';
+import RunbookProgressBar from "../RunbookProgressBar";
+
+type ActiveRunbookCardProp={
+    title:string,
+    desc:string,
+    createdBy:string,
+}
+const ActiveRunbookCard = ({title,desc,createdBy}:ActiveRunbookCardProp) => {
+  return (
+    <DataCardContainer>
+        <Box sx={{padding:1}}>
+            <Box sx={{display:"flex",justifyContent:"space-between", gap:1}}>
+                <Box className="sm:block md:flex lg:flex sm:w-1/3 "  sx={{gap:1, width: '60%'}}>
+                    <Typography sx={{wordBreak:"break-word",fontSize:'18px',fontWeight:'bold'}}>{title}</Typography>
+                    <Box sx={{display:{xs:"none",sm:"none",md:"flex"},backgroundColor:'#e8f5e9',border:1,borderColor:'#a5d6a7',color:'#2e7d55',fontSize:'12px',padding:0.7,fontWeight:'bold',borderRadius:10,
+                    height:'70%',justifyContent:"center",alignItems:"center",wordBreak:'normal'}}>Running</Box>
+                </Box>
+                <Box sx={{display:{xs:"none",sm:"none",md:"flex"},gap:1,border:0,height:35}}>
+                    <RunbookButton title="View run"  endicon={<TrendingFlatIcon/>} />
+                     
+                </Box>
+                 <Box sx={{display:{xs:"flex",sm:"flex",md:"none"}}}><MoreHorizOutlinedIcon sx={{backgroundColor:"grey.300", color:"grey.600",borderRadius:50}}/></Box>
+            </Box>
+
+            <Box sx={{color:'gray',marginBottom:1}}>
+                    <Box>{desc}</Box>
+                    <Box>Started: {new Date(createdBy).toLocaleDateString("en-In",{day:"2-digit",
+                        month: "short",year: "numeric",hour: "2-digit",minute: "2-digit",})}</Box>
+            </Box>
+         <RunbookProgressBar />
+            <Box sx={{display:{xs:"flex",sm:"flex",md:"none"},alignItems:"center"}}>
+                <Box>Status:  &nbsp;</Box>
+                <Box 
+                sx={{ 
+                    display:"flex",
+                   backgroundColor:'#e8f5e9',border:1,borderColor:'#a5d6a7',color:'#2e7d55',fontSize:'12px',padding:0.7,fontWeight:'bold',borderRadius:10,
+                    height:35,wordBreak:'normal'}}>Running</Box>
+             </Box>
+        </Box>
+    </DataCardContainer>
+  )
+}
+
+export default ActiveRunbookCard;

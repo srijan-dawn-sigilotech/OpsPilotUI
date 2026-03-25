@@ -24,13 +24,16 @@ const Header = () => {
       px={4}
     >
       {/* Search */}
-      <Box width="370px">
+      {/* <Box width="370px">
         <TextField
           fullWidth
           placeholder="Search"
           variant="outlined"
           size="small"
         />
+      </Box> */}
+      <Box>
+        
       </Box>
 
       {/* Right Section */}

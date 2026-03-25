@@ -1,5 +1,5 @@
 import { Box, Typography } from '@mui/material'
-import HomeCards from '../UI/HomeCards'
+import HeroCards from '../UI/HeroCards'
 import { ImportContactsTwoTone } from '@mui/icons-material'
 import MoreHorizTwoToneIcon from '@mui/icons-material/MoreHorizTwoTone';
 
@@ -22,9 +22,9 @@ const HeroSection = ({primaryLabel,secondaryLabel,userName}:HeroSectionProp) => 
                 <Box sx={{display:'flex',alignItems:'center'}}>This Week</Box>
             </Box>
             <Box sx={{border:0,display:'flex',gap:3,justifyContent:'center',padding:3}}>
-                <HomeCards icon={ImportContactsTwoTone} bgColorIcon='#FEF9C2' colorIcon='#954535' title='Open Runbooks'/>
-                <HomeCards icon={MoreHorizTwoToneIcon} bgColorIcon='#DBFCE7' colorIcon='#00FF00' title='Inprogress Runbook'/>
-                <HomeCards icon={ImportContactsTwoTone} bgColorIcon='#F2F4F7' colorIcon='#808080' title='Closed Runbooks'/>
+                <HeroCards icon={ImportContactsTwoTone} bgColorIcon='#FEF9C2' colorIcon='#954535' title='Open Runbooks'/>
+                <HeroCards icon={MoreHorizTwoToneIcon} bgColorIcon='#DBFCE7' colorIcon='#00FF00' title='Inprogress Runbook'/>
+                <HeroCards icon={ImportContactsTwoTone} bgColorIcon='#F2F4F7' colorIcon='#808080' title='Closed Runbooks'/>
             </Box>
         </Box>  
     </>
