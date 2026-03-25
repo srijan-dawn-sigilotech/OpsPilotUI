@@ -2,7 +2,7 @@ import { Box, Typography } from "@mui/material"
 import DataCardContainer from "../DataCardContainer"
 import { RunbookButton } from "./RunbookButton"
 import TrendingFlatIcon from '@mui/icons-material/TrendingFlat';
-import MoreHorizOutlinedIcon from '@mui/icons-material/MoreHorizOutlined';
+import MobileActionMenu from "./MobileActionMenu";
 
 type CompleteRunbookCardProp={
     title:string,
@@ -10,6 +10,15 @@ type CompleteRunbookCardProp={
     createdBy:string,
 }
 const CompleteRunbookCard = ({title,desc,createdBy}:CompleteRunbookCardProp) => {
+    const actions = [
+  {
+    label: "Open runbook",
+    icon: <TrendingFlatIcon />,
+  },
+  {
+    label: "Post-run report",
+  },
+];
   return (
     <DataCardContainer>
         <Box sx={{padding:1}}>
@@ -22,9 +31,13 @@ const CompleteRunbookCard = ({title,desc,createdBy}:CompleteRunbookCardProp) => 
                 <Box sx={{display:{xs:"none",sm:"none",md:"flex"},gap:1,border:0,height:35}}>
                     <RunbookButton title="Open runbook"  endicon={<TrendingFlatIcon/>} />
                      <RunbookButton title="Post-run report" />
-                     <RunbookButton title="Re-use as template"  endicon={<TrendingFlatIcon/>} />
+                     {/* <RunbookButton title="Re-use as template"  endicon={<TrendingFlatIcon/>} /> */}
                 </Box>
-                 <Box sx={{display:{xs:"flex",sm:"flex",md:"none"}}}><MoreHorizOutlinedIcon sx={{backgroundColor:"grey.300", color:"grey.600",borderRadius:50}}/></Box>
+                 <Box sx={{display:{xs:"flex",sm:"flex",md:"none"}}}>
+                    {/* <MoreHorizOutlinedIcon sx={{backgroundColor:"grey.300", color:"grey.600",borderRadius:50}}/> */}
+                     <MobileActionMenu
+                    actions={actions.map(({ label }) => ({label,}))}/>
+                    </Box>
             </Box>
             <Box sx={{color:'gray',marginBottom:1}}>
                     <Box>{desc}</Box>

@@ -1,12 +1,4 @@
-import { Box } from "@mui/material"
-import DraftRunbookCard from "../../components/UI/runbookDataCards/DraftRunbookCard"
-import UpcomingRunbookCard from "../../components/UI/runbookDataCards/UpcomingRunbookCard"
-import LinearProgressCountUp from "../../components/UI/RunbookProgressBar"
-import ReadyRunbookCard from "../../components/UI/runbookDataCards/ReadyRunbookCard"
-import ActiveRunbookCard from "../../components/UI/runbookDataCards/ActiveRunbookCard"
-import CompleteRunbookCard from "../../components/UI/runbookDataCards/CompleteRunbookCard"
 import RunbookDataCard from "../../components/UI/runbookDataCards"
-
 
 export const draftrunbook=[{
   runbookId:0,
@@ -154,6 +146,8 @@ const index = () => {
     </Box> */}
 
     <RunbookDataCard/>
+
+   
    </>
   )
 }

@@ -2,7 +2,7 @@ import { Box, Typography } from "@mui/material"
 import DataCardContainer from "../DataCardContainer"
 import { RunbookButton } from "./RunbookButton";
 import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
-import MoreHorizOutlinedIcon from '@mui/icons-material/MoreHorizOutlined';
+import MobileActionMenu from "./MobileActionMenu";
 
 type DraftRunbookCardProp={
     title:string,
@@ -11,6 +11,22 @@ type DraftRunbookCardProp={
 }
 
 const DraftRunbookCard = ({title,desc,createdBy}:DraftRunbookCardProp) => {
+   
+    const actions = [
+  {
+    label: "Edit Runbook",
+    onClick: () => {
+      console.log("Edit Runbook clicked");
+    },
+  },
+  {
+    label: "Mark as Ready",
+    icon: <CheckCircleOutlineIcon />,
+    onClick: () => {
+      console.log("Mark as Ready clicked");
+    },
+  },
+];
   return (
     <DataCardContainer>
         <Box sx={{padding:1}}>
@@ -22,10 +38,24 @@ const DraftRunbookCard = ({title,desc,createdBy}:DraftRunbookCardProp) => {
                     wordBreak:'normal'}}>Draft</Box>
                 </Box>
                 <Box  sx={{display:{xs:"none",sm:"none",md:"flex"},gap:1,height:'30%'}}>
-                    <RunbookButton title="Edit Runbook" />
-                     <RunbookButton title="Mark as Ready" starticon={<CheckCircleOutlineIcon/>} />
+                    {actions.map((action, index) => (
+                            <RunbookButton
+                                key={index}
+                                title={action.label}
+                                endicon={action.icon}  
+                                onClick={action.onClick}
+                            />
+                            ))}
                 </Box>
-                <Box sx={{display:{xs:"flex",sm:"flex",md:"none"}}}><MoreHorizOutlinedIcon sx={{backgroundColor:"grey.300", color:"grey.600",borderRadius:50}}/></Box>
+              
+                    <Box sx={{display:{xs:"flex",sm:"flex",md:"none"}}}>
+                    <MobileActionMenu
+                        actions={actions.map(({ label }) => ({
+                        label,
+                      
+                        }))}
+                    />
+                    </Box>
             </Box>
 
             <Box sx={{color:'gray',marginBottom:1}}>

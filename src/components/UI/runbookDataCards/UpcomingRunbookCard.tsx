@@ -2,7 +2,8 @@ import { Box, Typography } from "@mui/material"
 import DataCardContainer from "../DataCardContainer"
 import { RunbookButton } from "./RunbookButton"
 import TrendingFlatIcon from '@mui/icons-material/TrendingFlat';
-import MoreHorizOutlinedIcon from '@mui/icons-material/MoreHorizOutlined';
+import MobileActionMenu from "./MobileActionMenu";
+
 
 type UpcomingRunbookCardProp={
     title:string,
@@ -10,7 +11,26 @@ type UpcomingRunbookCardProp={
     createdBy:string,
 }
 const UpcomingRunbookCard = ({title,desc,createdBy}:UpcomingRunbookCardProp) => {
-  return (
+  
+  
+    
+     const actions = [
+    {
+      label: "Prepare",
+      icon: <TrendingFlatIcon />,
+      onClick: () => {
+        console.log("Prepare clicked");
+      },
+    },
+    {
+      label: "View",
+      onClick: () => {
+        console.log("View clicked");
+      },
+    },
+  ];
+
+    return (
     <DataCardContainer>
         <Box sx={{padding:1}}>
             <Box sx={{display:"flex",justifyContent:"space-between", gap:1}}>
@@ -20,11 +40,21 @@ const UpcomingRunbookCard = ({title,desc,createdBy}:UpcomingRunbookCardProp) => 
                     height:'70%',justifyContent:"center",alignItems:"center",wordBreak:'normal'}}>Scheduled</Box>
                 </Box>
                 <Box sx={{display:{xs:"none",sm:"none",md:"flex"},gap:1,border:0,height:35}}>
-                    <RunbookButton title="Prepare"  endicon={<TrendingFlatIcon/>} />
-                     <RunbookButton title="View" />
+                     {actions.map((action, index) => (
+                            <RunbookButton
+                            key={index}
+                            title={action.label}
+                            endicon={action.icon}
+                            onClick={action.onClick}
+                            />
+                        ))}
                 </Box>
-                 <Box sx={{display:{xs:"flex",sm:"flex",md:"none"}}}><MoreHorizOutlinedIcon sx={{backgroundColor:"grey.300", color:"grey.600",borderRadius:50}}/></Box>
-            </Box>
+                    <Box sx={{display:{xs:"flex",sm:"flex",md:"none"}}}>
+                        {/* <MoreHorizOutlinedIcon sx={{backgroundColor:"grey.300", color:"grey.600",borderRadius:50}}/> */}
+                       
+                       <MobileActionMenu actions={actions.map(({ label }) => ({ label }))}/>
+                    </Box>
+                </Box>
 
             <Box sx={{color:'gray',marginBottom:1}}>
                     <Box>{desc}</Box>

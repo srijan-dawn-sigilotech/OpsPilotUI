@@ -5,7 +5,7 @@ import DraftRunbookCard from "./DraftRunbookCard";
 import ReadyRunbookCard from "./ReadyRunbookCard";
 import UpcomingRunbookCard from "./UpcomingRunbookCard";
 
-
+// 🔹 Data
 const datacards = [
   {
     runbookId: 0,
@@ -39,11 +39,19 @@ const datacards = [
     runbookId: 4,
     title: "Quarterly Backup Plan",
     desc: "Infrastructure",
-    status: "Upcoming",
+    status: "Draft",
     createdAt: "2026-03-25T09:15:00.000Z",
+  },
+  {
+    runbookId: 5,
+    title: "Backup Verification",
+    desc: "Infrastructure",
+    status: "Upcoming",
+    createdAt: "2026-03-25T10:00:00.000Z",
   },
 ];
 
+// 🔹 Map status → component
 const cardComponentMap: Record<string, React.FC<any>> = {
   Active: ActiveRunbookCard,
   Complete: CompleteRunbookCard,
@@ -52,43 +60,21 @@ const cardComponentMap: Record<string, React.FC<any>> = {
   Upcoming: UpcomingRunbookCard,
 };
 
-
-const statusOrder = ["Draft", "Upcoming", "Ready", "Active", "Complete"];
-
 const RunbookDataCard = () => {
- 
-  const groupedData = datacards.reduce((acc, item) => {
-    if (!acc[item.status]) {
-      acc[item.status] = [];
-    }
-    acc[item.status].push(item);
-    return acc;
-  }, {} as Record<string, typeof datacards>);
-
   return (
-    <Box>
-      {statusOrder.map((status) => {
-        const items = groupedData[status];
-        if (!items) return null;
-
-        const CardComponent = cardComponentMap[status];
+    <Box sx={{ display: "flex", gap: 2, flexWrap: "wrap" }}>
+      {datacards.map((item, index) => {
+        const CardComponent = cardComponentMap[item.status];
         if (!CardComponent) return null;
 
         return (
-          <Box key={status}>
-            {/* 🔹 Cards */}
-            <Box sx={{ display: "flex", gap: 1, flexWrap: "wrap" }}>
-              {items.map((item) => (
-                <CardComponent
-                  key={item.runbookId}
-                  title={item.title}
-                  desc={item.desc}
-                  status={item.status}
-                  createdAt={item.createdAt}
-                />
-              ))}
-            </Box>
-          </Box>
+          <CardComponent
+            key={`${item.runbookId}-${index}`} // ✅ unique key
+            title={item.title}
+            desc={item.desc}
+            status={item.status}
+            createdAt={item.createdAt}
+          />
         );
       })}
     </Box>
