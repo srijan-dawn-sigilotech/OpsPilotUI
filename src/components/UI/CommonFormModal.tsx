@@ -6,7 +6,6 @@ import {
   Typography,
   Box,
   Button,
-  CircularProgress,
   Divider,
 } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
@@ -61,7 +60,6 @@ const CommonFormModal: React.FC<CommonFormModalProps> = ({
         },
       }}
     >
-      {/* 🔥 Header */}
       <Box
         sx={{
           background: "#1976d2",
@@ -94,7 +92,6 @@ const CommonFormModal: React.FC<CommonFormModalProps> = ({
         {children}
       </DialogContent>
 
-      {/* 🔥 Footer */}
       {!hideFooter && (
         <>
           <Divider />
@@ -112,9 +109,11 @@ const CommonFormModal: React.FC<CommonFormModalProps> = ({
                 variant="contained"
                 onClick={onSubmit}
                 disabled={isButtonDisabled}
+                loading={isLoading}
+                loadingPosition="start"
               >
                 {isLoading ? (
-                  <CircularProgress size={20} color="inherit" />
+                  `${okText}`
                 ) : isEdit ? (
                   "Update"
                 ) : (

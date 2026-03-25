@@ -13,6 +13,7 @@ type Props = {
   onClose: () => void;
   onSubmit: () => void;
   control: Control<any>;
+  isLoading: boolean;
 };
 
 export default function OnboardUsers({
@@ -21,6 +22,7 @@ export default function OnboardUsers({
   onClose,
   onSubmit,
   control,
+  isLoading
 }: Props) {
   return (
     <CommonFormModal
@@ -28,6 +30,7 @@ export default function OnboardUsers({
       title={title}
       onClose={onClose}
       onSubmit={onSubmit}
+      isLoading={isLoading}
     >
       <FormInputTextV2
         control={control}

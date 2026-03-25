@@ -10,7 +10,7 @@ export const RouteConfig=[
     },
      {
         path:ROUTES.tasks,
-        roles:[ROLES.COMMANDER,ROLES.OPERATOR]
+        roles:[ROLES.COMMANDER,ROLES.OPERATOR, ROLES.ADMIN]
     },
     {
         path:ROUTES.myRunbook,
@@ -22,15 +22,10 @@ export const RouteConfig=[
     },
     {
         path: ROUTES.setPassword,
-        roles: [ROLES.ADMIN]
-    }, 
-    {
-        path: ROUTES.onBoarding,
-        roles: [ROLES.ADMIN]
+        roles: [ROLES.ADMIN, ROLES.COMMANDER, ROLES.OPERATOR]
     },
-     {
+    {
         path: ROUTES.userOnBoarding,
         roles: [ROLES.ADMIN]
     }
-
 ]

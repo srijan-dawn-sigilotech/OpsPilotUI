@@ -3,7 +3,6 @@ import { axiosClient } from "./axios";
 export type userRegisterType={
   role: string,
   email: string,
-  password: string,
   username: string
 }
 
