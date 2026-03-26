@@ -14,7 +14,7 @@ type MobileActionMenuProp = {
 };
 
 
-export default function MobileActionMenu({actions}:MobileActionMenuProp) {
+export default function MobileActionMenu({ actions }: MobileActionMenuProp) {
   const [open, setOpen] = React.useState(false);
   console.log(actions)
   const anchorRef = React.useRef<HTMLButtonElement>(null);
@@ -35,24 +35,24 @@ export default function MobileActionMenu({actions}:MobileActionMenuProp) {
 
   return (
     <>
-   
+
       <Button ref={anchorRef} onClick={handleToggle}>
-        <MoreHorizOutlinedIcon sx={{backgroundColor:"grey.300", color:"grey.600",borderRadius:50}}/>
+        <MoreHorizOutlinedIcon sx={{ backgroundColor: "grey.300", color: "grey.600", borderRadius: 50 }} />
       </Button>
 
-  
+
       <Popper open={open} anchorEl={anchorRef.current} placement="bottom-start" transition>
         {({ TransitionProps }) => (
           <Grow {...TransitionProps}>
             <Paper>
               <ClickAwayListener onClickAway={handleClose}>
-            <MenuList>
-            {actions.map((action, index) => (
-                <MenuItem key={index} onClick={handleClose}>
-                {action.label}
-                </MenuItem>
-            ))}
-            </MenuList>
+                <MenuList>
+                  {actions.map((action, index) => (
+                    <MenuItem key={index} onClick={handleClose}>
+                      {action.label}
+                    </MenuItem>
+                  ))}
+                </MenuList>
               </ClickAwayListener>
             </Paper>
           </Grow>

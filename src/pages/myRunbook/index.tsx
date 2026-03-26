@@ -1,155 +1,84 @@
+import React from "react"
+import { Box, Button } from "@mui/material"
+import { useForm } from "react-hook-form";
+import CreateRunbook from "./CreateRunbookForm";
 import RunbookDataCard from "../../components/UI/runbookDataCards"
 
-export const draftrunbook=[{
-  runbookId:0,
-  title:"New Employee Onboarding — Engineering",
-  desc:"HR Onboarding",
-  status:"Draft",
-  createdAt:"2026-03-24T12:28:50.784Z",
-  
-},
-{
-  runbookId:1,
-  title:"Weekly Marketing Campaign — Wk 10",
-  desc:"Operations",
-  status:"Draft",
-  createdAt:"2026-03-24T12:28:50.784Z"
-}
+const runbooks = [
+  {
+    runbookId: 0,
+    title: "New Employee Onboarding — Engineering",
+    desc: "HR Onboarding",
+    status: "Draft",
+    createdAt: "2026-03-24T12:28:50.784Z",
+  },
+  {
+    runbookId: 1,
+    title: "Server Deployment",
+    desc: "DevOps",
+    status: "Active",
+    createdAt: "2026-03-20T10:00:00.000Z",
+  },
+  {
+    runbookId: 2,
+    title: "Security Audit",
+    desc: "Compliance",
+    status: "Complete",
+    createdAt: "2026-03-18T09:00:00.000Z",
+  },
+  {
+    runbookId: 3,
+    title: "Release Checklist",
+    desc: "Pre-production validation",
+    status: "Ready",
+    createdAt: "2026-03-22T08:30:00.000Z",
+  },
+  {
+    runbookId: 4,
+    title: "Quarterly Backup Plan",
+    desc: "Infrastructure",
+    status: "Draft",
+    createdAt: "2026-03-25T09:15:00.000Z",
+  },
+  {
+    runbookId: 5,
+    title: "Backup Verification",
+    desc: "Infrastructure",
+    status: "Upcoming",
+    createdAt: "2026-03-25T10:00:00.000Z",
+  },
+];
 
-]
-export const upcomingrunbook=[{
-  runbookId:0,
-  title:"Weekly Marketing Campaign — Wk 10",
-  desc:" Marketing",
-  status:"Upcoming",
-  createdAt:"2026-03-24T12:28:50.784Z",
-  
-},
-{
-  runbookId:1,
-  title:"New Employee Onboarding — Sarah K",
-  desc:"HR",
-  status:"Upcoming",
-  createdAt:"2026-03-24T12:28:50.784Z"
-}
 
-]
-export const readyrunbookcard=[{
-  runbookId:0,
-  title:"Azure Failover — Contingency Plan",
-  desc:"HR",
-  status:"Upcoming",
-  createdAt:"2026-03-24T12:28:50.784Z",
-  
-},
-{
-  runbookId:1,
-  title:"Weekly Marketing Campaign — Wk 10",
-  desc:"Upcoming",
-  status:"Upcoming",
-  createdAt:"2026-03-24T12:28:50.784Z"
-}
-
-]
-export const activerunbookcard=[{
-  runbookId:0,
-  title:"Datacentre to Azure Migration",
-  desc:"HR",
-  status:"Upcoming",
-  createdAt:"2026-03-24T12:28:50.784Z",
-  
-},
-{
-  runbookId:1,
-  title:"Q3 Security Patch Deployment",
-  desc:"HR",
-  status:"Upcoming",
-  createdAt:"2026-03-24T12:28:50.784Z"
-}
-
-]
-
-export const completerunbookcard=[{
-  runbookId:0,
-  title:"Q2 Product Launch Campaign",
-  desc:"abch",
-  status:"Upcoming",
-  createdAt:"2026-03-24T12:28:50.784Z",
-  
-},
-{
-  runbookId:1,
-  title:"Datacentre to Azure Migration (Pilot)",
-  desc:"asdasd",
-  status:"Upcoming",
-  createdAt:"2026-03-24T12:28:50.784Z"
-}
-
-]
-
-const index = () => {
+const myRunbook = () => {
+  const { control, handleSubmit, reset } = useForm();
+  const [openModal, setOpenModal] = React.useState(false)
   return (
    <>
-     {/* <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
-        {draftrunbook.map((item) => {
-    return (
-      <DraftRunbookCard
-        key={item.runbookId}
-        title={item.title}
-        createdBy={item.createdAt}
-        desc={item.desc}
+      {/* Button */}
+      <Box className="w-full flex">
+        <div className="ml-auto mb-2">
+          <Button
+            variant="contained"
+            onClick={() => setOpenModal(true)}
+          >
+            New Runbook
+          </Button>
+        </div>
+      </Box>
+
+      <CreateRunbook
+        open={openModal}
+        title="Create Runbook"
+        onClose={() => { setOpenModal(false); reset(); }}
+        onSubmit={handleSubmit((data: any) => setOpenModal(false))}
+        control={control}
+        // isLoading={isSubmitting}
       />
-    );
-  })}
-    {upcomingrunbook.map((item) => {
-    return (
-      <UpcomingRunbookCard
-        key={item.runbookId}
-        title={item.title}
-        createdBy={item.createdAt}
-        desc={item.desc}
-      />
-    );
-  })}
-   {readyrunbookcard.map((item) => {
-    return (
-      <ReadyRunbookCard
-        key={item.runbookId}
-        title={item.title}
-        createdBy={item.createdAt}
-        desc={item.desc}
-      />
-    );
-  })}
-     {activerunbookcard.map((item) => {
-    return (
-    <ActiveRunbookCard
-      key={item.runbookId}
-        title={item.title}
-        createdBy={item.createdAt}
-        desc={item.desc}
-        />
-    );
-  })}
 
-       {completerunbookcard.map((item) => {
-    return (
-    <CompleteRunbookCard
-      key={item.runbookId}
-        title={item.title}
-        createdBy={item.createdAt}
-        desc={item.desc}
-        />
-    );
-  })}
-
-    </Box> */}
-
-    <RunbookDataCard/>
-
-   
+      <RunbookDataCard data={runbooks}/>
    </>
   )
 }
 
-export default index
+export default myRunbook

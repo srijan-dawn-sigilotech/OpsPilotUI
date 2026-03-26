@@ -13,6 +13,7 @@ type Props = {
   onClose: () => void;
   onSubmit: () => void;
   control: Control<any>;
+  isLoading?: boolean;
 };
 
 export default function OnboardUsers({
