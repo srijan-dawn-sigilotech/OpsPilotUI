@@ -2,57 +2,47 @@ import React from "react"
 import { Box, Button } from "@mui/material"
 import { useForm } from "react-hook-form";
 import CreateRunbook from "./CreateRunbookForm";
-import RunbookDataCard from "../../components/UI/runbookDataCards"
-
-const runbooks = [
-  {
-    runbookId: 0,
-    title: "New Employee Onboarding — Engineering",
-    desc: "HR Onboarding",
-    status: "Draft",
-    createdAt: "2026-03-24T12:28:50.784Z",
-  },
-  {
-    runbookId: 1,
-    title: "Server Deployment",
-    desc: "DevOps",
-    status: "Active",
-    createdAt: "2026-03-20T10:00:00.000Z",
-  },
-  {
-    runbookId: 2,
-    title: "Security Audit",
-    desc: "Compliance",
-    status: "Complete",
-    createdAt: "2026-03-18T09:00:00.000Z",
-  },
-  {
-    runbookId: 3,
-    title: "Release Checklist",
-    desc: "Pre-production validation",
-    status: "Ready",
-    createdAt: "2026-03-22T08:30:00.000Z",
-  },
-  {
-    runbookId: 4,
-    title: "Quarterly Backup Plan",
-    desc: "Infrastructure",
-    status: "Draft",
-    createdAt: "2026-03-25T09:15:00.000Z",
-  },
-  {
-    runbookId: 5,
-    title: "Backup Verification",
-    desc: "Infrastructure",
-    status: "Upcoming",
-    createdAt: "2026-03-25T10:00:00.000Z",
-  },
-];
+import { Dayjs } from "dayjs";
+import { createRunbook } from "../../services/runbook";
 
 
-const myRunbook = () => {
-  const { control, handleSubmit, reset } = useForm();
+type RunbookFormValues = {
+  runbookName: string;
+  runbookDescription: string;
+  startDate: Dayjs | null;
+  estimatedEndDate: Dayjs | null;
+};
+const defaultValues: RunbookFormValues = {
+  runbookName: "",
+  runbookDescription: "",
+  startDate: null,
+  estimatedEndDate: null,
+};
+
+const MyRunbook = () => {
+  const { control, handleSubmit, reset } = useForm<RunbookFormValues>({
+  defaultValues,
+});
   const [openModal, setOpenModal] = React.useState(false)
+  
+
+  const onCreateRunbook = async (data: RunbookFormValues) => {
+    try {
+
+      if (!data.startDate || !data.estimatedEndDate) return;
+      const payload = {
+        runbookName: data.runbookName,
+        description: data.runbookDescription,
+        startDate:data.startDate?.format("YYYY-MM-DD"),
+        estimatedEndDate: data.estimatedEndDate?.toISOString().split("T")[0],
+      };      
+       await createRunbook(payload);
+       setOpenModal(false);
+       reset(defaultValues);
+    }catch (error) {
+      console.error("Create Runbook Error:", error);
+  }}
+
   return (
    <>
       {/* Button */}
@@ -71,14 +61,14 @@ const myRunbook = () => {
         open={openModal}
         title="Create Runbook"
         onClose={() => { setOpenModal(false); reset(); }}
-        onSubmit={handleSubmit((data: any) => setOpenModal(false))}
+        onSubmit={handleSubmit(onCreateRunbook)}
         control={control}
         // isLoading={isSubmitting}
       />
 
-      <RunbookDataCard data={runbooks}/>
+      {/* <RunbookDataCard data={runbooks}/> */}
    </>
   )
 }
 
-export default myRunbook
+export default MyRunbook;

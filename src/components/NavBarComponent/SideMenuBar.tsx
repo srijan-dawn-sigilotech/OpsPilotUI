@@ -77,7 +77,6 @@ export default function MiniDrawer() {
   const theme = useTheme();
   const isTabletOrBelow = useMediaQuery(theme.breakpoints.down("md"));
   const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
-  console.log(isMobile)
   const [open, setOpen] = React.useState(!isMobile);
   const navigate = useNavigate();
 

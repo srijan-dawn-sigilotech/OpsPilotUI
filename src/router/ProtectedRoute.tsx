@@ -48,7 +48,6 @@ import { useAuthStore } from '../store/AuthStore';
  
 const ProtectedRoute=()=>{
   const token = useAuthStore((state) => state.token);
-  console.log(token)
   const navigate = useNavigate();
   
   useEffect(() => {

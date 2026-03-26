@@ -16,7 +16,7 @@ type MobileActionMenuProp = {
 
 export default function MobileActionMenu({ actions }: MobileActionMenuProp) {
   const [open, setOpen] = React.useState(false);
-  console.log(actions)
+
   const anchorRef = React.useRef<HTMLButtonElement>(null);
 
   const handleToggle = () => {
