@@ -28,6 +28,7 @@ const MyRunbook = () => {
   const [openModal, setOpenModal] = React.useState(false)
   const [runbooks, setRunbooks] = React.useState([]);
   const [loading, setLoading] = React.useState(false);
+  console.log(runbooks);
 
   const onCreateRunbook = async (data: RunbookFormValues) => {
     try {
@@ -38,7 +39,8 @@ const MyRunbook = () => {
         description: data.runbookDescription,
         startDate:data.startDate?.format("YYYY-MM-DD"),
         estimatedEndDate: data.estimatedEndDate?.format("YYYY-MM-DD"),
-      };      
+      }; 
+      console.log(payload) ;    
        await createRunbook(payload);
        handleRunbookFetch();
        setOpenModal(false);

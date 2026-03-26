@@ -9,7 +9,7 @@ import { RUNBOOK_STATUS } from "../../../constants/constants";
 // 🔹 Map status → component
 const cardComponentMap: Record<string, React.FC<any>> = {
   [RUNBOOK_STATUS.ACTIVE]: ActiveRunbookCard,
-  [RUNBOOK_STATUS.COMPLETE]: CompleteRunbookCard,
+  [RUNBOOK_STATUS.COMPLETED]: CompleteRunbookCard,
   [RUNBOOK_STATUS.DRAFT]: DraftRunbookCard,
   [RUNBOOK_STATUS.READY]: ReadyRunbookCard,
   [RUNBOOK_STATUS.UPCOMING]: UpcomingRunbookCard,

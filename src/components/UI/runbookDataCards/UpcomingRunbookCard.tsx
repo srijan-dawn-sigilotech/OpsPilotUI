@@ -5,12 +5,14 @@ import TrendingFlatIcon from '@mui/icons-material/TrendingFlat';
 import MobileActionMenu from "./MobileActionMenu";
 
 
-type UpcomingRunbookCardProp = {
-  title: string,
-  desc: string,
-  createdBy: string,
-}
-const UpcomingRunbookCard = ({ title, desc, createdBy }: UpcomingRunbookCardProp) => {
+// type UpcomingRunbookCardProp = {
+//   title: string,
+//   desc: string,
+//   createdBy: string,
+// }
+const UpcomingRunbookCard = ({ item }: { item: any }) => {
+  console.log("Rendering DraftRunbookCard with item:", item);
+  const { runbookName, runbookDescription, createdAt } = item;
 
 
 
@@ -35,7 +37,7 @@ const UpcomingRunbookCard = ({ title, desc, createdBy }: UpcomingRunbookCardProp
       <Box sx={{ padding: 1 }}>
         <Box sx={{ display: "flex", justifyContent: "space-between", gap: 1 }}>
           <Box className="sm:block md:flex lg:flex sm:w-1/3 " sx={{ gap: 1, width: '60%' }}>
-            <Typography sx={{ wordBreak: "break-word", fontSize: '18px', fontWeight: 'bold' }}>{title}</Typography>
+            <Typography sx={{ wordBreak: "break-word", fontSize: '18px', fontWeight: 'bold' }}>{runbookName}</Typography>
             <Box sx={{
               display: { xs: "none", sm: "none", md: "flex" }, backgroundColor: '#ede9fe', border: 1, borderColor: '#c4b5fd', color: '#5b2eb8', fontSize: '12px', padding: 0.7, fontWeight: 'bold', borderRadius: 10,
               height: '70%', justifyContent: "center", alignItems: "center", wordBreak: 'normal'
@@ -59,8 +61,8 @@ const UpcomingRunbookCard = ({ title, desc, createdBy }: UpcomingRunbookCardProp
         </Box>
 
         <Box sx={{ color: 'gray', marginBottom: 1 }}>
-          <Box>{desc}</Box>
-          <Box>Upcoming: {new Date(createdBy).toLocaleDateString("en-In", {
+          <Box>{runbookDescription}</Box>
+          <Box>Upcoming: {new Date(createdAt).toLocaleDateString("en-In", {
             day: "2-digit",
             month: "short", year: "numeric", hour: "2-digit", minute: "2-digit",
           })}
