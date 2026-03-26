@@ -4,31 +4,39 @@ import CompleteRunbookCard from "./CompleteRunbookCard";
 import DraftRunbookCard from "./DraftRunbookCard";
 import ReadyRunbookCard from "./ReadyRunbookCard";
 import UpcomingRunbookCard from "./UpcomingRunbookCard";
+import { RUNBOOK_STATUS } from "../../../constants/constants";
 
 // 🔹 Map status → component
 const cardComponentMap: Record<string, React.FC<any>> = {
-  Active: ActiveRunbookCard,
-  Complete: CompleteRunbookCard,
-  Draft: DraftRunbookCard,
-  Ready: ReadyRunbookCard,
-  Upcoming: UpcomingRunbookCard,
+  [RUNBOOK_STATUS.ACTIVE]: ActiveRunbookCard,
+  [RUNBOOK_STATUS.COMPLETE]: CompleteRunbookCard,
+  [RUNBOOK_STATUS.DRAFT]: DraftRunbookCard,
+  [RUNBOOK_STATUS.READY]: ReadyRunbookCard,
+  [RUNBOOK_STATUS.UPCOMING]: UpcomingRunbookCard,
 };
 
 const RunbookDataCard = ({ data }: { data: any[] }) => {
+  console.log("Received data in RunbookDataCard:", data);
   return (
     <Box sx={{ display: "flex", gap: 2, flexWrap: "wrap" }}>
       {data && data.map((item: any, index: number) => {
-        const CardComponent = cardComponentMap[item.status];
+        const CardComponent = cardComponentMap[item?.runbookStatus?.statusName];
         if (!CardComponent) return null;
 
         return (
-          <CardComponent
+          <>
+          {console.log({item})}
+          {/* <CardComponent
             key={`${item.runbookId}-${index}`} // ✅ unique key
-            title={item.title}
-            desc={item.desc}
+            title={item.runbookName}
+            desc={item.runbookDescription}
             status={item.status}
             createdAt={item.createdAt}
+          /> */}
+          <CardComponent
+            item={item}
           />
+          </>
         );
       })}
     </Box>

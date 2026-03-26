@@ -1,9 +1,11 @@
-import React from "react"
+import React, { useEffect } from "react"
 import { Box, Button } from "@mui/material"
-import { useForm } from "react-hook-form";
+import { set, useForm } from "react-hook-form";
 import CreateRunbook from "./CreateRunbookForm";
 import { Dayjs } from "dayjs";
-import { createRunbook } from "../../services/runbook";
+import { createRunbook, getAllRunbooks } from "../../services/runbook";
+import RunbookDataCard from "../../components/UI/runbookDataCards";
+
 
 
 type RunbookFormValues = {
@@ -21,27 +23,45 @@ const defaultValues: RunbookFormValues = {
 
 const MyRunbook = () => {
   const { control, handleSubmit, reset } = useForm<RunbookFormValues>({
-  defaultValues,
-});
+    defaultValues,
+  });
   const [openModal, setOpenModal] = React.useState(false)
-  
+  const [runbooks, setRunbooks] = React.useState([]);
+  const [loading, setLoading] = React.useState(false);
 
   const onCreateRunbook = async (data: RunbookFormValues) => {
     try {
-
+      console.log(data)
       if (!data.startDate || !data.estimatedEndDate) return;
       const payload = {
         runbookName: data.runbookName,
         description: data.runbookDescription,
         startDate:data.startDate?.format("YYYY-MM-DD"),
-        estimatedEndDate: data.estimatedEndDate?.toISOString().split("T")[0],
+        estimatedEndDate: data.estimatedEndDate?.format("YYYY-MM-DD"),
       };      
        await createRunbook(payload);
+       handleRunbookFetch();
        setOpenModal(false);
        reset(defaultValues);
     }catch (error) {
       console.error("Create Runbook Error:", error);
   }}
+
+  const handleRunbookFetch = async () => {
+    try {
+      setLoading(true);
+      const data = await getAllRunbooks();
+      setRunbooks(data.data);
+    } catch (error) {
+      console.error("Failed to fetch runbooks:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    handleRunbookFetch();
+  }, []);
 
   return (
    <>
@@ -66,7 +86,7 @@ const MyRunbook = () => {
         // isLoading={isSubmitting}
       />
 
-      {/* <RunbookDataCard data={runbooks}/> */}
+      <RunbookDataCard data={runbooks}/>
    </>
   )
 }
