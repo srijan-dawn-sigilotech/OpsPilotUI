@@ -18,18 +18,13 @@ import { useAuthStore } from "../../store/AuthStore";
 import { FormInputTextV2 } from "../../components/UI/InputFields";
 import { useForm } from "react-hook-form";
 import { useState, useEffect } from "react";
-import { ROLE_REDIRECT } from "../../constants/roleRedirect";
-import MainLayout from "../../layouts/MainLayout";
-import { fetchMeHelper } from "../../utils/Helper";
-import Home from "../home";
-
 
 export default function LoginForm() {
   const navigate = useNavigate();
   const setToken = useAuthStore((state) => state.setToken);
-  const userDetails =  useAuthStore((state)=>state.user);
+  //const userDetails =  useAuthStore((state)=>state.user);
   // const [user, setUser] = useState<user | null>(null);
-  const userRole= userDetails?.role
+  //const userRole= userDetails?.role
 
   const {
     control,

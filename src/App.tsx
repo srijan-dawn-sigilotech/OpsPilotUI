@@ -1,14 +1,15 @@
 // import React from 'react'
 import { Routers } from './router/Routers'
+import { LocalizationProvider } from '@mui/x-date-pickers';
+import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 
 
 function OpsPilot() {
  
   return (
-    <div>
-          <Routers/>
-          
-    </div>
+    <LocalizationProvider dateAdapter={AdapterDayjs}>
+      <Routers/>
+    </LocalizationProvider>
   )
 }
 

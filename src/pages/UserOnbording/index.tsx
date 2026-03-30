@@ -109,7 +109,7 @@ const UserOnboarding = () => {
       <OnboardUsers
         open={openModal}
         title="Onboard User"
-        onClose={() => setOpenModal(false)}
+        onClose={() => { setOpenModal(false); reset(); }}
         onSubmit={handleSubmit(onSubmitHandler)}
         control={control}
         isLoading={isSubmitting}

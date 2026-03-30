@@ -1,6 +1,9 @@
 import { TextField, InputAdornment, IconButton, InputLabel, Select, MenuItem, FormControl, type SelectChangeEvent, Box, FormHelperText, OutlinedInput } from "@mui/material";
 import React from "react";
 import { useController } from "react-hook-form";
+import type { Control, FieldValues, RegisterOptions, Path } from "react-hook-form";
+import dayjs, { Dayjs } from "dayjs";
+import { DatePicker } from "@mui/x-date-pickers";
 
 interface InputTextFieldProps {
   label: string;
@@ -19,6 +22,22 @@ interface InputSelectProps{
   onChangevalue: (e: SelectChangeEvent) => void,
   menus:string[],
 };
+
+type FormInputDateProps<T extends FieldValues> = {
+  control: Control<T>;
+  rules?: RegisterOptions<T, Path<T>>;
+  defaultLabel?: string;
+  errorMsg?: string;
+  label?: string;
+  noColon?: boolean;
+  isHidden?: boolean;
+  bold?: boolean;
+  disabledFn?: (id?: string) => boolean;
+  id?: string;
+  name?: string;
+  required?: boolean;
+  disabled?: boolean;
+} & Omit<any, "value" | "onChange">;
 
 type InputType = "text" | "numeric" | "int" | "tel" | "alpha" | "positivenumeric";
 
@@ -322,3 +341,75 @@ export  function InputSelect  ({label,value,onChangevalue,menus}:InputSelectProp
     </>
   );
 };
+
+export function FormInputDate<T extends FieldValues>({
+  control,
+  rules,
+  defaultLabel,
+  errorMsg = "",
+  label,
+  noColon = false,
+  isHidden,
+  bold = false,
+  disabledFn,
+  ...props
+}: FormInputDateProps<T>) {
+  const controllerName = (props.name ?? props.id ?? "field") as any;
+
+  const {
+    field,
+    fieldState: { invalid, error },
+  } = useController({
+    name: controllerName,
+    control,
+    rules,
+  });
+
+  if (error?.type === "required") {
+    error.message = errorMsg;
+  }
+
+  const onChange = (value: Dayjs | null) => {
+    field.onChange(value && dayjs(value).isValid() ? value : "");
+  };
+
+  const isDisabled =
+    props.disabled || (disabledFn && disabledFn(props.id));
+
+  if (isHidden) {
+    return null;
+  }
+
+  return (
+    <FormInput
+      defaultLabel={defaultLabel}
+      label={label}
+      error={invalid}
+      noColon={noColon}
+      bold={bold}
+      errorMsg={errorMsg || error?.message}
+      required={props.required}
+      name={field.name}
+      id={props.id}
+    >
+      <DatePicker
+        {...props}
+        disabled={isDisabled}
+        value={
+          field.value && dayjs(field.value).isValid()
+            ? dayjs(field.value)
+            : null
+        }
+        onChange={onChange}
+        name={field.name}
+        inputRef={field.ref}
+        slotProps={{
+          textField: {
+            size: "small",
+            error: !!error,
+          },
+        }}
+      />
+    </FormInput>
+  );
+}

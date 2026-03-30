@@ -12,7 +12,7 @@ import ListItem from '@mui/material/ListItem';
 import ListItemButton from '@mui/material/ListItemButton';
 import ListItemIcon from '@mui/material/ListItemIcon';
 import ListItemText from '@mui/material/ListItemText';
-
+import { useTheme, useMediaQuery } from "@mui/material";
 import LogoutIcon from '@mui/icons-material/Logout';
 
 import { menuConfig } from './MenuConfig/MenuConfig';
@@ -71,9 +71,24 @@ const Drawer = styled(MuiDrawer, {
   ],
 }));
 
+
+
 export default function MiniDrawer() {
-  const [open, setOpen] = React.useState(true);
+  const theme = useTheme();
+  const isTabletOrBelow = useMediaQuery(theme.breakpoints.down("md"));
+  const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
+  const [open, setOpen] = React.useState(!isMobile);
   const navigate = useNavigate();
+
+React.useEffect(() => {
+  if (isMobile) {
+    setOpen(false);        // mobile → closed
+  } else if (isTabletOrBelow) {
+    setOpen(false);        // tablet → collapsed
+  } else {
+    setOpen(true);         // desktop → open
+  }
+}, [isMobile, isTabletOrBelow]);
 
   const handleDrawerToggle = () => {
     setOpen((prev) => !prev);
@@ -137,13 +152,15 @@ export default function MiniDrawer() {
               justifyContent: open ? 'end' : 'center',
             }}
           >
-            <IconButton onClick={handleDrawerToggle}>
-              {!open ? (
-                <MenuIcon sx={{ color: 'white' }} />
-              ) : (
-                <ChevronLeftIcon sx={{ color: 'white' }} />
-              )}
-            </IconButton>
+            {(isMobile || isTabletOrBelow)?"":
+                <IconButton onClick={handleDrawerToggle}>
+                  {!open ? (
+                    <MenuIcon sx={{ color: 'white' }} />
+                  ) : (
+                    <ChevronLeftIcon sx={{ color: 'white' }} />
+                  )}
+                </IconButton>
+            }
           </Box>
 
           {/* Menu Items */}

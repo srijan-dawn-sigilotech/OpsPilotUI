@@ -21,7 +21,6 @@ useEffect(() => {
     try {
       const res = await meService();
       const newUser = res.data.user;
-      console.log(res);
       setUser(newUser);
 
       if(user){

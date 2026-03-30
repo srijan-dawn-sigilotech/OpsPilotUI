@@ -1,14 +1,14 @@
 import { Box, Card, CardContent, Typography } from '@mui/material'
 import React from 'react'
 
-interface HomeCardsProp{
+interface HeroCardsProp{
     icon: React.ElementType
     title: string
     colorIcon: string
     bgColorIcon:string
 }
 
-const HomeCards = ({ icon: IconComponent, title,bgColorIcon, colorIcon }: HomeCardsProp) => {
+const HeroCards = ({ icon: IconComponent, title,bgColorIcon, colorIcon }: HeroCardsProp) => {
   return (
     <Card
       sx={{
@@ -39,4 +39,4 @@ const HomeCards = ({ icon: IconComponent, title,bgColorIcon, colorIcon }: HomeCa
   )
 }
 
-export default HomeCards
+export default HeroCards
