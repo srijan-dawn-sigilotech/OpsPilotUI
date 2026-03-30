@@ -4,7 +4,7 @@ import DoneAllOutlined from "@mui/icons-material/DoneAllOutlined";
 import EditOutlined from "@mui/icons-material/EditOutlined";
 import CheckCircleOutline from "@mui/icons-material/CheckCircleOutline";
 import CalendarMonth from "@mui/icons-material/CalendarMonth";
-import { getAllRunbooks } from "../../../services/runbook";
+import { countRunbooksByStatus } from "../../../services/runbook";
 import React, { useEffect, useState } from "react";
 import ActiveRunbookCard from "./ActiveRunbookCard";
 import CompleteRunbookCard from "./CompleteRunbookCard";
@@ -24,34 +24,27 @@ const cardComponentMap: Record<string, React.FC<any>> = {
 
 type RunbookDataCardProps = {
   data: any[];
-  selectedStatusId: number;
-  onStatusChange: (statusId: number) => void;
+  selectedStatus: string;
+  onStatusChange: (status: string) => void;
 };
 
 const statusOptions = [
-  { id: 4, key: RUNBOOK_STATUS.ACTIVE, label: "Active", icon: PlayArrowOutlined, bgColorIcon: "#DBFCE7", colorIcon: "#00A152" },
-  { id: 2, key: RUNBOOK_STATUS.UPCOMING, label: "Upcoming", icon: CalendarMonth, bgColorIcon: "#FFF0E6", colorIcon: "#C2561A" },
-  { id: 1, key: RUNBOOK_STATUS.DRAFT, label: "Draft", icon: EditOutlined, bgColorIcon: "#FEF9C2", colorIcon: "#954535" },
-  { id: 3, key: RUNBOOK_STATUS.READY, label: "Ready", icon: CheckCircleOutline, bgColorIcon: "#E8F0FF", colorIcon: "#2F5CCB" },
-  { id: 5, key: RUNBOOK_STATUS.COMPLETED, label: "Completed", icon: DoneAllOutlined, bgColorIcon: "#F2F4F7", colorIcon: "#808080" },
+  { key: RUNBOOK_STATUS.ACTIVE, label: "Active", icon: PlayArrowOutlined, bgColorIcon: "#DBFCE7", colorIcon: "#00A152" },
+  { key: RUNBOOK_STATUS.UPCOMING, label: "Upcoming", icon: CalendarMonth, bgColorIcon: "#FFF0E6", colorIcon: "#C2561A" },
+  { key: RUNBOOK_STATUS.DRAFT, label: "Draft", icon: EditOutlined, bgColorIcon: "#FEF9C2", colorIcon: "#954535" },
+  { key: RUNBOOK_STATUS.READY, label: "Ready", icon: CheckCircleOutline, bgColorIcon: "#E8F0FF", colorIcon: "#2F5CCB" },
+  { key: RUNBOOK_STATUS.COMPLETED, label: "Completed", icon: DoneAllOutlined, bgColorIcon: "#F2F4F7", colorIcon: "#808080" },
 ];
 
-const RunbookDataCard = ({ data, selectedStatusId, onStatusChange }: RunbookDataCardProps) => {
-  const [statusCounts, setStatusCounts] = useState<Record<number, number>>({});
+const RunbookDataCard = ({ data, selectedStatus, onStatusChange }: RunbookDataCardProps) => {
+  const [statusCounts, setStatusCounts] = useState<Record<string, number>>({});
 
   useEffect(() => {
     const fetchCounts = async () => {
       try {
-        const responses = await Promise.all(
-          statusOptions.map((status) => getAllRunbooks(status.id))
-        );
-        const counts: Record<number, number> = {};
-        responses.forEach((res, index) => {
-          const statusId = statusOptions[index].id;
-          const list = Array.isArray(res?.data) ? res.data : [];
-          counts[statusId] = list.length;
-        });
-        setStatusCounts(counts);
+        const res = await countRunbooksByStatus();
+        setStatusCounts(res?.data || {});
+        console.log("statusCounts:", statusCounts);
       } catch (error) {
         console.error("Failed to fetch runbook counts:", error);
       }
@@ -65,7 +58,7 @@ const RunbookDataCard = ({ data, selectedStatusId, onStatusChange }: RunbookData
     <>
       <Box sx={{ display: "flex", gap: 2, flexWrap: "wrap", pb: 2, justifyContent: "center" }}>
         {statusOptions.map((status) => {
-          const isSelected = selectedStatusId === status.id;
+          const isSelected = selectedStatus === status.label;
           const IconComponent = status.icon;
           return (
             <Card
@@ -81,7 +74,7 @@ const RunbookDataCard = ({ data, selectedStatusId, onStatusChange }: RunbookData
               }}
             >
               <CardActionArea
-                onClick={() => onStatusChange(status.id)}
+                onClick={() => onStatusChange(status.label)}
                 disableRipple
                 sx={{
                   "&:hover .MuiCardActionArea-focusHighlight": { opacity: 0 },
@@ -105,7 +98,7 @@ const RunbookDataCard = ({ data, selectedStatusId, onStatusChange }: RunbookData
                         <IconComponent sx={{ fontSize: 18, color: status.colorIcon }} />
                       </Box>
                       <Typography sx={{ fontWeight: 700, fontSize: 16 }}>
-                        {statusCounts[status.id] ?? 0}
+                        {statusCounts[status.label.toUpperCase()] ?? 0}
                       </Typography>
                     </Box>
                   </Box>

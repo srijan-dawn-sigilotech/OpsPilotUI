@@ -5,6 +5,7 @@ import CreateRunbook from "./CreateRunbookForm";
 import { Dayjs } from "dayjs";
 import { createRunbook, getAllRunbooks } from "../../services/runbook";
 import RunbookDataCard from "../../components/UI/runbookDataCards";
+import { RUNBOOK_STATUS } from "../../constants/constants";
 
 
 
@@ -28,7 +29,7 @@ const MyRunbook = () => {
   const [openModal, setOpenModal] = React.useState(false)
   const [runbooks, setRunbooks] = React.useState([]);
   const [loading, setLoading] = React.useState(false);
-  const [selectedStatusId, setSelectedStatusId] = React.useState<number>(4);
+  const [selectedStatus, setSelectedStatus] = React.useState<string>(RUNBOOK_STATUS.ACTIVE);
   console.log(runbooks);
 
   const onCreateRunbook = async (data: RunbookFormValues) => {
@@ -50,10 +51,10 @@ const MyRunbook = () => {
       console.error("Create Runbook Error:", error);
   }}
 
-  const handleRunbookFetch = async (statusId = selectedStatusId) => {
+  const handleRunbookFetch = async (status = selectedStatus) => {
     try {
       setLoading(true);
-      const data = await getAllRunbooks(statusId);
+      const data = await getAllRunbooks(status);
       setRunbooks(data.data);
     } catch (error) {
       console.error("Failed to fetch runbooks:", error);
@@ -91,10 +92,10 @@ const MyRunbook = () => {
 
       <RunbookDataCard
         data={runbooks}
-        selectedStatusId={selectedStatusId}
-        onStatusChange={(statusId) => {
-          setSelectedStatusId(statusId);
-          handleRunbookFetch(statusId);
+        selectedStatus={selectedStatus}
+        onStatusChange={(status) => {
+          setSelectedStatus(status);
+          handleRunbookFetch(status);
         }}
       />
    </>
