@@ -22,6 +22,7 @@ export default function OnboardUsers({
   onClose,
   onSubmit,
   control,
+  isLoading
 }: Props) {
   return (
     <CommonFormModal
@@ -29,6 +30,7 @@ export default function OnboardUsers({
       title={title}
       onClose={onClose}
       onSubmit={onSubmit}
+      isLoading={isLoading}
     >
       <FormInputTextV2
         control={control}

@@ -27,6 +27,7 @@ const UserOnboarding = () => {
   const [isSuccess, setIsSuccess] = useState(true);
   const [snackBarMessage, setSnackBarMessage] = useState("");
   const { control, handleSubmit, reset } = useForm();
+  const [ isSubmitting, setIsSubmitting ] = useState(false);
 
   const fetchUsers = async () => {
     try {
@@ -47,10 +48,10 @@ const UserOnboarding = () => {
 
   const onSubmitHandler = async (data: any) => {
     try {
+      setIsSubmitting(true);
       await userRegister({
         role: data.role,
         email: data.email,
-        password: "12345",
         username: data.username,
       });
 
@@ -61,11 +62,12 @@ const UserOnboarding = () => {
       setIsSuccess(true);
       setSnackBarMessage("User Registered Successfully");
       setOpenSnackbar(true);
-
-    } catch (error: unknown) {
+    } catch (error: any) {
       setIsSuccess(false);
-      setSnackBarMessage("Registration Failed");
+      setSnackBarMessage(error.response?.data?.message?.[0] ?? "Registration Failed");
       setOpenSnackbar(true);
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -110,6 +112,7 @@ const UserOnboarding = () => {
         onClose={() => { setOpenModal(false); reset(); }}
         onSubmit={handleSubmit(onSubmitHandler)}
         control={control}
+        isLoading={isSubmitting}
       />
 
       {/* Snackbar */}
