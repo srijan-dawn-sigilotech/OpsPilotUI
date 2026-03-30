@@ -8,8 +8,9 @@ export type createRunbookType = {
 };
 
 export const createRunbook = async (data: createRunbookType) => {
-  return await axiosClient().post("/runbooks", data);
+  return await axiosClient().post("/runbook", data);
 };
-export const getAllRunbooks = async () => {
-  return await axiosClient().get(`/runbooks`);
+export const getAllRunbooks = async (runbookStatusId?: number) => {
+  const query = runbookStatusId ? `?runbookStatusId=${runbookStatusId}` : "";
+  return await axiosClient().get(`/runbook${query}`);
 };
