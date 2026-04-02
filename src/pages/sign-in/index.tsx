@@ -69,7 +69,8 @@ export default function LoginForm() {
       const user = await loginService({email:data.email, password:data.password});
       const accessToken = user.data.access_token;
       setResetRequired(user.data.resetRequired)
-      setToken(accessToken);
+      const expiresAt = user.data.expiresAt;
+      setToken(accessToken, expiresAt);
       //--------SnackBar----------------------
           setSnackBarMessage(user?.data?.message);
           setOpenSnackbar(true);

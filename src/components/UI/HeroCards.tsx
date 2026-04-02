@@ -17,7 +17,7 @@ const HeroCards = ({ icon: IconComponent, title,bgColorIcon, colorIcon }: HeroCa
         p: 1,
         transition: "0.2s",
         height: 120,
-        width: "calc(100vw / 3)"
+        width: {xs: "100%", md: "33%"}
       }}
     >
       <CardContent>
