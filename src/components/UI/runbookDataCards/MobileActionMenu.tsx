@@ -7,6 +7,7 @@ import ClickAwayListener from "@mui/material/ClickAwayListener";
 import MenuList from "@mui/material/MenuList";
 import MenuItem from "@mui/material/MenuItem";
 import MoreHorizOutlinedIcon from '@mui/icons-material/MoreHorizOutlined';
+import MoreVertOutlinedIcon from '@mui/icons-material/MoreVertOutlined';
 
 
 type MobileActionMenuProp = {
@@ -34,9 +35,13 @@ export default function MobileActionMenu({ actions }: MobileActionMenuProp) {
 
   return (
     <>
-
-      <Button ref={anchorRef} onClick={handleToggle}>
+      {/* <Button ref={anchorRef} onClick={handleToggle}>
         <MoreHorizOutlinedIcon sx={{ backgroundColor: "grey.300", color: "grey.600", borderRadius: 50 }} />
+      </Button> */}
+
+      <Button ref={anchorRef} onClick={handleToggle}
+        sx={{ minWidth: 'auto', padding: 0, right: -15, top: -10 }}>
+        <MoreVertOutlinedIcon sx={{ color: "grey.600" }} />
       </Button>
 
 
