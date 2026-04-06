@@ -75,7 +75,7 @@ export default function RunbookAddTaskForm({
         priority: data.Priority,
         duration: Number(data.estimatedDuration),
         assignedToId: 1, 
-        department: data.Department || "General", 
+        department: data.Department || "", 
         dependency: "FINISH TO START", 
         attachments: "" 
       };
@@ -146,19 +146,9 @@ export default function RunbookAddTaskForm({
             label="Description"
             noColon
             placeholder="Enter step Description"
-            rules={{ required: "Please enter step Description" }}
-            
+            // rules={{ required: "Please enter step Description" }}
           />
 
-          {/* <FormInputSelectV2
-          control={control}
-          name="Role"
-          label="Role (not a Person)"
-          noColon
-          menus={roleOptions}
-          rules={{ required: "Please select a role" }}
-          required
-        /> */}
           <FormInputTextV2
             control={control}
             name="Department"
@@ -166,7 +156,7 @@ export default function RunbookAddTaskForm({
             label="Department"
             noColon
             placeholder="Department"
-            rules={{ required: "Please enter step Department" }}
+            // rules={{ required: "Please enter step Department" }}
             
           />
 

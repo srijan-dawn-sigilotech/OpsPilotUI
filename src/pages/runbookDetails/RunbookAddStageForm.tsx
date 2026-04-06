@@ -162,7 +162,7 @@ const RunbookAddStage = ({
                 </Box>
               </Stack>
 
-              <Stack
+              {/* <Stack
                 direction="row"
                 spacing={1}
                 alignItems="center"
@@ -179,7 +179,7 @@ const RunbookAddStage = ({
                 <Typography variant="body2" color="text.secondary">
                   Manual — the Commander explicitly starts this stage
                 </Typography>
-              </Stack>
+              </Stack> */}
 
               <Stack direction="row" spacing={2}>
                 <FormButtonV2
