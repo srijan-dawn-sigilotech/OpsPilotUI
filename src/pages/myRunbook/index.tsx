@@ -1,10 +1,11 @@
 import React, { useEffect } from "react"
 import { Box, Button } from "@mui/material"
-import { set, useForm } from "react-hook-form";
+import { useForm } from "react-hook-form";
 import CreateRunbook from "./CreateRunbookForm";
 import { Dayjs } from "dayjs";
 import { createRunbook, getAllRunbooks } from "../../services/runbook";
 import RunbookDataCard from "../../components/UI/runbookDataCards";
+import { RUNBOOK_STATUS } from "../../constants/constants";
 
 
 
@@ -28,6 +29,7 @@ const MyRunbook = () => {
   const [openModal, setOpenModal] = React.useState(false)
   const [runbooks, setRunbooks] = React.useState([]);
   const [loading, setLoading] = React.useState(false);
+  const [selectedStatus, setSelectedStatus] = React.useState<string>(RUNBOOK_STATUS.ACTIVE);
   console.log(runbooks);
 
   const onCreateRunbook = async (data: RunbookFormValues) => {
@@ -49,10 +51,10 @@ const MyRunbook = () => {
       console.error("Create Runbook Error:", error);
   }}
 
-  const handleRunbookFetch = async () => {
+  const handleRunbookFetch = async (status = selectedStatus) => {
     try {
       setLoading(true);
-      const data = await getAllRunbooks();
+      const data = await getAllRunbooks(status);
       setRunbooks(data.data);
     } catch (error) {
       console.error("Failed to fetch runbooks:", error);
@@ -88,7 +90,14 @@ const MyRunbook = () => {
         // isLoading={isSubmitting}
       />
 
-      <RunbookDataCard data={runbooks}/>
+      <RunbookDataCard
+        data={runbooks}
+        selectedStatus={selectedStatus}
+        onStatusChange={(status) => {
+          setSelectedStatus(status);
+          handleRunbookFetch(status);
+        }}
+      />
    </>
   )
 }
