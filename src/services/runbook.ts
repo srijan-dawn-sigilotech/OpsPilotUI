@@ -13,9 +13,9 @@ export const createRunbook = async (data: createRunbookType) => {
 
 export const countRunbooksByStatus = async () => {
   return await axiosClient().get("runbook/countRunbooksByStatus");
-}
+};
 
 export const getAllRunbooks = async (runbookStatus?: string) => {
   const query = runbookStatus ? `?runbookStatus=${runbookStatus}` : "";
-  return await axiosClient().get(`/runbook${query}`);
+  return await axiosClient().get(`/runbook/filter${query}`);
 };
