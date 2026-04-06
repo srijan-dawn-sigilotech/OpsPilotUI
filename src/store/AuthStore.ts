@@ -14,7 +14,7 @@ interface AuthStore {
   tokenExpiresAt: number | null;
   // isAuthenticated:boolean;
 
-  setToken: (token: string, expiresAt: number | string) => void;
+  setToken: (token: string, expiresAt?: number | string | null) => void;
   // getToken: () => string | null;
   setUser: (user: User) => void;
   fetchMe:() => Promise<void>;
@@ -31,13 +31,17 @@ export const useAuthStore = create<AuthStore>()(
       
       setToken: (token, expiresAt) => {
         const tokenExpiresAt =
-          typeof expiresAt === "string" ? Date.parse(expiresAt) : expiresAt;
-        if (!tokenExpiresAt || Number.isNaN(tokenExpiresAt)) {
+          typeof expiresAt === "string" ? Date.parse(expiresAt) : expiresAt ?? null;
+        const hasValidExpiry =
+          tokenExpiresAt !== null && !Number.isNaN(tokenExpiresAt);
+        if (!token || (tokenExpiresAt !== null && !hasValidExpiry)) {
           set({ token: null, user: null, tokenExpiresAt: null });
           localStorage.removeItem("API_token");
           return;
         }
-        set({ token, tokenExpiresAt
+        set({
+          token,
+          tokenExpiresAt: hasValidExpiry ? tokenExpiresAt : null,
           // , isAuthenticated:true
         });
       },
@@ -72,11 +76,15 @@ export const useAuthStore = create<AuthStore>()(
     {
       name: "API_token",
       onRehydrateStorage: () => (state) => {
-        if (!state?.token || !state?.tokenExpiresAt) {
+        if (!state?.token) {
           state?.logout();
           return;
         }
-        if (state.tokenExpiresAt <= Date.now()) {
+        if (
+          state.tokenExpiresAt !== null &&
+          state.tokenExpiresAt !== undefined &&
+          state.tokenExpiresAt <= Date.now()
+        ) {
           state.logout();
         }
       },
