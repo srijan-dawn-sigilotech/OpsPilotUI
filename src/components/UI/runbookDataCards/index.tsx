@@ -21,19 +21,9 @@ const RunbookDataCard = ({ data }: { data: any[] }) => {
       {data?.map((item: any) => {
         const statusKey = item?.runbookStatus?.statusName;
         const CardComponent = cardComponentMap[statusKey];
-
         if (!CardComponent) return null;
 
         return (
-          <>
-         
-          {/* <CardComponent
-            key={`${item.runbookId}-${index}`} // ✅ unique key
-            title={item.runbookName}
-            desc={item.runbookDescription}
-            status={item.status}
-            createdAt={item.createdAt}
-          /> */}
           <CardComponent
             key={item.runbookId}
             item={item}

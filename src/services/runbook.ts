@@ -45,7 +45,6 @@ export type editTaskByIdType={
 // runbook--------
 export const createRunbook = async (data: createRunbookType) => {
   return await axiosClient().post("/runbook", data);
-  return await axiosClient().post("/runbook", data);
 };
 
 export const countRunbooksByStatus = async () => {

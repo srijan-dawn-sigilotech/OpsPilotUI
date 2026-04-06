@@ -12,6 +12,11 @@ import ListItem from '@mui/material/ListItem';
 import ListItemButton from '@mui/material/ListItemButton';
 import ListItemIcon from '@mui/material/ListItemIcon';
 import ListItemText from '@mui/material/ListItemText';
+import Dialog from '@mui/material/Dialog';
+import DialogTitle from '@mui/material/DialogTitle';
+import DialogContent from '@mui/material/DialogContent';
+import DialogActions from '@mui/material/DialogActions';
+import Button from '@mui/material/Button';
 import { useTheme, useMediaQuery } from "@mui/material";
 import LogoutIcon from '@mui/icons-material/Logout';
 
@@ -22,6 +27,7 @@ import { ROUTES } from '../../routes/Routes';
 import { hasAccess } from '../../utils/hasAccess';
 import type { Role } from '../../constants/roles';
 import { useAuthStore } from '../../store/AuthStore';
+import { showAuthSnackbar } from '../Auth/AuthFeedback';
 
 const drawerWidth = 240;
 
@@ -78,6 +84,7 @@ export default function MiniDrawer() {
   const isTabletOrBelow = useMediaQuery(theme.breakpoints.down("md"));
   const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
   const [open, setOpen] = React.useState(!isMobile);
+  const [logoutDialogOpen, setLogoutDialogOpen] = React.useState(false);
   const navigate = useNavigate();
 
 React.useEffect(() => {
@@ -94,11 +101,21 @@ React.useEffect(() => {
     setOpen((prev) => !prev);
   };
 
+  const logout = useAuthStore((state) => state.logout);
+
   const handleLogout = () => {
-    localStorage.removeItem("API_token");
-    // clearUser();
-    // useAuthStore
-    navigate(ROUTES.login);
+    setLogoutDialogOpen(true);
+  };
+
+  const handleLogoutConfirm = () => {
+    logout();
+    setLogoutDialogOpen(false);
+    showAuthSnackbar("success", "Logged out successfully.");
+    navigate(ROUTES.login, { replace: true });
+  };
+
+  const handleLogoutCancel = () => {
+    setLogoutDialogOpen(false);
   };
 
  const userDetails =  useAuthStore((state)=>state.user);
@@ -220,7 +237,7 @@ React.useEffect(() => {
                     color: 'white',
                     mr: open ? 3 : 'auto',
                   }}
-                  onClick={()=>handleLogout()}
+                  onClick={handleLogout}
                 >
                   <LogoutIcon />
                 </ListItemIcon>
@@ -234,6 +251,20 @@ React.useEffect(() => {
           </Box>
         </Box>
       </Drawer>
+      <Dialog
+        open={logoutDialogOpen}
+        onClose={handleLogoutCancel}
+        aria-labelledby="logout-dialog-title"
+      >
+        <DialogTitle id="logout-dialog-title">Confirm Logout</DialogTitle>
+        <DialogContent>Are you sure you want to log out?</DialogContent>
+        <DialogActions>
+          <Button onClick={handleLogoutCancel}>Cancel</Button>
+          <Button onClick={handleLogoutConfirm} variant="contained">
+            Log out
+          </Button>
+        </DialogActions>
+      </Dialog>
     </Box>
   );
 }

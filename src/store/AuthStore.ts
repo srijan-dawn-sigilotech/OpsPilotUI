@@ -11,9 +11,10 @@ interface User {
 interface AuthStore {
   token: string | null;
   user:  User | null;
+  tokenExpiresAt: number | null;
   // isAuthenticated:boolean;
 
-  setToken: (token: string) => void;
+  setToken: (token: string, expiresAt: number | string) => void;
   // getToken: () => string | null;
   setUser: (user: User) => void;
   fetchMe:() => Promise<void>;
@@ -25,11 +26,21 @@ export const useAuthStore = create<AuthStore>()(
     (set, get) => ({
       token: null,
       user: null,
+      tokenExpiresAt: null,
       // isAuthenticated:false,
       
-      setToken: (token) => set({ token 
-        // , isAuthenticated:true
-      }),
+      setToken: (token, expiresAt) => {
+        const tokenExpiresAt =
+          typeof expiresAt === "string" ? Date.parse(expiresAt) : expiresAt;
+        if (!tokenExpiresAt || Number.isNaN(tokenExpiresAt)) {
+          set({ token: null, user: null, tokenExpiresAt: null });
+          localStorage.removeItem("API_token");
+          return;
+        }
+        set({ token, tokenExpiresAt
+          // , isAuthenticated:true
+        });
+      },
       setUser: (user) => set({ user }),
       
       // getToken: () => get().token,
@@ -44,19 +55,31 @@ export const useAuthStore = create<AuthStore>()(
           
         } catch (error) {
           console.error("fetchMe failed:", error);
-          set({ token: null, user: null });
+          set({ token: null, user: null, tokenExpiresAt: null });
         }
       }
      ,
-      logout: () =>
+      logout: () => {
         set({
           token: null,
-          user: null
+          user: null,
+          tokenExpiresAt: null
           // isAuthenticated:false
-        }),
+        });
+        localStorage.removeItem("API_token");
+      },
     }),
     {
       name: "API_token",
+      onRehydrateStorage: () => (state) => {
+        if (!state?.token || !state?.tokenExpiresAt) {
+          state?.logout();
+          return;
+        }
+        if (state.tokenExpiresAt <= Date.now()) {
+          state.logout();
+        }
+      },
     }
   )
 );

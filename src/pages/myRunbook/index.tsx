@@ -36,7 +36,7 @@ const MyRunbook = () => {
     defaultValues,
   });
   const [openModal, setOpenModal] = React.useState(false);
-
+  const [loading, setLoading] = React.useState(false);
   const [runbooks, setRunbooks] = React.useState([]);
   const [selectedStatus, setSelectedStatus] = React.useState<string>(RUNBOOK_STATUS.ACTIVE);
   const [statusFilterRefreshToken, setStatusFilterRefreshToken] = React.useState(0);
@@ -169,4 +169,3 @@ const MyRunbook = () => {
 }
 
 export default MyRunbook;
-

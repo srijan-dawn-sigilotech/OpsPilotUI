@@ -41,6 +41,7 @@ import { Navigate, Outlet, useNavigate } from 'react-router-dom';
 
 import { ROUTES } from '../routes/Routes';
 import { useAuthStore } from '../store/AuthStore';
+import AuthFeedback from '../components/Auth/AuthFeedback';
  
 // interface ProtectedRouteProps {
 //   children: React.ReactNode;
@@ -57,7 +58,14 @@ const ProtectedRoute=()=>{
   
   }, [token, navigate]);
  
-  return token ? <Outlet/> :  <Navigate to={ROUTES.login} replace />;
+  return token ? (
+    <>
+      <AuthFeedback />
+      <Outlet/>
+    </>
+  ) : (
+    <Navigate to={ROUTES.login} replace />
+  );
 };
  
 export default ProtectedRoute;
