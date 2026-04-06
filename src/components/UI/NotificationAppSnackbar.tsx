@@ -23,9 +23,9 @@ interface NotificationAppSnackbarProps{
         autoHideDuration={5000}
         onClose={onClose}
         sx={{color:'white'}}
-        slots={{
-          transition:SlideTransition
-        }}
+        // slots={{
+        //   transition:SlideTransition
+        // }}
         message={
           <Box display="flex" alignItems="center" gap={1}>
              <IconComponent fontSize="small"/>{messageSnackBar}

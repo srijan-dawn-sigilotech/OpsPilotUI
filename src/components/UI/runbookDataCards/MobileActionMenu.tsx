@@ -33,6 +33,10 @@ export default function MobileActionMenu({ actions }: MobileActionMenuProp) {
     setOpen(false);
   };
 
+     const handleActionClick = (event: React.MouseEvent, actionOnClick: () => void) => {
+        actionOnClick();
+        setOpen(false);  
+        };
   return (
     <>
       {/* <Button ref={anchorRef} onClick={handleToggle}>
@@ -52,7 +56,7 @@ export default function MobileActionMenu({ actions }: MobileActionMenuProp) {
               <ClickAwayListener onClickAway={handleClose}>
                 <MenuList>
                   {actions.map((action, index) => (
-                    <MenuItem key={index} onClick={handleClose}>
+                    <MenuItem key={index} onClick={(e)=>handleActionClick(e,action.onClick)}>
                       {action.label}
                     </MenuItem>
                   ))}

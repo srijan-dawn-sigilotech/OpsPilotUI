@@ -1,15 +1,17 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { Box, Button, Fab, useMediaQuery, useTheme } from "@mui/material";
-import AddIcon from "@mui/icons-material/Add";
 import { useForm } from "react-hook-form";
+import AddIcon from "@mui/icons-material/Add";
 import CreateRunbook from "./CreateRunbookForm";
 import { Dayjs } from "dayjs";
 import { createRunbook, getAllRunbooks } from "../../services/runbook";
 import RunbookDataCard from "../../components/UI/runbookDataCards";
 import { RUNBOOK_STATUS } from "../../constants/constants";
 import RunbookStatusFilter from "./RunbookStatusFilter";
-
-
+import NotificationAppSnackbar from "../../components/UI/NotificationAppSnackbar";
+import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
+import CancelIcon from "@mui/icons-material/Cancel";
+import axios from "axios";
 
 type RunbookFormValues = {
   runbookName: string;
@@ -25,35 +27,66 @@ const defaultValues: RunbookFormValues = {
 };
 
 const MyRunbook = () => {
-  const { control, handleSubmit, reset } = useForm<RunbookFormValues>({ defaultValues });
-  const [openModal, setOpenModal] = React.useState(false)
-  const [runbooks, setRunbooks] = React.useState([]);
+  const {
+    control,
+    handleSubmit,
+    reset,
+    formState: { isSubmitting },
+  } = useForm<RunbookFormValues>({
+    defaultValues,
+  });
+  const [openModal, setOpenModal] = React.useState(false);
   const [loading, setLoading] = React.useState(false);
+  const [runbooks, setRunbooks] = React.useState([]);
   const [selectedStatus, setSelectedStatus] = React.useState<string>(RUNBOOK_STATUS.ACTIVE);
   const [statusFilterRefreshToken, setStatusFilterRefreshToken] = React.useState(0);
   const runbookFetchIdRef = React.useRef(0);
   const isMobile = useMediaQuery(useTheme().breakpoints.down("sm"));
+  const [snack, setSnack] = useState({
+    open: false,
+    message: "",
+    isSuccess: true,
+  });
+  const handleClose = () => setSnack((prev) => ({ ...prev, open: false }));
 
   const onCreateRunbook = async (data: RunbookFormValues) => {
     try {
-      console.log(data)
+      console.log(data);
       if (!data.startDate || !data.estimatedEndDate) return;
       const payload = {
         runbookName: data.runbookName,
         description: data.runbookDescription,
-        startDate: data.startDate?.format("YYYY-MM-DD"),
-        estimatedEndDate: data.estimatedEndDate?.format("YYYY-MM-DD"),
+        startDate: data.startDate?.toISOString(),
+        estimatedEndDate: data.estimatedEndDate?.toISOString(),
       };
       console.log(payload);
-      await createRunbook(payload);
+      const res = await createRunbook(payload);
       handleRunbookFetch(selectedStatus);
       setStatusFilterRefreshToken((prev) => prev + 1);
       setOpenModal(false);
       reset(defaultValues);
+      console.log(res);
+      setSnack({
+        open: true,
+        message: res?.data?.message || "Runbook created successfully!",
+        isSuccess: true,
+      });
     } catch (error) {
-      console.error("Create Runbook Error:", error);
+      let errorMessage;
+      if (axios.isAxiosError(error)) {
+        errorMessage =
+          error.response?.data?.message || "An unexpected error occurred";
+      } else if (error instanceof Error) {
+        errorMessage = error.message;
+      }
+
+      setSnack({
+        open: true,
+        message: errorMessage, 
+        isSuccess: false,
+      });
     }
-  }
+  };
 
   const handleRunbookFetch = async (status = selectedStatus) => {
     const requestId = ++runbookFetchIdRef.current;
@@ -94,10 +127,21 @@ const MyRunbook = () => {
       <CreateRunbook
         open={openModal}
         title="Create Runbook"
-        onClose={() => { setOpenModal(false); reset(); }}
+        onClose={() => {
+          setOpenModal(false);
+          reset();
+        }}
         onSubmit={handleSubmit(onCreateRunbook)}
         control={control}
-      // isLoading={isSubmitting}
+        isLoading={isSubmitting}
+      />
+
+      <NotificationAppSnackbar
+        openSnackbar={snack.open}
+        onClose={handleClose}
+        messageSnackBar={snack.message}
+        backgroundcolor={snack.isSuccess ? "green" : "red"}
+        icon={snack.isSuccess ? CheckCircleOutlineIcon : CancelIcon}
       />
 
       <RunbookStatusFilter
