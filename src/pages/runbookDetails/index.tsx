@@ -1,0 +1,198 @@
+import { Box } from "@mui/material";
+import { RunbookStage } from "../../components/runbookStage/RunbookStage";
+import { useParams } from "react-router-dom";
+import { useEffect, useState } from "react";
+import {
+  deleteStageById,
+  deleteTaskById,
+  editStageById,
+  editTaskById,
+  getAllStage,
+  getAllTask,
+  getRunbookDetailsById,
+  postRunbookStage,
+  postRunbookTask,
+} from "../../services/runbook";
+import { RunbookHeader } from "../../components/UI/RunbookHeader";
+import { useNavigate } from "react-router-dom";
+import RunbookAddStage from "./RunbookAddStageForm";
+import NotificationAppSnackbar from "../../components/UI/NotificationAppSnackbar";
+import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
+import CancelIcon from "@mui/icons-material/Cancel";
+import axios from "axios";
+
+export const RunbookDetails = () => {
+  const [data, setData] = useState<any>(null);
+  const [allTask, setAllTask] = useState<any>(null);
+  const { id } = useParams<{ id: string }>();
+  const [allStage, setAllStage] = useState<any[]>([]);
+  const navigate = useNavigate();
+
+  //Snack handle
+  const [snack, setSnack] = useState({ open: false, message: "", isSuccess: true });
+  const handleSnackClose = () => setSnack(prev => ({ ...prev, open: false }));
+
+  // 2. Helper to handle errors centrally
+  const handleError = (error: any) => {
+    let msg = "An error occurred";
+    if (axios.isAxiosError(error)) msg = error.response?.data?.message || error.message;
+    setSnack({ open: true, message: msg, isSuccess: false });
+  };
+
+  // Stage Crud----------------------
+  const fetchStages = async () => {
+    if (!id) return;
+    try {
+      const res = await getAllStage(Number(id));
+      setAllStage(res.data);
+    } catch (error) {
+      console.error("Failed to fetch stages:", error);
+    }
+  };
+   const handlePostStage = async (payload: any) => {
+    try {
+      await postRunbookStage(payload);
+      setSnack({ open: true, message: "Stage created successfully!", isSuccess: true });
+      fetchStages();
+    } catch (error) {
+      handleError(error);
+    }
+  };
+  const handlePutStage = async (taskId: number, payload: any) => {
+    try {
+      await editStageById(taskId, payload);
+      setSnack({ open: true, message: "Stage updated successfully!", isSuccess: true });
+      fetchStages(); 
+    } catch (error) {
+      handleError(error);
+    }
+  };
+
+  const handleDeleteStage = async (stageId: number) => {
+    try {
+      await deleteStageById(stageId);
+      setSnack({ open: true, message: "Stage deleted successfully!", isSuccess: true });
+      fetchStages(); // Refresh list after deletion
+      fetchTasks(); // Refresh tasks in case they were linked
+    } catch (error) {
+      handleError(error);
+    }
+  };
+  // Stage Crud----------------------
+
+  //Task Crud--------------------------
+  const fetchTasks = async () => {
+    if (!id) return;
+    try {
+      const res = await getAllTask(Number(id));
+      setAllTask(res.data);
+    } catch (error) {
+      console.error("Failed to fetch stages:", error);
+    }
+  };
+  const handlePostTask = async (payload: any) => {
+    try {
+      await postRunbookTask(payload);
+      setSnack({ open: true, message: "Task created successfully!", isSuccess: true });
+      fetchTasks();
+    } catch (error) {
+      handleError(error);
+    }
+  };
+  const handlePutTask = async (taskId: number, payload: any) => {
+    try {
+      await editTaskById(taskId, payload);
+      setSnack({ open: true, message: "Task updated successfully!", isSuccess: true });
+      fetchTasks(); // Refresh the list
+    } catch (error) {
+      handleError(error);
+    }
+  };
+  const handleDeleteTask = async (taskId: number) => {
+    try {
+      await deleteTaskById(taskId);
+      setSnack({ open: true, message: "Task deleted successfully!", isSuccess: true });
+      fetchTasks();
+    } catch (error) {
+      handleError(error);
+    }
+  };
+  //Task Crud--------------------------
+
+  useEffect(() => {
+    const runbookDetails = async () => {
+      if (!id) return;
+      try {
+        const response = await getRunbookDetailsById(id);
+        setData(response.data);
+        fetchStages();
+        fetchTasks();
+      } catch (error) {
+        console.error("Failed to fetch runbook details:", error);
+      }
+    };
+    runbookDetails();
+  }, [id]);
+
+  return (
+    <>
+      {data && (
+        <RunbookHeader
+          title={data.runbookName}
+          status={data.runbookStatus.statusName}
+          description={data.description}
+          onBack={() => navigate(-1)}
+        />
+      )}
+
+      <Box>
+        {allStage.map((item) => {
+          return (
+            <>
+              <Box>
+                <RunbookStage
+                  stageData={{
+                    title: item.stageName,
+                    description: item.stageDescription,
+                  }}
+                  runbookId={Number(id)}
+                  stageId={item.stageId}
+                  taskData={allTask || []}
+                  //Stage Crud-------------
+                  fetchStages={fetchStages}
+                  onDelete={handleDeleteStage}
+                  onPostStage={handlePostStage}
+                  onPutStage={handlePutStage}
+                  // Task Crud---------------
+                  fetchTasks={fetchTasks}
+                  onDeleteTask={handleDeleteTask}
+                  onPostTasks={handlePostTask}
+                  onPutTasks={handlePutTask}
+                  
+                />
+              </Box>
+            </>
+          );
+        })}
+        {/* <RunbookAddStage runbookid={Number(id)} onStageAdded={fetchStages}/> */}
+        <RunbookAddStage
+          runbookid={Number(id)}
+          onStageAdded={() => {
+            fetchStages();
+          }}
+          IsEdit={false}
+          IsmodelOpen={false}
+          onPostStage={handlePostStage}
+        />
+      </Box>
+      <NotificationAppSnackbar
+        key={snack.message} // Prevents animation reset
+        openSnackbar={snack.open}
+        onClose={handleSnackClose}
+        messageSnackBar={snack.message}
+        backgroundcolor={snack.isSuccess ? "#2e7d32" : "#d32f2f"}
+        icon={snack.isSuccess ? CheckCircleOutlineIcon : CancelIcon}
+      />
+    </>
+  );
+};

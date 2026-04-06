@@ -1,4 +1,4 @@
-import { TextField, InputAdornment, IconButton, InputLabel, Select, MenuItem, FormControl, type SelectChangeEvent, Box, FormHelperText, OutlinedInput } from "@mui/material";
+import { TextField, InputAdornment, IconButton, InputLabel, Select, MenuItem, FormControl, type SelectChangeEvent, Box, FormHelperText, OutlinedInput, Button } from "@mui/material";
 import React from "react";
 import { useController } from "react-hook-form";
 import type { Control, FieldValues, RegisterOptions, Path } from "react-hook-form";
@@ -413,3 +413,136 @@ export function FormInputDate<T extends FieldValues>({
     </FormInput>
   );
 }
+
+
+export function FormButtonV2({
+  id,
+  name,
+  label,
+  width,
+  height,
+  border,          // number (2) -> "2px solid", string ("1px dashed"), or boolean
+  className = "",
+  disabledFn,
+  isHidden = false,
+  sx = {},         // sx handled as a prop
+  startIcon,
+  endIcon,
+  onClick,
+  ...props
+}: any) {
+  
+  if (isHidden) return null;
+
+  // Logic to handle the border thickness/style
+  const borderStyle = typeof border === 'number' 
+    ? `${border}px solid` 
+    : typeof border === 'string' 
+      ? border 
+      : border === true 
+        ? '1px solid' 
+        : undefined;
+
+  const isDisabled = props.disabled || (disabledFn && disabledFn(id ?? name));
+
+  // Merge everything into the sx object
+  const combinedSx = {
+    width: width ?? 'auto',
+    height: height ?? 'auto',
+    textTransform: 'none',
+    border: borderStyle,
+    ...sx // User's sx prop handles the color and overrides
+  };
+
+  return (
+    <Button
+      variant={props.variant}
+      {...props}
+      id={id}
+      name={name}
+      disabled={isDisabled}
+      onClick={onClick}
+      sx={combinedSx}
+      className={className}
+      startIcon={startIcon}
+      endIcon={endIcon}
+    >
+      {label || props.children}
+    </Button>
+  );
+};
+
+
+
+export function FormInputNumberV2({
+  id,
+  name,
+  control,
+  defaultLabel,
+  rules,
+  label,
+  required,
+  errorMsg = "",
+  noColon = true,
+  ...props
+}: any) {
+  const {
+    field,
+    fieldState: { error },
+  } = useController({
+    name: id ?? name,
+    control,
+    rules,
+  });
+   if (error?.type === "required") {
+    error.message = "Please fill out this required field";
+  }
+
+  return (
+    <FormInput
+      label={label}
+      noColon={noColon}
+      errorMsg={error?.message}
+      required={required}
+      defaultLabel={defaultLabel}
+    >
+      <TextField
+        {...props}
+        type="number"
+        fullWidth
+        value={field.value ?? ""}
+        inputRef={field.ref}
+        errorMsg={errorMsg || error?.message}
+        required={required}
+        onChange={(e) => {
+          const val = e.target.value;
+          field.onChange(val === "" ? "" : Number(val));
+        }}
+        // 1. Use slotProps instead of inputProps
+        slotProps={{
+          htmlInput: {
+            min: 0,
+            step: 1,
+            style: { appearance: 'textfield' } // Helps with consistency
+          }
+        }}
+        // 2. Styling the rounded container and arrows via sx
+        sx={{
+          '& .MuiOutlinedInput-root': {
+            borderRadius: '8px', 
+          },
+          // Ensures the up/down arrows from your image stay visible
+          '& input::-webkit-outer-spin-button, & input::-webkit-inner-spin-button': {
+            opacity: 1,
+            margin: 0,
+          },
+          ...props.sx
+        }}
+      />
+    </FormInput>
+  );
+}
+
+
+
+
