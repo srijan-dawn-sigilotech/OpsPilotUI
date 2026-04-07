@@ -284,6 +284,9 @@ export const RunbookStage = ({
         <Typography>
           Are you sure you want to delete the stage{" "}
           <strong>"{stageData.title}"</strong>?
+          <Typography variant="body2" sx={{ mt: 1, color: "#8c8c8c" }}>
+    This action will permanently delete all <strong>{taskData.filter((task) => task.stageId === stageId).length} steps</strong> within this stage. This cannot be undone.
+  </Typography>
         </Typography>
       </CommonFormModal>
       {/* 5. Right-Side Drawer */}

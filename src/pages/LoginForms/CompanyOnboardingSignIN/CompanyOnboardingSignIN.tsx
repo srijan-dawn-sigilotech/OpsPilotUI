@@ -58,10 +58,8 @@ export default function CompanyOnboardingSignIn() {
 
     }
     catch (error: unknown) {
-
-
       if (axios.isAxiosError(error)) {
-
+ 
         setSnackBarMessage(error.response?.data?.message || error.response?.data?.error || error.message || "Wrong Password");
       } else {
         console.error(error);

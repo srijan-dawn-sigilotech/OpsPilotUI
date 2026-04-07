@@ -1,7 +1,6 @@
 import { Box, Button, Divider, Typography } from "@mui/material";
 import {
   FormInputNumberV2,
-  FormInputSelectV2,
   FormInputTextV2,
 } from "../../components/UI/InputFields";
 import { useForm } from "react-hook-form";
@@ -58,7 +57,6 @@ export default function RunbookAddTaskForm({
       Name: TaskDetails?.taskName || "",
       Description: TaskDetails?.description || "",
       Department: TaskDetails?.department || "",
-      Priority: TaskDetails?.priority || "",
       estimatedDuration: TaskDetails?.duration || 0,
     },
   });
@@ -72,7 +70,7 @@ export default function RunbookAddTaskForm({
         taskName: data.Name,
         description: data.Description || "", 
         stageId: Number(stageId),
-        priority: data.Priority,
+        //priority: data.Priority,
         duration: Number(data.estimatedDuration),
         assignedToId: 1, 
         department: data.Department || "", 
@@ -86,8 +84,8 @@ export default function RunbookAddTaskForm({
             taskName: data.Name,
             description: data.Description || "", 
             stageId: Number(stageId),
-            priority: data.Priority,
-            duration: Number(data.estimatedDuration),
+           // priority: data.Priority || null,
+            duration: Number(data.estimatedDuration) || null,
             assignedToId: 1, 
             department: data.Department , 
             
@@ -122,12 +120,18 @@ export default function RunbookAddTaskForm({
 
   return (
     <Box sx={{ p: 0 }}>
-      <Typography sx={{ fontWeight: "bold", p: 1 }}> 
+
+    <Box sx={{p:0}}>
+      <Typography sx={{ fontWeight: "bold", 
+         p: 1,pl:3, pt:2 
+        }}> 
         {IsEdit?"Edit Step" : "Add Step" } 
         </Typography>
       <Divider sx={{ my: 2 }} />
       <form onSubmit={handleSubmit((data: any) => onSubmitHandler(data))}>
-        <Box sx={{ paddingLeft: 2, paddingRight: 2 }}>
+        <Box sx={{ 
+          paddingLeft: 2, paddingRight: 2 
+          }}>
           <FormInputTextV2
             control={control}
             name="Name"
@@ -147,41 +151,43 @@ export default function RunbookAddTaskForm({
             noColon
             placeholder="Enter step Description"
             // rules={{ required: "Please enter step Description" }}
+            
           />
 
           <FormInputTextV2
             control={control}
             name="Department"
             type="text"
-            label="Department"
+            label="Role"
             noColon
-            placeholder="Department"
+            placeholder="Role"
             // rules={{ required: "Please enter step Department" }}
             
           />
 
-          <FormInputSelectV2
+          {/* <FormInputSelectV2
             control={control}
             name="Priority"
             label="Priority"
             noColon
             menus={priorityOptions}
-            rules={{ required: "Please select a role" }}
-            required
-          />
+            // rules={{ required: "Please select a role" }}
+            // required
+          /> */}
 
           <FormInputNumberV2
             control={control}
             name="estimatedDuration"
             label="Estimated duration (min)"
             placeholder="0"
-            required
-            rules={{
-              required: "Please enter duration",
-              min: { value: 0, message: "Duration cannot be negative" },
-            }}
+            // required
+            // rules={{
+            //   required: "Please enter duration",
+            //   min: { value: 0, message: "Duration cannot be negative" },
+            // }}
           />
         </Box>
+        
         <Box>
           <Box
             sx={{
@@ -190,8 +196,11 @@ export default function RunbookAddTaskForm({
               borderTop: 0,
               boxShadow: "inset 0px 10px 15px -10px rgba(0,0,0,0.1)",
               height: "10%",
-              width: 450,
-              p: 2,
+              width: 'auto',
+              minWidth:300, maxWidth:'90vw',
+              p:2,
+              //  p: IsEdit?2:3,
+              //  pl:IsEdit?8:0,
               display: "flex",
               justifyContent: "space-between",
               alignItems: "center",
@@ -208,6 +217,7 @@ export default function RunbookAddTaskForm({
                 textTransform: "none",
                 borderColor: "#ffcccb",
                 color: "#d32f2f",
+                p:0.5,
               }}
             >
              Delete
@@ -222,14 +232,14 @@ export default function RunbookAddTaskForm({
                   (e.currentTarget as HTMLButtonElement).blur();
                   onClose();
                 }}
-                sx={{ textTransform: "none", color: "black" }}
+                sx={{ textTransform: "none", color: "black",p:0.5, }}
               >
                 Cancel
               </Button>
               <Button
                 type="submit"
                 variant="contained"
-                sx={{ textTransform: "none", borderRadius: 2, px: 3 }}
+                sx={{ textTransform: "none", borderRadius: 2,p:0.5, }}
               >
                 Save
               </Button>
@@ -245,13 +255,16 @@ export default function RunbookAddTaskForm({
         onSubmit={()=>handleDeleteConfirm()}
         width={450}
         okText="Delete"
+       
         // Optional: you can add a red color style to the button in the CommonFormModal logic
       >
         <Typography>
           Are you sure you want to delete the step{" "}
           <strong>"{TaskDetails?.taskName}"</strong>?
+          
         </Typography>
       </CommonFormModal>
+    </Box>
     </Box>
   );
 }

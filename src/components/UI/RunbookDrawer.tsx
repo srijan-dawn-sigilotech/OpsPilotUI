@@ -27,11 +27,11 @@ export default function RunbookDrawer({
 
   const list = (
     <Box
-      sx={{ width: 450 }}
+      sx={{ width: 'auto', minWidth:300, maxWidth:'90vw', padding:0 }}
       // onClick={handleInternalClick}
       // onKeyDown={handleInternalClick}
     >
-      <List>{children}</List>
+      <List sx={{padding:0}}>{children}</List>
 
       {/* <Box
         sx={{

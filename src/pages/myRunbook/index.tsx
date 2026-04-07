@@ -3,7 +3,7 @@ import { Box, Button, Fab, useMediaQuery, useTheme } from "@mui/material";
 import { useForm } from "react-hook-form";
 import AddIcon from "@mui/icons-material/Add";
 import CreateRunbook from "./CreateRunbookForm";
-import { Dayjs } from "dayjs";
+import dayjs, { Dayjs } from "dayjs";
 import { createRunbook, getAllRunbooks } from "../../services/runbook";
 import RunbookDataCard from "../../components/UI/runbookDataCards";
 import { RUNBOOK_STATUS } from "../../constants/constants";
@@ -52,12 +52,12 @@ const MyRunbook = () => {
   const onCreateRunbook = async (data: RunbookFormValues) => {
     try {
       console.log(data);
-      if (!data.startDate || !data.estimatedEndDate) return;
+      if (!data.runbookName ) return;
       const payload = {
         runbookName: data.runbookName,
         description: data.runbookDescription,
-        startDate: data.startDate?.toISOString(),
-        estimatedEndDate: data.estimatedEndDate?.toISOString(),
+        startDate: data.startDate? dayjs(data.startDate).toISOString() : null,
+        //estimatedEndDate: data.estimatedEndDate?.toISOString(),
       };
       console.log(payload);
       const res = await createRunbook(payload);

@@ -44,7 +44,7 @@ export default function MobileActionMenu({ actions }: MobileActionMenuProp) {
       </Button> */}
 
       <Button ref={anchorRef} onClick={handleToggle}
-        sx={{ minWidth: 'auto', padding: 0, right: -15, top: -10 }}>
+        sx={{ minWidth: 'auto', paddingRight: 1 }}>
         <MoreVertOutlinedIcon sx={{ color: "grey.600" }} />
       </Button>
 

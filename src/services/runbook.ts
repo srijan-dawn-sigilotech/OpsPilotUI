@@ -1,10 +1,9 @@
 import { axiosClient } from "./axios";
 
 export type createRunbookType = {
-  startDate: string;
-  estimatedEndDate: string;
+  startDate: string | null;
   runbookName: string;
-  description: string;
+  description: string | null;
 };
 
 export type postRunbookStageType={
@@ -19,10 +18,10 @@ export type getAllStageType={
 
 export type postRunbookTaskType={
   taskName:string,
-  description:string,
+  description:string | null,
   stageId:number,
-  priority:string,
-  duration:number,
+  priority: | null,
+  duration:number | null,
   assignedToId:number
 }
 

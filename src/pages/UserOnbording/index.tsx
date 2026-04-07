@@ -64,7 +64,7 @@ const UserOnboarding = () => {
       setOpenSnackbar(true);
     } catch (error: any) {
       setIsSuccess(false);
-      setSnackBarMessage(error.response?.data?.message?.[0] ?? "Registration Failed");
+      setSnackBarMessage(error.response?.data?.message ?? "Registration Failed");
       setOpenSnackbar(true);
     } finally {
       setIsSubmitting(false);

@@ -50,24 +50,23 @@ export default function CreateRunbook({
             type="text"
             label="Runbook Description"
             placeholder="Runbook Description"
-            rules={{ required: "Please enter runbook description" }}
-            required
+            // rules={{ required: "Please enter runbook description" }}
             noColon
           />
         </Grid>
+        
 
-        <Grid item xs={12} md={6}>
+        <Grid item size={12} >
           <FormInputDate
             control={control}
             name="startDate"
             label="Start date"
-            rules={{ required: "Please select start date" }}
-            required
+            // rules={{ required: "Please select start date" }}
             noColon
           />
         </Grid>
 
-        <Grid item xs={12} md={6}>
+        {/* <Grid item xs={12} md={6}>
           <FormInputDate
             control={control}
             name="estimatedEndDate"
@@ -76,7 +75,7 @@ export default function CreateRunbook({
             required
             noColon
           />
-        </Grid> 
+        </Grid>  */}
       </Grid>
     </CommonFormModal>
   );

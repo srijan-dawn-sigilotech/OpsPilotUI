@@ -22,7 +22,7 @@ const DraftRunbookCard = ({ item }: { item: any }) => {
     },
 
     {
-      label: "Mark as Ready",
+      label: "Publish",
       icon: <CheckCircleOutlineIcon />,
       onClick: () => {
         console.log("Mark as Ready clicked");

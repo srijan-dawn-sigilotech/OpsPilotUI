@@ -11,7 +11,7 @@ import MobileActionMenu from "./MobileActionMenu";
 //     createdBy: string,
 // }
 const ActiveRunbookCard = ({ item }: { item: any }) => {
-  console.log("Rendering DraftRunbookCard with item:", item);
+  
   const { runbookName, runbookDescription, createdAt } = item; 
   
     const actions = [

@@ -18,10 +18,11 @@ export function Routers(){
        <Routes>
         {/* <Route path="/" element={}/> */}
         <Route path={ROUTES.login} element={<LoginForm/>}/>
+        
         <Route path={ROUTES.onBoarding} element={<CompanyOnboardingSignIn /> } />
         
         <Route element={<ProtectedRoute/>}>
-            <Route path={ROUTES.setPassword} element={<ChangePasswordForm/>}/>
+        <Route path={ROUTES.setPassword} element={<ChangePasswordForm/>}/>
             <Route  element={<MainLayout/>}>
                 <Route path={ROUTES.home} element={<Home/>}/>
                 <Route path={ROUTES.myRunbook} element={<MyRunbook/>}/>
