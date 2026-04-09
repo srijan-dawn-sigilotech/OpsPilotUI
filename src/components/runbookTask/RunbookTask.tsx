@@ -76,7 +76,7 @@ export const RunbookTask = ({
       </Box>
 
       {/* Priority Tag */}
-      <Chip
+      {/* <Chip
         label={priority}
         size="small"
         sx={{
@@ -89,7 +89,7 @@ export const RunbookTask = ({
           border: `1px solid ${priorityColorMap[priority]?.color || "#ffe58f"}`,
           borderRadius: "12px",
         }}
-      />
+      /> */}
     </Box>
   );
 };
