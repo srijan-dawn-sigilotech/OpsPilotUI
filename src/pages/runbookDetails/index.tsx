@@ -12,6 +12,7 @@ import {
   getRunbookDetailsById,
   postRunbookStage,
   postRunbookTask,
+  updateRunbookStatus,
 } from "../../services/runbook";
 import { RunbookHeader } from "../../components/UI/RunbookHeader";
 import { useNavigate } from "react-router-dom";
@@ -38,6 +39,7 @@ export const RunbookDetails = () => {
     if (axios.isAxiosError(error)) msg = error.response?.data?.message || error.message;
     setSnack({ open: true, message: msg, isSuccess: false });
   };
+
 
   // Stage Crud----------------------
   const fetchStages = async () => {
@@ -138,10 +140,12 @@ export const RunbookDetails = () => {
     <>
       {data && (
         <RunbookHeader
+          runbookId={id}
           title={data.runbookName}
           status={data.runbookStatus.statusName}
           description={data.description}
           onBack={() => navigate(-1)}
+          
         />
       )}
 
@@ -169,6 +173,13 @@ export const RunbookDetails = () => {
                   onPostTasks={handlePostTask}
                   onPutTasks={handlePutTask}
                   
+                  // Gate Crud------------
+                  fetchGates={fetchGates}
+                  onPostGate={handlePostGate}
+                  onPutGate={handlePutGate}
+                  onDeleteGate={handleDeleteGate}
+
+                 
                 />
               </Box>
             </>

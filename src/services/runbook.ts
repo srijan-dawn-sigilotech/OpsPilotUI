@@ -60,6 +60,11 @@ export const getRunbookDetailsById=async (id:string|number) => {
   return await axiosClient().get(`/runbook/${id}`)
 }
 
+export const updateRunbookStatus=async (id:string|number,newStatus:string) => {
+  return await axiosClient().patch(`/runbook/${id}/status?newStatus=${newStatus}`)
+}
+
+
 // Stage Crud-----------------
 export const postRunbookStage=async(data: postRunbookStageType) => {
   return await axiosClient().post("/stage",data);

@@ -10,14 +10,14 @@ interface User {
 }
 interface AuthStore {
   token: string | null;
-  user:  User | null;
+  user: User | null;
   tokenExpiresAt: number | null;
   // isAuthenticated:boolean;
 
   setToken: (token: string, expiresAt?: number | string | null) => void;
   // getToken: () => string | null;
   setUser: (user: User) => void;
-  fetchMe:() => Promise<void>;
+  fetchMe: () => Promise<void>;
   logout: () => void;
 }
 
@@ -28,7 +28,7 @@ export const useAuthStore = create<AuthStore>()(
       user: null,
       tokenExpiresAt: null,
       // isAuthenticated:false,
-      
+
       setToken: (token, expiresAt) => {
         const tokenExpiresAt =
           typeof expiresAt === "string" ? Date.parse(expiresAt) : expiresAt ?? null;
@@ -46,23 +46,23 @@ export const useAuthStore = create<AuthStore>()(
         });
       },
       setUser: (user) => set({ user }),
-      
+
       // getToken: () => get().token,
-      
-      fetchMe:async () =>{
-        const token=get().token;
-        if(!token) return;
+
+      fetchMe: async () => {
+        const token = get().token;
+        if (!token) return;
 
         try {
-          const res=await meService();
-          set({user:res.data.user});
-          
+          const res = await meService();
+          set({ user: res.data.user });
+
         } catch (error) {
           console.error("fetchMe failed:", error);
           set({ token: null, user: null, tokenExpiresAt: null });
         }
       }
-     ,
+      ,
       logout: () => {
         set({
           token: null,
