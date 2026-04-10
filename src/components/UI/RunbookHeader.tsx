@@ -3,20 +3,24 @@ import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import RocketLaunchIcon from "@mui/icons-material/RocketLaunch";
 import { FormButtonV2 } from "./InputFields";
 import { RunbookStatus } from "./runbookDataCards/RunbookStatus";
+import { updateRunbookStatus } from "../../services/runbook";
+import { useNavigate } from "react-router-dom";
 
 type RunbookHeaderProps = {
+  runbookId:number | string,
   title: string;
   status: string;
   description:string;
   onBack: () => void;
-  
+
 };
 
 export const RunbookHeader = ({
+  runbookId,
   title,
   status,
   description,
-  onBack,
+  onBack
 }: RunbookHeaderProps) => {
   const responsiveButtonSx = {
     textTransform: "none",
@@ -27,7 +31,17 @@ export const RunbookHeader = ({
     px: { xs: 1, lg: 2 },
     "& .MuiButton-startIcon": { mr: { xs: 0, lg: 1 } },
   };
-   
+   const navigate = useNavigate();
+   const handleStatus = async (status:any) => {
+    if (!runbookId ) return;
+    try {
+      await updateRunbookStatus(Number(runbookId), status);
+    } catch (error) {
+      console.error("Failed to update status:", error);
+    } 
+    navigate(-1)
+  };
+  
 
   return (
     <Box
@@ -174,27 +188,51 @@ export const RunbookHeader = ({
           </Tooltip> */}
 
           {/* Publish Button */}
-          <Tooltip title="Publish" placement="bottom">
-            <FormButtonV2
-              variant="contained"
-              startIcon={<RocketLaunchIcon />}
-              sx={{
-                ...responsiveButtonSx,
-                bgcolor: "#007bff",
-                color: "white",
-                boxShadow: "none",
-                "&:hover": { bgcolor: "#0069d9" },
-              }}
-              label={
-                <Box
-                  component="span"
-                  sx={{ display: { xs: "none", lg: "inline" } }}
-                >
-                  Publish
-                </Box>
-              }
-            />
-          </Tooltip>
+         {status === "DRAFT" ? (
+              <Tooltip title="Publish" placement="bottom">
+                <FormButtonV2
+                  variant="contained"
+                  startIcon={<RocketLaunchIcon />}
+                  onClick={() => handleStatus("READY")} // Passing "READY" enum
+                  sx={{
+                    ...responsiveButtonSx,
+                    bgcolor: "#007bff",
+                    color: "white",
+                    boxShadow: "none",
+                    "&:hover": { bgcolor: "#0069d9" },
+                  }}
+                  label={
+                    <Box component="span" sx={{ display: { xs: "none", lg: "inline" } }}>
+                      Publish
+                    </Box>
+                  }
+                />
+              </Tooltip>
+            ) : (
+              <Tooltip title="Back to Draft" placement="bottom">
+                <FormButtonV2
+                  variant="outlined"
+                  startIcon={<RocketLaunchIcon />}
+                  onClick={() => handleStatus("DRAFT")} // Passing "DRAFT" enum
+                  sx={{
+                    ...responsiveButtonSx,
+                    bgcolor: "transparent",
+                    color: "black",
+                    border: "1px solid grey",
+                    "&:hover": {
+                      bgcolor: "#c5c8ddab",
+                      boxShadow: "0 0 0 1px #c5c8ddab",
+                    },
+                  }}
+                  label={
+                    <Box component="span" sx={{ display: { xs: "none", lg: "inline" } }}>
+                      Back to Draft
+                    </Box>
+                  }
+                />
+              </Tooltip>
+            )}
+
         </Box>
       </Box>
     </Box>

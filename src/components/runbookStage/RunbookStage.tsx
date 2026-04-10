@@ -20,6 +20,7 @@ import AddIcon from "@mui/icons-material/Add";
 import CropSquareIcon from "@mui/icons-material/CropSquare";
 import CommonFormModal from "../UI/CommonFormModal";
 import RunbookAddStage from "../../pages/runbookDetails/RunbookAddStageForm";
+import RunbookAddGateForm from "../../pages/runbookDetails/RunbookAddGateForm";
 
 type StageModalProp = {
   stageData: {
@@ -29,6 +30,7 @@ type StageModalProp = {
   stageId: number;
   runbookId: number;
   taskData: any[];
+  gateData: any[];
   fetchStages: () => void;
   onPostStage: (payload: any) => Promise<void>;
   onPutStage: (id: number, payload: any) => Promise<void>;
@@ -37,6 +39,10 @@ type StageModalProp = {
   onDeleteTask: (id: number) => Promise<void>;
   onPostTasks: (payload: any) => Promise<void>;
   onPutTasks: (id: number, payload: any) => Promise<void>;
+  fetchGates: () => void;
+  onPostGate: (payload: any) => Promise<void>;
+  onPutGate: (gateId: number, payload: any) => Promise<void>;
+  onDeleteGate: (id: number) => Promise<void>;
 };
 
 export const RunbookStage = ({
@@ -44,6 +50,7 @@ export const RunbookStage = ({
   runbookId,
   stageId,
   taskData,
+  gateData,
   fetchStages,
   onPostStage,
   onPutStage,
@@ -52,6 +59,10 @@ export const RunbookStage = ({
   onDeleteTask,
   onPostTasks,
   onPutTasks,
+  fetchGates,
+  onPostGate,
+  onPutGate,
+  onDeleteGate
 }: StageModalProp) => {
   // 2. Drawer State
   // const { id } = useParams<{ id: string }>();
@@ -85,6 +96,7 @@ export const RunbookStage = ({
               IsEdit={false}
               onDeleteTask={onDeleteTask}
               onPostTasks={onPostTasks}
+             // onGateAdded={fetchGates}
             />
           </Box>,
         ),
@@ -94,7 +106,21 @@ export const RunbookStage = ({
       icon: (
         <CropSquareIcon sx={{ transform: "rotate(45deg)", fontSize: "10px" }} />
       ),
-      onClick: () => console.log("Gate clicked"),
+      onClick: () => 
+        handleOpenDrawer(
+          <Box sx={{ display: "flex", flexDirection: "column", gap: 2, p: 0 }}>
+            <RunbookAddGateForm
+              onClose={handleCloseDrawer}
+              stageId={stageId}
+              // onTaskAdded={fetchTasks}
+              IsEdit={false}
+              onPostGate={onPostGate}
+              onGateAdded={fetchGates}
+              onPutGate={onPutGate}
+              onDeleteGate={onDeleteGate}
+            />
+          </Box>,
+        ),
     },
     {
       label: "Edit",
@@ -269,6 +295,47 @@ export const RunbookStage = ({
                 }
               />
             ))}
+          {gateData
+            .filter((gate) => gate.stageId === stageId)
+            .map((gate, index) => 
+              (
+              <RunbookTask
+                key={index}
+                index={index}
+                title={gate?.gateName}
+                department={gate?.decisionMaker}
+                onClick={() =>
+                  handleOpenDrawer(
+                    <Box
+                      sx={{
+                        display: "flex",
+                        flexDirection: "column",
+                        gap: 2,
+                        p: 0,
+                      }}
+                    >
+                      <RunbookAddGateForm
+                        onClose={handleCloseDrawer}
+                        stageId={stageId}
+                        //onTaskAdded={fetchTasks}
+                        IsEdit={true}
+                        //onDeleteTask={onDeleteTask}
+                        GateDetails={{
+                          gateId: gate?.gateId,
+                          gateName: gate?.gateName,
+                          decisionMaker:gate?.decisionMaker
+                        }}
+                        onGateAdded={fetchGates}
+                        onDeleteGate={onDeleteGate}
+                        onPutGate={onPutGate}
+                      />
+                    </Box>,
+                  )
+                }
+              />
+            ))}
+
+          
         </AccordionDetails>
       </Accordion>
 

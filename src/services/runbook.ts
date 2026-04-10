@@ -40,6 +40,20 @@ export type editTaskByIdType={
   duration: number;
 }
 
+export type postRunbookGateType={
+  gateName: string | null,
+  decisionMaker: string | null,
+  stageId: number
+}
+
+export type editGateByIdType={ 
+  assignedToId: number | null;
+  approved : boolean | null,
+  gateName : string | null,
+  decisionMaker: string | null,
+  stageId: number
+}
+
 
 // runbook--------
 export const createRunbook = async (data: createRunbookType) => {
@@ -59,6 +73,11 @@ export const getAllRunbooks = async (runbookStatus?: string) => {
 export const getRunbookDetailsById=async (id:string|number) => {
   return await axiosClient().get(`/runbook/${id}`)
 }
+
+export const updateRunbookStatus=async (id:string|number,newStatus:string) => {
+  return await axiosClient().patch(`/runbook/${id}/status?newStatus=${newStatus}`)
+}
+
 
 // Stage Crud-----------------
 export const postRunbookStage=async(data: postRunbookStageType) => {
@@ -97,4 +116,20 @@ export const deleteTaskById = async (taskId: number) => {
 }
 
 // Task crud------------------
+
+
+//Gate Crud----------------
+export const getAllGates = async (runbookId: number) => {
+  return await axiosClient().get('/gates',{params: { runbookId }})
+}
+export const postRunbookGate=async(data:postRunbookGateType) => {
+  return await axiosClient().post(`/gates`,data)
+}
+export const editGateById = async (gateId: number , data:editGateByIdType) => {
+  return await axiosClient().put(`/gates/${gateId}`,data)
+}
+export const deleteGateById = async (gateId: number) => {
+  return await axiosClient().delete(`/gates/${gateId}`)
+}
+//Gate Crud----------------
 

@@ -58,7 +58,6 @@ const RunbookStatusFilter = ({ selectedStatus, onStatusChange, refreshToken }: P
     if (!status) return null;
     const IconComponent = status.icon;
     const count = statusCounts[status.key] ?? 0;
-
     return (
       <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
         <Box
@@ -112,7 +111,7 @@ const RunbookStatusFilter = ({ selectedStatus, onStatusChange, refreshToken }: P
       {statusOptions.map((status) => {
         const isSelected = selectedStatus === status.key;
         const IconComponent = status.icon;
-
+        
         return (
           <Card
             key={status.key}
