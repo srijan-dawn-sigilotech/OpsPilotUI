@@ -5,6 +5,7 @@ import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
 import MobileActionMenu from "./MobileActionMenu";
 import { useNavigate } from "react-router-dom";
 import { ROUTES } from "../../../routes/Routes";
+import CreateRunbook from "../../../pages/myRunbook/CreateRunbookForm";
 
 const DraftRunbookCard = ({ item }: { item: any }) => {
   //console.log("Rendering DraftRunbookCard with item:", item);
@@ -31,8 +32,8 @@ const DraftRunbookCard = ({ item }: { item: any }) => {
   ];
 
   return (
-    <DataCardContainer>
-      <Box sx={{ padding: 1 }}>
+    <DataCardContainer >
+      <Box sx={{ padding: 1 }} >
         <Box sx={{ display: "flex", justifyContent: "space-between" }}>
           <Box
             className="sm:block md:flex lg:flex sm:w-1/3"
@@ -157,6 +158,7 @@ const DraftRunbookCard = ({ item }: { item: any }) => {
           </Box>
         </Box>
       </Box>
+
     </DataCardContainer>
   );
 };
