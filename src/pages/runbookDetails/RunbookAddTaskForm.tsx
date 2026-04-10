@@ -1,12 +1,25 @@
-import { Box, Button, Divider, Typography } from "@mui/material";
+import {
+  Box,
+  Button,
+  Divider,
+  FormControl,
+  FormHelperText,
+  InputLabel,
+  MenuItem,
+  Select,
+  Typography,
+} from "@mui/material";
 import {
   FormInputNumberV2,
+  FormInputSelectV2,
   FormInputTextV2,
 } from "../../components/UI/InputFields";
-import { useForm } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
 import CommonFormModal from "../../components/UI/CommonFormModal";
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { axiosClient } from "../../services/axios";
+import { useParams } from "react-router-dom";
 
 export const ROLES = {
   ADMIN: "ADMIN",
@@ -22,6 +35,37 @@ export const PRIORITY = {
   CRITICAL: "CRITICAL",
 } as const;
 
+export const DEPENDENCY_TYPES = {
+  FINISH_TO_START: "FINISH TO START",
+  START_TO_START: "START TO START",
+  START_TO_FINISH: "START TO FINISH",
+  FINISH_TO_FINISH: "FINISH TO FINISH",
+} as const;
+
+const normalizeDependencyType = (value: any) => {
+  if (!value) return "";
+
+  if (typeof value === "object") {
+    const candidate =
+      (value as any)?.value ??
+      (value as any)?.name ??
+      (value as any)?.dependencyType ??
+      (value as any)?.taskDependencyType ??
+      (value as any)?.dependency ??
+      (value as any)?.type ??
+      "";
+
+    if (candidate) return normalizeDependencyType(candidate);
+    return "";
+  }
+
+  return String(value)
+    .trim()
+    .replace(/_/g, " ")
+    .replace(/\s+/g, " ")
+    .toUpperCase();
+};
+
 type RunbookAddTaskFormProp = {
   onClose: () => void;
   stageId: number;
@@ -34,6 +78,10 @@ type RunbookAddTaskFormProp = {
     priority?: string;
     duration?: number | string;
     description?: string;
+    assignedToId?: number;
+    attachments?: string;
+    dependency?: string | null;
+    dependencyTaskId?: number | null;
   };
   onDeleteTask?: (id: number) => Promise<void>;
   onPostTasks?: (payload: any) => Promise<void>;
@@ -50,51 +98,169 @@ export default function RunbookAddTaskForm({
   onPostTasks,
   onPutTasks,
 }: RunbookAddTaskFormProp) {
-  const { handleSubmit, control } = useForm({
-    // 'values' replaces 'defaultValues' for reactive updates
-    values: {
+  const params = useParams();
+  const runbookIdFromRoute = Number((params as any)?.runbookId ?? (params as any)?.id);
+
+  const { handleSubmit, control, setValue, reset } = useForm<any>({
+    defaultValues: {
       taskId: TaskDetails?.taskId,
       Name: TaskDetails?.taskName || "",
       Description: TaskDetails?.description || "",
       Department: TaskDetails?.department || "",
       estimatedDuration: TaskDetails?.duration || 0,
+      dependencyType: "",
+      dependencyTaskId: "",
     },
   });
- 
-  const priorityOptions = Object.values(PRIORITY);
+
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+  const [dependencyTasks, setDependencyTasks] = useState<
+    Array<{ taskId: number; taskName?: string; stageId?: number }>
+  >([]);
+
+  const dependencyType = useWatch({ control, name: "dependencyType" });
+
+  const dependencyTypeOptions = useMemo(() => {
+    return ["No dependency", ...Object.values(DEPENDENCY_TYPES)];
+  }, []);
+
+  useEffect(() => {
+    if (!dependencyType || normalizeDependencyType(dependencyType) === "NO DEPENDENCY") {
+      setValue("dependencyTaskId", "");
+    }
+  }, [dependencyType, setValue]);
+
+  useEffect(() => {
+    // Ensure add drawer opens with clean dependency fields
+    if (!IsEdit) {
+      setValue("dependencyType", "");
+      setValue("dependencyTaskId", "");
+    }
+  }, [IsEdit, setValue]);
+
+  useEffect(() => {
+    let isMounted = true;
+
+    const fetchStageTasks = async () => {
+      if (!Number.isFinite(runbookIdFromRoute)) return;
+      try {
+        const res = await axiosClient().get("/task/filter", {
+          params: { runbookId: runbookIdFromRoute, stageId },
+        });
+
+        const tasks = (res?.data ?? []) as Array<{
+          taskId: number;
+          taskName?: string;
+          stageId?: number;
+        }>;
+
+        const currentTaskId = Number(TaskDetails?.taskId);
+        const filtered = tasks.filter((t) => {
+          const isSameStage = Number(t.stageId) === Number(stageId);
+          const isCurrentTask =
+            Number.isFinite(currentTaskId) && Number(t.taskId) === currentTaskId;
+          return isSameStage && !isCurrentTask;
+        });
+        if (isMounted) setDependencyTasks(filtered);
+      } catch (error) {
+        if (isMounted) setDependencyTasks([]);
+        console.error(error);
+      }
+    };
+
+    fetchStageTasks();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [runbookIdFromRoute, stageId, TaskDetails?.taskId]);
+
+  useEffect(() => {
+    let isMounted = true;
+
+    const fetchTaskDetails = async () => {
+      if (!IsEdit || !TaskDetails?.taskId) return;
+      try {
+        const res = await axiosClient().get(`/task/${TaskDetails.taskId}`);
+        const task = res?.data as any;
+        if (!isMounted || !task) return;
+        const dependencyTypeFromDb = normalizeDependencyType(
+          task.dependency?.dependencyName
+        );
+
+        const matchedDependencyType =
+          dependencyTypeOptions.find(
+            (opt) =>
+              normalizeDependencyType(opt) === dependencyTypeFromDb
+          ) || "";
+        reset({
+          taskId: task.taskId ?? TaskDetails.taskId,
+          Name: task.taskName ?? "",
+          Description: task.description ?? "",
+          Department: task.department ?? "",
+          estimatedDuration: task.duration ?? 0,
+          dependencyType: matchedDependencyType,
+          dependencyTaskId:
+            task.dependencyTaskId != null ? String(task.dependencyTaskId) : "",
+        });
+      } catch (error) {
+        // If the GET by id endpoint is unavailable, we still fall back to TaskDetails values.
+        console.error(error);
+      }
+    };
+
+    fetchTaskDetails();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [IsEdit, TaskDetails?.taskId, reset]);
+
   const onSubmitHandler = async (data: any) => {
-    
+
     try {
-      const payload : any = {
+      const dependencyTypeNormalized = normalizeDependencyType(data.dependencyType);
+      const payload: any = {
         taskName: data.Name,
-        description: data.Description || "", 
+        description: data.Description || "",
         stageId: Number(stageId),
         //priority: data.Priority,
         duration: Number(data.estimatedDuration),
-        assignedToId: 1, 
-        department: data.Department || "", 
-        dependency: "FINISH TO START", 
-        attachments: "" 
+        department: data.Department || "",
       };
 
+      if (!dependencyTypeNormalized || dependencyTypeNormalized === "NO DEPENDENCY") {
+        payload.dependency = null;
+        payload.dependencyTaskId = null;
+      } else {
+        payload.dependency = dependencyTypeNormalized;
+        payload.dependencyTaskId = Number(data.dependencyTaskId);
+      }
+
       if (IsEdit && TaskDetails?.taskId) {
-        
-         const editPayload : any = {
-            taskName: data.Name,
-            description: data.Description || "", 
-            stageId: Number(stageId),
-           // priority: data.Priority || null,
-            duration: Number(data.estimatedDuration) || null,
-            assignedToId: 1, 
-            department: data.Department , 
-            
-      };
-      console.log(editPayload);
-      
+
+        const editPayload: any = {
+          taskName: data.Name,
+          description: data.Description || "",
+          stageId: Number(stageId),
+          // priority: data.Priority || null,
+          duration: Number(data.estimatedDuration) || null,
+          department: data.Department,
+
+        };
+
+        if (!dependencyTypeNormalized || dependencyTypeNormalized === "NO DEPENDENCY") {
+          editPayload.dependency = null;
+          editPayload.dependencyTaskId = null;
+        } else {
+          editPayload.dependency = dependencyTypeNormalized;
+          editPayload.dependencyTaskId = Number(data.dependencyTaskId);
+        }
+        console.log(editPayload);
+
         await onPutTasks?.(TaskDetails.taskId, editPayload);
       } else {
-        
+
         await onPostTasks?.(payload);
       }
       onTaskAdded();
@@ -116,56 +282,57 @@ export default function RunbookAddTaskForm({
     }
   };
 
-  
+
 
   return (
     <Box sx={{ p: 0 }}>
 
-    <Box sx={{p:0}}>
-      <Typography sx={{ fontWeight: "bold", 
-         p: 1,pl:3, pt:2 
-        }}> 
-        {IsEdit?"Edit Step" : "Add Step" } 
+      <Box sx={{ p: 0 }}>
+        <Typography sx={{
+          fontWeight: "bold",
+          p: 1, pl: 3, pt: 2
+        }}>
+          {IsEdit ? "Edit Step" : "Add Step"}
         </Typography>
-      <Divider sx={{ my: 2 }} />
-      <form onSubmit={handleSubmit((data: any) => onSubmitHandler(data))}>
-        <Box sx={{ 
-          paddingLeft: 2, paddingRight: 2 
+        <Divider sx={{ my: 2 }} />
+        <form onSubmit={handleSubmit((data: any) => onSubmitHandler(data))}>
+          <Box sx={{
+            paddingLeft: 2, paddingRight: 2
           }}>
-          <FormInputTextV2
-            control={control}
-            name="Name"
-            type="text"
-            label="Name"
-            noColon
-            placeholder="Enter step name"
-            rules={{ required: "Please enter step name" }}
-            required
-          />
+            <FormInputTextV2
+              control={control}
+              name="Name"
+              type="text"
+              label="Name"
+              noColon
+              placeholder="Enter step name"
+              rules={{ required: "Please enter step name" }}
+              required
+            />
 
-          <FormInputTextV2
-            control={control}
-            name="Description"
-            type="text"
-            label="Description"
-            noColon
-            placeholder="Enter step Description"
+            <FormInputTextV2
+              control={control}
+              name="Description"
+              type="text"
+              label="Description"
+              noColon
+              placeholder="Enter step Description"
             // rules={{ required: "Please enter step Description" }}
-            
-          />
 
-          <FormInputTextV2
-            control={control}
-            name="Department"
-            type="text"
-            label="Role"
-            noColon
-            placeholder="Role"
+            />
+
+            <FormInputTextV2
+              control={control}
+              name="Department"
+              type="text"
+              label="Role"
+              noColon
+              placeholder="Role"
             // rules={{ required: "Please enter step Department" }}
-            
-          />
 
-          {/* <FormInputSelectV2
+            />
+
+            {/* <FormInputSelectV2
             control={control}
             name="Priority"
             label="Priority"
@@ -175,106 +342,149 @@ export default function RunbookAddTaskForm({
             // required
           /> */}
 
-          <FormInputNumberV2
-            control={control}
-            name="estimatedDuration"
-            label="Estimated duration (min)"
-            placeholder="0"
+            <FormInputNumberV2
+              control={control}
+              name="estimatedDuration"
+              label="Estimated duration (min)"
+              placeholder="0"
             // required
             // rules={{
             //   required: "Please enter duration",
             //   min: { value: 0, message: "Duration cannot be negative" },
             // }}
-          />
-           <FormInputTextV2
-            control={control}
-            name="Dependency (optional)"
-            type="text"
-            label="Dependency (optional)"
-            noColon
-            placeholder="Dependency (optional)"
-            // rules={{ required: "Please enter step Department" }}
-            
-          />
-        </Box>
-        
-        <Box>
-          <Box
-            sx={{
-              position: "fixed",
-              bottom: 0,
-              borderTop: 0,
-              boxShadow: "inset 0px 10px 15px -10px rgba(0,0,0,0.1)",
-              height: "10%",
-              width: 'auto',
-              minWidth:300, maxWidth:'90vw',
-              p:2,
-              //  p: IsEdit?2:3,
-              //  pl:IsEdit?8:0,
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "center",
-              bgcolor: "white", // Ensures content doesn't show behind it
-            }}
-          >
-            {IsEdit?
-            <Button
-              variant="outlined"
-              color="error"
-              startIcon={<DeleteOutlineIcon />}
-              onClick={()=>setIsDeleteModalOpen(true)}
+            />
+
+            <FormInputSelectV2
+              control={control}
+              name="dependencyType"
+              label="Dependency Type"
+              menus={dependencyTypeOptions}
+              noColon
+            />
+
+            {dependencyType && normalizeDependencyType(dependencyType) !== "NO DEPENDENCY" ? (
+              <Controller
+                control={control}
+                name="dependencyTaskId"
+                rules={{
+                  validate: (val: any) =>
+                    dependencyType && normalizeDependencyType(dependencyType) !== "NO DEPENDENCY"
+                      ? !!val || "Please select dependency task"
+                      : true,
+                }}
+                render={({ field, fieldState }) => (
+                  <Box sx={{ mb: 2 }}>
+                    <FormControl fullWidth size="small" error={!!fieldState.error}>
+                      <InputLabel id="dependency-task-select-label">
+                        Dependent Task *
+                      </InputLabel>
+                      <Select
+                        labelId="dependency-task-select-label"
+                        label="Dependent Task *"
+                        value={field.value || ""}
+                        onChange={(e) => field.onChange(e.target.value)}
+                      >
+                        <MenuItem value="" disabled>
+                          {dependencyTasks.length
+                            ? "Select dependency task"
+                            : "No tasks in this stage"}
+                        </MenuItem>
+                        {dependencyTasks.map((t) => (
+                          <MenuItem key={t.taskId} value={String(t.taskId)}>
+                            {t.taskName
+                              ? `${t.taskName}`
+                              : String(t.taskId)}
+                          </MenuItem>
+                        ))}
+                      </Select>
+                      {fieldState.error?.message ? (
+                        <FormHelperText>{fieldState.error.message}</FormHelperText>
+                      ) : null}
+                    </FormControl>
+                  </Box>
+                )}
+              />
+            ) : null}
+
+          </Box>
+
+          <Box>
+            <Box
               sx={{
-                textTransform: "none",
-                borderColor: "#ffcccb",
-                color: "#d32f2f",
-                p:0.5,
+                position: "fixed",
+                bottom: 0,
+                borderTop: 0,
+                boxShadow: "inset 0px 10px 15px -10px rgba(0,0,0,0.1)",
+                height: "10%",
+                width: 'auto',
+                minWidth: 300, maxWidth: '90vw',
+                p: 2,
+                //  p: IsEdit?2:3,
+                //  pl:IsEdit?8:0,
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                bgcolor: "white", // Ensures content doesn't show behind it
               }}
             >
-             Delete
-            </Button>:
-            <Button disabled></Button>
-            }
+              {IsEdit ?
+                <Button
+                  variant="outlined"
+                  color="error"
+                  startIcon={<DeleteOutlineIcon />}
+                  onClick={() => setIsDeleteModalOpen(true)}
+                  sx={{
+                    textTransform: "none",
+                    borderColor: "#ffcccb",
+                    color: "#d32f2f",
+                    p: 0.5,
+                  }}
+                >
+                  Delete
+                </Button> :
+                <Button disabled></Button>
+              }
 
-            <Box sx={{ display: "flex", gap: 1 }}>
-              <Button
-                onClick={(e) => {
-                  //to prevent the console warning(focus warning)
-                  (e.currentTarget as HTMLButtonElement).blur();
-                  onClose();
-                }}
-                sx={{ textTransform: "none", color: "black",p:0.5, }}
-              >
-                Cancel
-              </Button>
-              <Button
-                type="submit"
-                variant="contained"
-                sx={{ textTransform: "none", borderRadius: 2,p:0.5, }}
-              >
-                Save
-              </Button>
+              <Box sx={{ display: "flex", gap: 1 }}>
+                <Button
+                  onClick={(e) => {
+                    //to prevent the console warning(focus warning)
+                    (e.currentTarget as HTMLButtonElement).blur();
+                    onClose();
+                  }}
+                  sx={{ textTransform: "none", color: "black", p: 0.5, }}
+                >
+                  Cancel
+                </Button>
+                <Button
+                  type="submit"
+                  variant="contained"
+                  sx={{ textTransform: "none", borderRadius: 2, p: 0.5, }}
+                >
+                  Save
+                </Button>
+              </Box>
             </Box>
           </Box>
-        </Box>
-      </form>
+        </form>
 
-      <CommonFormModal
-        open={isDeleteModalOpen}
-        title="Delete Task"
-        onClose={() => setIsDeleteModalOpen(false)}
-        onSubmit={()=>handleDeleteConfirm()}
-        width={450}
-        okText="Delete"
-       
+        <CommonFormModal
+          open={isDeleteModalOpen}
+          title="Delete Task"
+          onClose={() => setIsDeleteModalOpen(false)}
+          onSubmit={() => handleDeleteConfirm()}
+          width={450}
+          okText="Delete"
+
         // Optional: you can add a red color style to the button in the CommonFormModal logic
-      >
-        <Typography>
-          Are you sure you want to delete the step{" "}
-          <strong>"{TaskDetails?.taskName}"</strong>?
-          
-        </Typography>
-      </CommonFormModal>
-    </Box>
+        >
+          <Typography>
+            Are you sure you want to delete the step{" "}
+            <strong>"{TaskDetails?.taskName}"</strong>?
+
+          </Typography>
+        </CommonFormModal>
+      </Box>
     </Box>
   );
 }
