@@ -27,6 +27,7 @@ export default function RunbookAddGateForm({
   onClose,
   stageId,
   IsEdit,
+  onGateAdded,
   GateDetails,
   onPostGate,
   onPutGate,

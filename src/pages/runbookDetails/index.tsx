@@ -3,13 +3,17 @@ import { RunbookStage } from "../../components/runbookStage/RunbookStage";
 import { useParams } from "react-router-dom";
 import { useEffect, useState } from "react";
 import {
+  deleteGateById,
   deleteStageById,
   deleteTaskById,
+  editGateById,
   editStageById,
   editTaskById,
+  getAllGates,
   getAllStage,
   getAllTask,
   getRunbookDetailsById,
+  postRunbookGate,
   postRunbookStage,
   postRunbookTask,
   updateRunbookStatus,
@@ -25,6 +29,7 @@ import axios from "axios";
 export const RunbookDetails = () => {
   const [data, setData] = useState<any>(null);
   const [allTask, setAllTask] = useState<any>(null);
+  const [allGate, setAllGate] = useState<any>(null);
   const { id } = useParams<{ id: string }>();
   const [allStage, setAllStage] = useState<any[]>([]);
   const navigate = useNavigate();
@@ -76,6 +81,7 @@ export const RunbookDetails = () => {
       setSnack({ open: true, message: "Stage deleted successfully!", isSuccess: true });
       fetchStages(); // Refresh list after deletion
       fetchTasks(); // Refresh tasks in case they were linked
+      fetchGates();
     } catch (error) {
       handleError(error);
     }
@@ -88,6 +94,7 @@ export const RunbookDetails = () => {
     try {
       const res = await getAllTask(Number(id));
       setAllTask(res.data);
+      fetchGates();
     } catch (error) {
       console.error("Failed to fetch stages:", error);
     }
@@ -115,11 +122,57 @@ export const RunbookDetails = () => {
       await deleteTaskById(taskId);
       setSnack({ open: true, message: "Task deleted successfully!", isSuccess: true });
       fetchTasks();
+      fetchGates();
     } catch (error) {
       handleError(error);
     }
   };
   //Task Crud--------------------------
+
+  //Gate Crud------------------------
+  const fetchGates = async () => {
+    if (!id) return;
+    try {
+      const res = await getAllGates(Number(id));
+      setAllGate(res.data);
+    } catch (error) {
+      console.error("Failed to fetch stages:", error);
+    }
+  };
+  // fetchGates();
+  // console.log(allGate)
+   const handlePostGate = async (payload: any) => {
+    try {
+      await postRunbookGate(payload);
+      setSnack({ open: true, message: "Gate created successfully!", isSuccess: true });
+      fetchTasks();
+      fetchGates();
+    } catch (error) {
+      handleError(error);
+    }
+  };
+  const handlePutGate = async (gateId: number, payload: any) => {
+    try {
+      await editGateById(gateId, payload);
+      setSnack({ open: true, message: "Gate updated successfully!", isSuccess: true });
+      fetchTasks(); // Refresh the list
+      fetchGates();
+    } catch (error) {
+      handleError(error);
+    }
+  };
+   const handleDeleteGate = async (gateId: number) => {
+    try {
+      await deleteGateById(gateId);
+      setSnack({ open: true, message: "Gate deleted successfully!", isSuccess: true });
+      fetchTasks();
+      fetchGates();
+    } catch (error) {
+      handleError(error);
+    }
+  };
+ //Gate Crud------------------------
+
 
   useEffect(() => {
     const runbookDetails = async () => {
@@ -162,6 +215,7 @@ export const RunbookDetails = () => {
                   runbookId={Number(id)}
                   stageId={item.stageId}
                   taskData={allTask || []}
+                  gateData={allGate || [] }
                   //Stage Crud-------------
                   fetchStages={fetchStages}
                   onDelete={handleDeleteStage}

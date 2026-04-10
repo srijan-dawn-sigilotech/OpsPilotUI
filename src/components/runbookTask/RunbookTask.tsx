@@ -4,7 +4,7 @@ import PersonOutlineIcon from "@mui/icons-material/PersonOutline";
 import AccessTimeIcon from "@mui/icons-material/AccessTime";
 
 export const RunbookTask = ({
-  priority,
+//  priority,
   duration,
   title,
   index,
@@ -13,15 +13,15 @@ export const RunbookTask = ({
   onClick
 }: any) => {
   // const isHigh = priority === "High";
-  const priorityColorMap: Record<
-    string,
-    { color: string; backgroundColor: string }
-  > = {
-    LOW: { color: "#f58a2a", backgroundColor: "#fff8e1" }, // Red
-    MEDIUM: { color: "#f58a2a", backgroundColor: "#fff8e1" }, // Orange
-    HIGH: { color: "#c83434", backgroundColor: "#ffebee" }, // Green
-    CRITICAL: { color: "#c83434", backgroundColor: "#ffebee" }, // Purple
-  };
+  // const priorityColorMap: Record<
+  //   string,
+  //   { color: string; backgroundColor: string }
+  // > = {
+  //   LOW: { color: "#f58a2a", backgroundColor: "#fff8e1" }, // Red
+  //   MEDIUM: { color: "#f58a2a", backgroundColor: "#fff8e1" }, // Orange
+  //   HIGH: { color: "#c83434", backgroundColor: "#ffebee" }, // Green
+  //   CRITICAL: { color: "#c83434", backgroundColor: "#ffebee" }, // Purple
+  // };
 
   return (
     
@@ -76,7 +76,7 @@ export const RunbookTask = ({
       </Box>
 
       {/* Priority Tag */}
-      <Chip
+      {/* <Chip
         label={priority}
         size="small"
         sx={{
@@ -89,7 +89,7 @@ export const RunbookTask = ({
           border: `1px solid ${priorityColorMap[priority]?.color || "#ffe58f"}`,
           borderRadius: "12px",
         }}
-      />
+      /> */}
     </Box>
   );
 };

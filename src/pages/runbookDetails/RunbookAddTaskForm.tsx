@@ -186,6 +186,16 @@ export default function RunbookAddTaskForm({
             //   min: { value: 0, message: "Duration cannot be negative" },
             // }}
           />
+           <FormInputTextV2
+            control={control}
+            name="Dependency (optional)"
+            type="text"
+            label="Dependency (optional)"
+            noColon
+            placeholder="Dependency (optional)"
+            // rules={{ required: "Please enter step Department" }}
+            
+          />
         </Box>
         
         <Box>
