@@ -7,7 +7,7 @@ import { updateRunbookStatus } from "../../services/runbook";
 import { useNavigate } from "react-router-dom";
 
 type RunbookHeaderProps = {
-  runbookId:number | string,
+  runbookId: string | undefined,
   title: string;
   status: string;
   description:string;
@@ -35,7 +35,11 @@ export const RunbookHeader = ({
    const handleStatus = async (status:any) => {
     if (!runbookId ) return;
     try {
-      await updateRunbookStatus(Number(runbookId), status);
+      const data = {
+        status: status,
+        runbookId: Number(runbookId),
+      }
+      await updateRunbookStatus(data);
     } catch (error) {
       console.error("Failed to update status:", error);
     } 
