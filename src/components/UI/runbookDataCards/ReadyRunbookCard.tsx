@@ -4,6 +4,8 @@ import { RunbookButton } from "./RunbookButton"
 import TrendingFlatIcon from '@mui/icons-material/TrendingFlat';
 import RunbookProgressBar from "../RunbookProgressBar";
 import MobileActionMenu from "./MobileActionMenu";
+import { ROUTES } from "../../../routes/Routes";
+import { useNavigate } from "react-router-dom";
 
 // type UpcomingRunbookCardProp = {
 //     title: string,
@@ -11,12 +13,15 @@ import MobileActionMenu from "./MobileActionMenu";
 //     createdBy: string,
 // }
 const ReadyRunbookCard = ({ item }: { item: any }) => {
-  console.log("Rendering DraftRunbookCard with item:", item);
-  const { runbookName, runbookDescription, createdAt } = item; 
+  const navigate = useNavigate();
+  const { runbookId, runbookName, runbookDescription, createdAt } = item; 
     const actions = [
         {
             label: "Open runbook",
             icon: <TrendingFlatIcon />,
+             onClick: () => {
+                navigate(ROUTES.runbookDetails.replace(":id", String(runbookId)));
+    }
         },
     ];
     return (
@@ -36,13 +41,14 @@ const ReadyRunbookCard = ({ item }: { item: any }) => {
                                 key={index}
                                 title={action.label}
                                 endicon={action.icon}
+                                onClick={action.onClick}
                             />
                         ))}
 
                     </Box>
                     <Box sx={{ display: { xs: "flex", sm: "flex", md: "none" } }}>
                         {/* <MoreHorizOutlinedIcon sx={{backgroundColor:"grey.300", color:"grey.600",borderRadius:50}}/> */}
-                        <MobileActionMenu actions={actions.map(({ label }) => ({ label }))} />
+                        <MobileActionMenu actions={actions.map(({ label,onClick }) => ({ label,onClick }))} />
                     </Box>
                 </Box>
 

@@ -41,14 +41,7 @@ export const countRunbooksByStatus = async () => {
   return await runbookApi().get("/status-count");
 }
 
-export const getRunbookDetailsById = async (id: string | number) => {
-  return await runbookApi().get(String(id));
+export const getRunbookDetailsById=async (id:string|number) => {
+  return await axiosClient().get(`/runbook/${id}`)
 }
 
-export const updateRunbook = async (id: string | number) => {
-  return await runbookApi().put(String(id));
-}
-
-export const deleteRunbook = async (id: string | number) => {
-  return await runbookApi().delete(String(id));
-}

@@ -304,12 +304,27 @@ export function FormInputSelectV2({
         <MenuItem value="" disabled>
           Select {label}
         </MenuItem>
+        {/* {menus.map((item: string) => (
+          // <MenuItem key={item} value={item}>
+          //   {item}
+          // </MenuItem>
+           <MenuItem 
+      key={item.value ?? item} 
+      value={item.value ?? item}
+    >
+      {item.label ?? item}
+    </MenuItem>
+        ))} */}
+        {menus.map((item: any) => {
+            const val = typeof item === "object" ? item.value : item;
+            const lab = typeof item === "object" ? item.label : item;
 
-        {menus.map((item: string) => (
-          <MenuItem key={item} value={item}>
-            {item}
-          </MenuItem>
-        ))}
+            return (
+              <MenuItem key={val} value={val}>
+                {lab}
+              </MenuItem>
+            );
+          })}
       </Select>
     </FormInput>
   );

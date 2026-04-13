@@ -27,7 +27,6 @@ export default function RunbookAddGateForm({
   onClose,
   stageId,
   IsEdit,
-  onGateAdded,
   GateDetails,
   onPostGate,
   onPutGate,
@@ -69,7 +68,7 @@ export default function RunbookAddGateForm({
         await onPostGate?.(payload);
       }
         //onGateAdded();
-        onClose();
+      onClose();
     } catch (error) {
       console.error(error);
     }

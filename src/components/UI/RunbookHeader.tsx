@@ -1,18 +1,24 @@
 import { Box, Typography , Stack, Tooltip } from "@mui/material";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import RocketLaunchIcon from "@mui/icons-material/RocketLaunch";
-import { FormButtonV2 } from "./InputFields";
+import { FormButtonV2, FormInputDate } from "./InputFields";
 import { RunbookStatus } from "./runbookDataCards/RunbookStatus";
 import { updateRunbookStatus } from "../../services/runbook";
 import { useNavigate } from "react-router-dom";
-
+import KeyboardReturnIcon from '@mui/icons-material/KeyboardReturn';
+import AutoFixNormalIcon from '@mui/icons-material/AutoFixNormal';
+import CalendarMonthIcon from '@mui/icons-material/CalendarMonth';
+import CommonFormModal from "./CommonFormModal";
+import { useForm } from "react-hook-form";
+import dayjs from "dayjs";
+import { useState } from "react";
 type RunbookHeaderProps = {
   runbookId: string | undefined,
   title: string;
   status: string;
   description:string;
   onBack: () => void;
-
+  scheduleRunbook:(payload:any) => void;
 };
 
 export const RunbookHeader = ({
@@ -20,7 +26,8 @@ export const RunbookHeader = ({
   title,
   status,
   description,
-  onBack
+  onBack,
+  scheduleRunbook
 }: RunbookHeaderProps) => {
   const responsiveButtonSx = {
     textTransform: "none",
@@ -31,15 +38,37 @@ export const RunbookHeader = ({
     px: { xs: 1, lg: 2 },
     "& .MuiButton-startIcon": { mr: { xs: 0, lg: 1 } },
   };
+
+  const { control, handleSubmit } = useForm({
+  defaultValues: {
+    scheduleDate: dayjs(), // Default to today
+  }
+});
+
    const navigate = useNavigate();
+   const [open, setOpen] = useState(false);
+
+    const onSchedule = (data: any) => {
+       const formattedDate = data.scheduleDate.format("YYYY-MM-DD")
+        const payload = {
+          runbookId: runbookId,
+          startDate: formattedDate,
+        };
+        scheduleRunbook(payload);
+        setOpen(false);
+        navigate(-1);
+  };
+
    const handleStatus = async (status:any) => {
     if (!runbookId ) return;
     try {
+
       const data = {
         status: status,
         runbookId: Number(runbookId),
       }
       await updateRunbookStatus(data);
+
     } catch (error) {
       console.error("Failed to update status:", error);
     } 
@@ -51,7 +80,8 @@ export const RunbookHeader = ({
     <Box
       sx={{
         width: "100%",
-        p: 2,
+        px: 5,
+        py: 2,
         bgcolor: "transparent",
         borderBottom: "0px solid #e0e0e0",
       }}
@@ -71,7 +101,7 @@ export const RunbookHeader = ({
         sx={{
           color: "text.secondary",
           mb: 1,
-          p: 0,
+          p: 1,
           minWidth: 0,
           fontSize: "0.75rem",
         }}
@@ -117,6 +147,7 @@ export const RunbookHeader = ({
               }}
             /> */}
             <RunbookStatus status={status} />
+          
           </Stack>
 
           <Stack direction="row" spacing={3} alignItems="center">
@@ -191,13 +222,89 @@ export const RunbookHeader = ({
             />
           </Tooltip> */}
 
-          {/* Publish Button */}
-         {status === "DRAFT" ? (
+          {/* Publish/Back to Draft Button */}
+          {status === "READY" && 
+          <>{
+              <Tooltip title="Simulate" placement="bottom">
+                <FormButtonV2
+                  variant="outlined"
+                  startIcon={<AutoFixNormalIcon sx={{ color: "green" }}/>}
+                  onClick={() => console.log("Simulate")}
+                  sx={{
+                    ...responsiveButtonSx,
+                    bgcolor: "#52c24763",
+                    color: "green",
+                    border: "1px solid #e0e0e0",
+                    boxShadow: "0px 1px 1px 0px #c5c8dd57",
+                    fontWeight: "bold",
+                    "&:hover": {
+                      bgcolor: "#52c247a3",
+                      BorderColor:"#c5c8dd61",
+                      //bgcolor:"white",
+                      //boxShadow: "2px 2px 2px 2px #c5c8ddab",
+                      transition: "box-shadow 0.3s ease-in-out, background-color 0.3s ease", 
+                    },
+                  }}
+                  label={<Box component="span" sx={{ display: { xs: "none", lg: "inline" } }}>Simulate</Box>}
+                />
+              </Tooltip>}
+              {<Tooltip title="Back to Draft" placement="bottom">
+                <FormButtonV2
+                  variant="outlined"
+                  startIcon={<KeyboardReturnIcon />}
+                  onClick={() => handleStatus("DRAFT")} // Move back to DRAFT
+                  sx={{
+                    ...responsiveButtonSx,
+                     bgcolor: "white",
+                    color: "black",
+                    border: "1px solid #e0e0e0",
+                    boxShadow: "0px 1px 1px 0px #c5c8dd57",
+                    fontWeight: "bold",
+                    
+                    "&:hover": {
+                      //bgcolor: "#c5c8ddab",
+                      bgcolor:"white",
+                      boxShadow: "2px 2px 2px 2px #c5c8ddab",
+                      transition: "box-shadow 0.3s ease-in-out, background-color 0.3s ease", 
+                    },
+                  }}
+                  label={<Box component="span" sx={{ display: { xs: "none", lg: "inline" } }}>Back to Draft</Box>}
+                />
+              </Tooltip>
+              }
+              {
+                <Tooltip title="Schedule" placement="bottom">
+                  <FormButtonV2
+                    variant="outlined"
+                    startIcon={<CalendarMonthIcon sx={{color:"#af7808fc"}} />} // Updated icon here
+                    onClick={() => setOpen(true)}
+                    sx={{
+                      ...responsiveButtonSx,
+                      bgcolor: "#f4a50642",
+                      color: "#af7808fc",
+                      height:"auto",
+                      //boxShadow: "0px 1px 1px 0px #c5c8dd57",
+                      fontWeight: "bold",
+                      "&:hover": {
+                        bgcolor: "#f4a50694",
+                        //boxShadow: "2px 2px 2px 2px #c5c8dd57",
+                        transition: "box-shadow 0.3s ease-in-out, background-color 0.3s ease",
+                      },
+                    }}
+                    label={<Box component="span" sx={{ display: { xs: "none", lg: "inline" } }}>Schedule</Box>}
+                  />
+                </Tooltip>
+              }
+            </>}
+    
+
+            {/* 2. PUBLISH BUTTON: Visible when DRAFT */}
+            {status === "DRAFT" && (
               <Tooltip title="Publish" placement="bottom">
                 <FormButtonV2
                   variant="contained"
                   startIcon={<RocketLaunchIcon />}
-                  onClick={() => handleStatus("READY")} // Passing "READY" enum
+                  onClick={() => handleStatus("READY")} // Move to READY
                   sx={{
                     ...responsiveButtonSx,
                     bgcolor: "#007bff",
@@ -205,38 +312,30 @@ export const RunbookHeader = ({
                     boxShadow: "none",
                     "&:hover": { bgcolor: "#0069d9" },
                   }}
-                  label={
-                    <Box component="span" sx={{ display: { xs: "none", lg: "inline" } }}>
-                      Publish
-                    </Box>
-                  }
-                />
-              </Tooltip>
-            ) : (
-              <Tooltip title="Back to Draft" placement="bottom">
-                <FormButtonV2
-                  variant="outlined"
-                  startIcon={<RocketLaunchIcon />}
-                  onClick={() => handleStatus("DRAFT")} // Passing "DRAFT" enum
-                  sx={{
-                    ...responsiveButtonSx,
-                    bgcolor: "transparent",
-                    color: "black",
-                    border: "1px solid grey",
-                    "&:hover": {
-                      bgcolor: "#c5c8ddab",
-                      boxShadow: "0 0 0 1px #c5c8ddab",
-                    },
-                  }}
-                  label={
-                    <Box component="span" sx={{ display: { xs: "none", lg: "inline" } }}>
-                      Back to Draft
-                    </Box>
-                  }
+                  label={<Box component="span" sx={{ display: { xs: "none", lg: "inline" } }}>Publish</Box>}
                 />
               </Tooltip>
             )}
 
+             <CommonFormModal
+                open={open}
+                title="Schedule Runbook"
+                onClose={() => setOpen(false)}
+                okText="Confirm Schedule"
+                // Triggers the form's onSubmit
+                onSubmit={ handleSubmit(onSchedule)}
+              >
+              
+                  <Box sx={{ py: 1 }}>
+                    <FormInputDate
+                      control={control}
+                      name="scheduleDate"
+                      label="Runbook Date"
+                      required
+                    />
+                  </Box>
+                
+              </CommonFormModal>
         </Box>
       </Box>
     </Box>
