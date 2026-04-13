@@ -10,7 +10,7 @@ import CancelIcon from "@mui/icons-material/Cancel";
 import { meService } from "../../services/login";
 import { getUsersByCompanyId, userRegister } from "../../services/user";
 
-type User = {
+export type User = {
   userId: number;
   email: string;
   username: string;

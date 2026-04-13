@@ -35,6 +35,9 @@ export const PRIORITY = {
   CRITICAL: "CRITICAL",
 } as const;
 
+
+const typeMenu = ["confirm", "upload", "none"];
+
 export const DEPENDENCY_TYPES = {
   FINISH_TO_START: "FINISH TO START",
   START_TO_START: "START TO START",
@@ -86,9 +89,11 @@ type RunbookAddTaskFormProp = {
   onDeleteTask?: (id: number) => Promise<void>;
   onPostTasks?: (payload: any) => Promise<void>;
   onPutTasks?: (id: number, payload: any) => Promise<void>;
+  users: any[];
 };
 
 export default function RunbookAddTaskForm({
+  users,
   onClose,
   stageId,
   IsEdit,
@@ -100,7 +105,7 @@ export default function RunbookAddTaskForm({
 }: RunbookAddTaskFormProp) {
   const params = useParams();
   const runbookIdFromRoute = Number((params as any)?.runbookId ?? (params as any)?.id);
-
+   console.log(TaskDetails);
   const { handleSubmit, control, setValue, reset } = useForm<any>({
     defaultValues: {
       taskId: TaskDetails?.taskId,
@@ -108,10 +113,20 @@ export default function RunbookAddTaskForm({
       Description: TaskDetails?.description || "",
       Department: TaskDetails?.department || "",
       estimatedDuration: TaskDetails?.duration || 0,
+      assignedTo:
+        TaskDetails?.assignedToId != null ? String(TaskDetails.assignedToId) : "",
       dependencyType: "",
       dependencyTaskId: "",
     },
-  });
+  })
+ 
+  const assignedToMenu = useMemo(() => 
+    users?.map((user: any) => ({
+      label: user.username, 
+      value: String(user.userId),   
+    })) || [],
+    [users]
+  );
 
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [dependencyTasks, setDependencyTasks] = useState<
@@ -191,6 +206,7 @@ export default function RunbookAddTaskForm({
             (opt) =>
               normalizeDependencyType(opt) === dependencyTypeFromDb
           ) || "";
+        console.log("Task from backend:", task);
         reset({
           taskId: task.taskId ?? TaskDetails.taskId,
           Name: task.taskName ?? "",
@@ -198,6 +214,8 @@ export default function RunbookAddTaskForm({
           Department: task.department ?? "",
           estimatedDuration: task.duration ?? 0,
           dependencyType: matchedDependencyType,
+          assignedTo:
+            task.assignedToId != null ? String(task.assignedToId) : "",
           dependencyTaskId:
             task.dependencyTaskId != null ? String(task.dependencyTaskId) : "",
         });
@@ -212,7 +230,7 @@ export default function RunbookAddTaskForm({
     return () => {
       isMounted = false;
     };
-  }, [IsEdit, TaskDetails?.taskId, reset]);
+  }, [IsEdit, TaskDetails?.taskId, reset, dependencyTypeOptions]);
 
   const onSubmitHandler = async (data: any) => {
 
@@ -225,6 +243,7 @@ export default function RunbookAddTaskForm({
         //priority: data.Priority,
         duration: Number(data.estimatedDuration),
         department: data.Department || "",
+        assignedToId: data.assignedTo ? Number(data.assignedTo) : null,
       };
 
       if (!dependencyTypeNormalized || dependencyTypeNormalized === "NO DEPENDENCY") {
@@ -236,9 +255,10 @@ export default function RunbookAddTaskForm({
       }
 
       if (IsEdit && TaskDetails?.taskId) {
-
+        console.log();
         const editPayload: any = {
           taskName: data.Name,
+          assignedToId: data.assignedTo ? Number(data.assignedTo) : null,
           description: data.Description || "",
           stageId: Number(stageId),
           // priority: data.Priority || null,
@@ -295,7 +315,15 @@ export default function RunbookAddTaskForm({
         <Divider sx={{ my: 2 }} />
         <form onSubmit={handleSubmit((data: any) => onSubmitHandler(data))}>
           <Box sx={{
-            paddingLeft: 2, paddingRight: 2
+            paddingLeft: 2, paddingRight: 2,
+            /* 1. Set a maximum height (example: 400px or 70vh) */
+          maxHeight: "calc(100vh - 200px)", 
+          /* 2. Enable vertical scrolling */
+          overflowY: "auto", 
+          /* 3. Optional: Smooth scrollbar for cleaner look */
+          '&::-webkit-scrollbar': { width: '6px' },
+          '&::-webkit-scrollbar-thumb': { backgroundColor: '#e0e0e0', borderRadius: '10px' }
+          
           }}>
             <FormInputTextV2
               control={control}
@@ -403,6 +431,40 @@ export default function RunbookAddTaskForm({
                 )}
               />
             ) : null}
+               {/* {isReady  && (
+          <> */}
+            <FormInputSelectV2
+              control={control}
+              name="assignedTo"
+              label="Assigned To"
+              noColon
+              menus={assignedToMenu}
+            />
+             
+            <Divider sx={{pt:2}}/>
+            <Box sx={{pt:2,pb:2}}>
+            <Typography sx={{ color:'black'}}>Required Output</Typography>
+            <Typography sx={{fontSize:10, color:"grey"}}>Define what the Operator must fill in to complete this step.</Typography>
+            </Box>
+            <FormInputSelectV2
+              control={control}
+              name="type"
+              label="Type"
+              noColon
+              menus={typeMenu}
+            />
+              <FormInputTextV2
+            control={control}
+            name="question"
+            type="text"
+            label="Label/Question"
+            noColon
+            placeholder="Enter question"
+            // rules={{ required: "Please enter step Description" }}
+            
+          />
+            {/* </>
+        )} */}
 
           </Box>
 
@@ -413,9 +475,12 @@ export default function RunbookAddTaskForm({
                 bottom: 0,
                 borderTop: 0,
                 boxShadow: "inset 0px 10px 15px -10px rgba(0,0,0,0.1)",
-                height: "10%",
-                width: 'auto',
-                minWidth: 300, maxWidth: '90vw',
+                height: "10%", // Changed to auto for better responsiveness
+              width: { 
+                xs: '100vw', 
+                sm: 400 
+              },
+
                 p: 2,
                 //  p: IsEdit?2:3,
                 //  pl:IsEdit?8:0,

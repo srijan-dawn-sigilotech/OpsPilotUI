@@ -13,14 +13,14 @@ import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
 import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
 import { RunbookTask } from "../runbookTask/RunbookTask";
-import MobileActionMenu from "../UI/runbookDataCards/MobileActionMenu";
-import RunbookDrawer from "../UI/RunbookDrawer";
-import RunbookAddTaskForm from "../../pages/runbookDetails/RunbookAddTaskForm";
+import MobileActionMenu from "../../../components/UI/runbookDataCards/MobileActionMenu";
+import RunbookDrawer from "../../../components/UI/RunbookDrawer";
+import RunbookAddTaskForm from "../RunbookAddTaskForm";
 import AddIcon from "@mui/icons-material/Add";
 import CropSquareIcon from "@mui/icons-material/CropSquare";
-import CommonFormModal from "../UI/CommonFormModal";
-import RunbookAddStage from "../../pages/runbookDetails/RunbookAddStageForm";
-import RunbookAddGateForm from "../../pages/runbookDetails/RunbookAddGateForm";
+import CommonFormModal from "../../../components/UI/CommonFormModal";
+import RunbookAddStage from "../RunbookAddStageForm";
+import RunbookAddGateForm from "../RunbookAddGateForm";
 
 type StageModalProp = {
   stageData: {
@@ -31,6 +31,7 @@ type StageModalProp = {
   runbookId: number;
   taskData: any[];
   gateData: any[];
+  users: any[];
   fetchStages: () => void;
   onPostStage: (payload: any) => Promise<void>;
   onPutStage: (id: number, payload: any) => Promise<void>;
@@ -46,6 +47,7 @@ type StageModalProp = {
 };
 
 export const RunbookStage = ({
+  users,
   stageData,
   runbookId,
   stageId,
@@ -72,7 +74,6 @@ export const RunbookStage = ({
   const [drawerContent, setDrawerContent] = useState<React.ReactNode>(null);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
-
   const handleOpenDrawer = (content: React.ReactNode) => {
     setDrawerContent(content);
     setIsDrawerOpen(true);
@@ -96,6 +97,7 @@ export const RunbookStage = ({
               IsEdit={false}
               onDeleteTask={onDeleteTask}
               onPostTasks={onPostTasks}
+              users={users||[]}
              // onGateAdded={fetchGates}
             />
           </Box>,
@@ -275,6 +277,7 @@ export const RunbookStage = ({
                       }}
                     >
                       <RunbookAddTaskForm
+                        users={users}
                         onClose={handleCloseDrawer}
                         stageId={stageId}
                         onTaskAdded={fetchTasks}

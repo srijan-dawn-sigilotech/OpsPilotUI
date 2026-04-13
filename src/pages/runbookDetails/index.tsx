@@ -1,5 +1,5 @@
 import { Box } from "@mui/material";
-import { RunbookStage } from "../../components/runbookStage/RunbookStage";
+import { RunbookStage } from "./runbookStage/RunbookStage";
 import { useParams } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { RunbookHeader } from "../../components/UI/RunbookHeader";
@@ -9,13 +9,17 @@ import NotificationAppSnackbar from "../../components/UI/NotificationAppSnackbar
 import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
 import CancelIcon from "@mui/icons-material/Cancel";
 import axios from "axios";
-import { getRunbookDetailsById } from "../../services/runbook";
+import { getRunbookDetailsById, scheduleUpcomingRunbook } from "../../services/runbook";
 import { getAllStage, postRunbookStage, editStageById, deleteStageById } from "../../services/stage";
 import { getAllTask, postRunbookTask, editTaskById, deleteTaskById } from "../../services/task";
 import { getAllGates, postRunbookGate, editGateById, deleteGateById } from "../../services/gate";
+import { getUsersByCompanyId } from "../../services/user";
+import { meService } from "../../services/login";
+import type { User } from "../UserOnbording";
 
 export const RunbookDetails = () => {
   const [data, setData] = useState<any>(null);
+  const [users, setUsers] = useState<User[]>([]);
   const [allTask, setAllTask] = useState<any>(null);
   const [allGate, setAllGate] = useState<any>(null);
   const { id } = useParams<{ id: string }>();
@@ -33,6 +37,27 @@ export const RunbookDetails = () => {
     setSnack({ open: true, message: msg, isSuccess: false });
   };
 
+  //Users-----
+  const fetchUsers = async () => {
+      try {
+        const meRes = await meService();
+        const companyId = meRes.data.user.company.companyId;
+        const usersRes = await getUsersByCompanyId(companyId);
+        setUsers(usersRes.data);
+      } catch (error) {
+        console.error("Failed to fetch users:", error);
+      }
+    };
+  
+    //runbook Schedule
+    const handleSchedule = async (payload:any) => {
+      try {
+        await scheduleUpcomingRunbook(payload)
+        setSnack({ open: true, message: "Schedule Runbook successfully!", isSuccess: true });
+      }catch (error) {
+        console.error("Failed to fetch users:", error);
+      }
+    }
 
   // Stage Crud----------------------
   const fetchStages = async () => {
@@ -170,6 +195,7 @@ export const RunbookDetails = () => {
         setData(response.data);
         fetchStages();
         fetchTasks();
+        fetchUsers();
       } catch (error) {
         console.error("Failed to fetch runbook details:", error);
       }
@@ -186,6 +212,7 @@ export const RunbookDetails = () => {
           status={data.runbookStatus.statusName}
           description={data.description}
           onBack={() => navigate(-1)}
+          scheduleRunbook={handleSchedule}
           
         />
       )}
@@ -220,7 +247,9 @@ export const RunbookDetails = () => {
                   onPostGate={handlePostGate}
                   onPutGate={handlePutGate}
                   onDeleteGate={handleDeleteGate}
-
+                  
+                  //user of company
+                  users={users||[]}
                  
                 />
               </Box>

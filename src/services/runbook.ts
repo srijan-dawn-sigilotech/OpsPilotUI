@@ -30,7 +30,7 @@ export const getAllRunbooks = async (status?: string) => {
 }
 
 export const scheduleUpcomingRunbook = async (data: scheduleUpcomingRunbookType) => {
-  return await runbookApi().patch("/schedule", data);
+  return await runbookApi().post("/schedule", data);
 }
 
 export const updateRunbookStatus = async (data: updateRunbookStatusType) => {
