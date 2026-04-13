@@ -18,8 +18,8 @@ import { Controller, useForm, useWatch } from "react-hook-form";
 import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
 import CommonFormModal from "../../components/UI/CommonFormModal";
 import { useEffect, useMemo, useState } from "react";
-import { axiosClient } from "../../services/axios";
 import { useParams } from "react-router-dom";
+import { getAllTaskInsideAStage, getTaskDetailsById } from "../../services/task";
 
 export const ROLES = {
   ADMIN: "ADMIN",
@@ -144,9 +144,7 @@ export default function RunbookAddTaskForm({
     const fetchStageTasks = async () => {
       if (!Number.isFinite(runbookIdFromRoute)) return;
       try {
-        const res = await axiosClient().get("/task/filter", {
-          params: { runbookId: runbookIdFromRoute, stageId },
-        });
+        const res = await getAllTaskInsideAStage(runbookIdFromRoute, stageId);
 
         const tasks = (res?.data ?? []) as Array<{
           taskId: number;
@@ -181,7 +179,7 @@ export default function RunbookAddTaskForm({
     const fetchTaskDetails = async () => {
       if (!IsEdit || !TaskDetails?.taskId) return;
       try {
-        const res = await axiosClient().get(`/task/${TaskDetails.taskId}`);
+        const res = await getTaskDetailsById(TaskDetails.taskId);
         const task = res?.data as any;
         if (!isMounted || !task) return;
         const dependencyTypeFromDb = normalizeDependencyType(

@@ -2,22 +2,6 @@ import { Box } from "@mui/material";
 import { RunbookStage } from "../../components/runbookStage/RunbookStage";
 import { useParams } from "react-router-dom";
 import { useEffect, useState } from "react";
-import {
-  deleteGateById,
-  deleteStageById,
-  deleteTaskById,
-  editGateById,
-  editStageById,
-  editTaskById,
-  getAllGates,
-  getAllStage,
-  getAllTask,
-  getRunbookDetailsById,
-  postRunbookGate,
-  postRunbookStage,
-  postRunbookTask,
-  updateRunbookStatus,
-} from "../../services/runbook";
 import { RunbookHeader } from "../../components/UI/RunbookHeader";
 import { useNavigate } from "react-router-dom";
 import RunbookAddStage from "./RunbookAddStageForm";
@@ -25,6 +9,10 @@ import NotificationAppSnackbar from "../../components/UI/NotificationAppSnackbar
 import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
 import CancelIcon from "@mui/icons-material/Cancel";
 import axios from "axios";
+import { getRunbookDetailsById } from "../../services/runbook";
+import { getAllStage, postRunbookStage, editStageById, deleteStageById } from "../../services/stage";
+import { getAllTask, postRunbookTask, editTaskById, deleteTaskById } from "../../services/task";
+import { getAllGates, postRunbookGate, editGateById, deleteGateById } from "../../services/gate";
 
 export const RunbookDetails = () => {
   const [data, setData] = useState<any>(null);
