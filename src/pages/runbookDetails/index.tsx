@@ -9,12 +9,13 @@ import NotificationAppSnackbar from "../../components/UI/NotificationAppSnackbar
 import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
 import CancelIcon from "@mui/icons-material/Cancel";
 import axios from "axios";
-import { getRunbookDetailsById, scheduleRunbook } from "../../services/runbook";
+import { getRunbookDetailsById, scheduleUpcomingRunbook } from "../../services/runbook";
 import { getAllStage, postRunbookStage, editStageById, deleteStageById } from "../../services/stage";
 import { getAllTask, postRunbookTask, editTaskById, deleteTaskById } from "../../services/task";
 import { getAllGates, postRunbookGate, editGateById, deleteGateById } from "../../services/gate";
 import { getUsersByCompanyId } from "../../services/user";
 import { meService } from "../../services/login";
+import type { User } from "../UserOnbording";
 
 export const RunbookDetails = () => {
   const [data, setData] = useState<any>(null);
@@ -51,7 +52,7 @@ export const RunbookDetails = () => {
     //runbook Schedule
     const handleSchedule = async (payload:any) => {
       try {
-        await scheduleRunbook(payload)
+        await scheduleUpcomingRunbook(payload)
         setSnack({ open: true, message: "Schedule Runbook successfully!", isSuccess: true });
       }catch (error) {
         console.error("Failed to fetch users:", error);

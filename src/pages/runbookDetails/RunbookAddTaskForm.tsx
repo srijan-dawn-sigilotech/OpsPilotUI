@@ -105,7 +105,7 @@ export default function RunbookAddTaskForm({
 }: RunbookAddTaskFormProp) {
   const params = useParams();
   const runbookIdFromRoute = Number((params as any)?.runbookId ?? (params as any)?.id);
-  
+   console.log(TaskDetails);
   const { handleSubmit, control, setValue, reset } = useForm<any>({
     defaultValues: {
       taskId: TaskDetails?.taskId,
@@ -113,17 +113,21 @@ export default function RunbookAddTaskForm({
       Description: TaskDetails?.description || "",
       Department: TaskDetails?.department || "",
       estimatedDuration: TaskDetails?.duration || 0,
+      assignedTo:
+        TaskDetails?.assignedToId != null ? String(TaskDetails.assignedToId) : "",
       dependencyType: "",
       dependencyTaskId: "",
     },
   })
  
-  const assignedToMenu = users?.map((user: any) => ({
-  label: user.username, 
-  value: user.userId,   
-})) || [];
+  const assignedToMenu = useMemo(() => 
+    users?.map((user: any) => ({
+      label: user.username, 
+      value: String(user.userId),   
+    })) || [],
+    [users]
+  );
 
-  
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [dependencyTasks, setDependencyTasks] = useState<
     Array<{ taskId: number; taskName?: string; stageId?: number }>
@@ -202,6 +206,7 @@ export default function RunbookAddTaskForm({
             (opt) =>
               normalizeDependencyType(opt) === dependencyTypeFromDb
           ) || "";
+        console.log("Task from backend:", task);
         reset({
           taskId: task.taskId ?? TaskDetails.taskId,
           Name: task.taskName ?? "",
@@ -209,6 +214,8 @@ export default function RunbookAddTaskForm({
           Department: task.department ?? "",
           estimatedDuration: task.duration ?? 0,
           dependencyType: matchedDependencyType,
+          assignedTo:
+            task.assignedToId != null ? String(task.assignedToId) : "",
           dependencyTaskId:
             task.dependencyTaskId != null ? String(task.dependencyTaskId) : "",
         });
@@ -223,7 +230,7 @@ export default function RunbookAddTaskForm({
     return () => {
       isMounted = false;
     };
-  }, [IsEdit, TaskDetails?.taskId, reset]);
+  }, [IsEdit, TaskDetails?.taskId, reset, dependencyTypeOptions]);
 
   const onSubmitHandler = async (data: any) => {
 
@@ -236,6 +243,7 @@ export default function RunbookAddTaskForm({
         //priority: data.Priority,
         duration: Number(data.estimatedDuration),
         department: data.Department || "",
+        assignedToId: data.assignedTo ? Number(data.assignedTo) : null,
       };
 
       if (!dependencyTypeNormalized || dependencyTypeNormalized === "NO DEPENDENCY") {
@@ -250,7 +258,7 @@ export default function RunbookAddTaskForm({
         console.log();
         const editPayload: any = {
           taskName: data.Name,
-          assignedToId:data.assignedTo,
+          assignedToId: data.assignedTo ? Number(data.assignedTo) : null,
           description: data.Description || "",
           stageId: Number(stageId),
           // priority: data.Priority || null,
