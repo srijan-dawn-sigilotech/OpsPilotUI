@@ -10,6 +10,7 @@ import AutoFixNormalIcon from '@mui/icons-material/AutoFixNormal';
 import CalendarMonthIcon from '@mui/icons-material/CalendarMonth';
 import CommonFormModal from "./CommonFormModal";
 import { useForm } from "react-hook-form";
+import PlayArrowIcon from '@mui/icons-material/PlayArrow';
 import dayjs from "dayjs";
 import { useState } from "react";
 type RunbookHeaderProps = {
@@ -294,6 +295,30 @@ export const RunbookHeader = ({
                     label={<Box component="span" sx={{ display: { xs: "none", lg: "inline" } }}>Schedule</Box>}
                   />
                 </Tooltip>
+              }
+               {<Tooltip title="Run" placement="bottom">
+                <FormButtonV2
+                  variant="outlined"
+                  startIcon={<PlayArrowIcon />}
+                  onClick={() => handleStatus("ACTIVE")} // Move back to DRAFT
+                  sx={{
+                    ...responsiveButtonSx,
+                     bgcolor: "white",
+                    color: "black",
+                    border: "1px solid #e0e0e0",
+                    boxShadow: "0px 1px 1px 0px #c5c8dd57",
+                    fontWeight: "bold",
+                    
+                    "&:hover": {
+                      //bgcolor: "#c5c8ddab",
+                      bgcolor:"white",
+                      boxShadow: "2px 2px 2px 2px #c5c8ddab",
+                      transition: "box-shadow 0.3s ease-in-out, background-color 0.3s ease", 
+                    },
+                  }}
+                  label={<Box component="span" sx={{ display: { xs: "none", lg: "inline" } }}>Run</Box>}
+                />
+              </Tooltip>
               }
             </>}
     
