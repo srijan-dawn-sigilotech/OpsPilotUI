@@ -5,18 +5,18 @@ export const ROLE_PERMISSIONS: Record<Role, string[]> = {
   [ROLES.ADMIN]: [
     ROUTES.home,
     ROUTES.myRunbook,
-    ROUTES.tasks,
+    ROUTES.myTasks,
     ROUTES.settings,
     ROUTES.userOnBoarding
   ],
   [ROLES.COMMANDER]: [
     ROUTES.home,
     ROUTES.myRunbook,
-    ROUTES.tasks,
+    ROUTES.myTasks,
     ROUTES.settings
   ],
   [ROLES.OPERATOR]: [
-    ROUTES.tasks,
+    ROUTES.myTasks,
     ROUTES.settings
   ],
   [ROLES.MANAGER]: [

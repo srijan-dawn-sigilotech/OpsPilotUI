@@ -265,7 +265,9 @@ export const RunbookStage = ({
                 department={task?.department}
                 priority={task?.priority}
                 duration={task?.duration}
+                assignedTo={task?.assignedToId}
                 isLast={index === task.length - 1}
+                users={users||[]}
                 onClick={() =>
                   handleOpenDrawer(
                     <Box
@@ -307,6 +309,7 @@ export const RunbookStage = ({
                 index={index}
                 title={gate?.gateName}
                 department={gate?.decisionMaker}
+                
                 onClick={() =>
                   handleOpenDrawer(
                     <Box

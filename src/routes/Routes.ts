@@ -2,11 +2,12 @@ export const ROUTES={
     login:"/login",
     home:"/",
     myRunbook:"/myrunbook",
-    tasks:"/task",
+    myTasks:"/mytask",
     settings:"/settings",
     setPassword: '/setPassword',
     onBoarding: '/companyOnBoarding',
     userOnBoarding:'/userOnBoarding',
     formUserOnboarding:'/userOnBoarding/form',
-    runbookDetails:'/myrunbook/:id'
+    runbookDetails:'/myrunbook/:id',
+    taskDetails:'/mytask/:id'
 }

@@ -44,6 +44,7 @@ export const RunbookDetails = () => {
         const companyId = meRes.data.user.company.companyId;
         const usersRes = await getUsersByCompanyId(companyId);
         setUsers(usersRes.data);
+        //console.log(usersRes.data)
       } catch (error) {
         console.error("Failed to fetch users:", error);
       }
@@ -106,6 +107,7 @@ export const RunbookDetails = () => {
     if (!id) return;
     try {
       const res = await getAllTask(Number(id));
+      
       setAllTask(res.data);
       fetchGates();
     } catch (error) {
@@ -196,16 +198,18 @@ export const RunbookDetails = () => {
         fetchStages();
         fetchTasks();
         fetchUsers();
+        await console.log(users);
       } catch (error) {
         console.error("Failed to fetch runbook details:", error);
       }
     };
     runbookDetails();
   }, [id]);
+  console.log(users);
 
   return (
     <>
-      {data && (
+      {data && users && (
         <RunbookHeader
           runbookId={id}
           title={data.runbookName}

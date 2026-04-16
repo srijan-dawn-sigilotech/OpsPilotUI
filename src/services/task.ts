@@ -46,3 +46,7 @@ export const editTaskById = async (id: number , data: editTaskByIdType) => {
 export const deleteTaskById = async (id: number) => {
   return await taskApi().delete(String(id));
 }
+
+export const getAllAssignedTasks = async (runbookId: number) => {
+   return await taskApi().get("/my-tasks", { params: { runbookId } });
+}

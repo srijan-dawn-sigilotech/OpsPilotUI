@@ -45,3 +45,8 @@ export const getRunbookDetailsById=async (id:string|number) => {
   return await runbookApi().get(`${id}`)
 }
 
+export const getAssignedRunbooks = async (status?: string) =>{
+ return await runbookApi().get("/assigned-runbooks", {
+    params: status ? { status: status.toLowerCase() } : {} });
+}
+

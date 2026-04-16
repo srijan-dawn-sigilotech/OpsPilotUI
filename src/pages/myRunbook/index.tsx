@@ -188,7 +188,7 @@ const MyRunbook = () => {
         onStatusChange={setSelectedStatus}
         refreshToken={statusFilterRefreshToken}
       />
-      <RunbookDataCard data={runbooks} />
+      <RunbookDataCard data={runbooks} isMyTaskView={false}/>
 
       {/* Button */}
       {isMobile && (

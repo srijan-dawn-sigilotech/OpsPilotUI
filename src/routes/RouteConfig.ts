@@ -9,7 +9,7 @@ export const RouteConfig=[
         roles:[ROLES.COMMANDER,ROLES.OPERATOR,ROLES.ADMIN]
     },
      {
-        path:ROUTES.tasks,
+        path:ROUTES.myTasks,
         roles:[ROLES.COMMANDER,ROLES.OPERATOR, ROLES.ADMIN]
     },
     {

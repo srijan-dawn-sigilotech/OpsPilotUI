@@ -5,7 +5,7 @@ type ActionButtonProp = {
     title: string,
     starticon?: React.ReactNode,
     endicon?: React.ReactNode,
-    onClick?: () => void
+    onClick?: (e: React.MouseEvent<HTMLButtonElement>) => void
 }
 export const RunbookButton = ({ title, starticon, endicon, onClick }: ActionButtonProp) => {
     return (

@@ -12,16 +12,20 @@ import { useNavigate } from "react-router-dom";
 //     desc: string,
 //     createdBy: string,
 // }
-const ReadyRunbookCard = ({ item }: { item: any }) => {
+const ReadyRunbookCard = ({ item,isMyTaskView }: { item: any,isMyTaskView:any }) => {
+    console.log(isMyTaskView)
   const navigate = useNavigate();
   const { runbookId, runbookName, runbookDescription, createdAt } = item; 
     const actions = [
         {
             label: "Open runbook",
             icon: <TrendingFlatIcon />,
-             onClick: () => {
-                navigate(ROUTES.runbookDetails.replace(":id", String(runbookId)));
-    }
+            onClick: () => {
+                {isMyTaskView?
+                    navigate(`${ROUTES.taskDetails.replace(":id", String(runbookId))}?simulate=true`):
+                    navigate(ROUTES.runbookDetails.replace(":id", String(runbookId)));
+                }
+                } 
         },
     ];
     return (

@@ -4,7 +4,9 @@ import PersonOutlineIcon from "@mui/icons-material/PersonOutline";
 import AccessTimeIcon from "@mui/icons-material/AccessTime";
 
 export const RunbookTask = ({
+   users,
 //  priority,
+  assignedTo,
   duration,
   title,
   index,
@@ -22,7 +24,9 @@ export const RunbookTask = ({
   //   HIGH: { color: "#c83434", backgroundColor: "#ffebee" }, // Green
   //   CRITICAL: { color: "#c83434", backgroundColor: "#ffebee" }, // Purple
   // };
-
+   const assignedUser = users.find((u: any) => u.userId === assignedTo);
+   const displayName = assignedTo ? assignedUser?.username : department;
+  //  console.log(users)
   return (
     
     <Box
@@ -60,7 +64,7 @@ export const RunbookTask = ({
                 mr: 0.5,
               }}
             />
-            <Typography variant="caption">{department}</Typography>
+            <Typography variant="caption">{displayName}</Typography>
           </Box>
           <Box sx={{ display: "flex", alignItems: "center", color: "#8c8c8c" }}>
             <AccessTimeIcon

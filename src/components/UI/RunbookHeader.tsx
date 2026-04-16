@@ -17,9 +17,10 @@ type RunbookHeaderProps = {
   runbookId: string | undefined,
   title: string;
   status: string;
-  description:string;
+  description?:string;
+  isSimulation?:boolean,
   onBack: () => void;
-  scheduleRunbook:(payload:any) => void;
+  scheduleRunbook?:(payload:any) => void;
 };
 
 export const RunbookHeader = ({
@@ -28,7 +29,8 @@ export const RunbookHeader = ({
   status,
   description,
   onBack,
-  scheduleRunbook
+  scheduleRunbook,
+  isSimulation
 }: RunbookHeaderProps) => {
   const responsiveButtonSx = {
     textTransform: "none",
@@ -55,7 +57,7 @@ export const RunbookHeader = ({
           runbookId: runbookId,
           startDate: formattedDate,
         };
-        scheduleRunbook(payload);
+        scheduleRunbook?.(payload);
         setOpen(false);
         navigate(-1);
   };
@@ -224,6 +226,7 @@ export const RunbookHeader = ({
           </Tooltip> */}
 
           {/* Publish/Back to Draft Button */}
+          {isSimulation?"": (<>
           {status === "READY" && 
           <>{
               <Tooltip title="Simulate" placement="bottom">
@@ -321,7 +324,7 @@ export const RunbookHeader = ({
               </Tooltip>
               }
             </>}
-    
+         
 
             {/* 2. PUBLISH BUTTON: Visible when DRAFT */}
             {status === "DRAFT" && (
@@ -341,6 +344,8 @@ export const RunbookHeader = ({
                 />
               </Tooltip>
             )}
+             </>)
+          }
 
              <CommonFormModal
                 open={open}

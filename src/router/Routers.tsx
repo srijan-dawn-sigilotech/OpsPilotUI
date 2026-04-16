@@ -5,12 +5,13 @@ import Home from "../pages/home";
 import ProtectedRoute from "./ProtectedRoute";
 import LoginForm from "../pages/sign-in";
 import Settings from "../pages/settingsUser/Settings";
-import MyTask from "../pages/myTask/MyTask";
+import MyTask from "../pages/myTask";
 import MyRunbook from "../pages/myRunbook"
 import ChangePasswordForm from "../pages/LoginForms/ChangePasswordForm/ChangePasswordForm";
 import CompanyOnboardingSignIn from "../pages/LoginForms/CompanyOnboardingSignIN/CompanyOnboardingSignIN";
 import UserOnboarding from "../pages/UserOnbording";
 import { RunbookDetails } from "../pages/runbookDetails";
+import { MyTaskDetails } from "../pages/myTaskDetails";
 
 
 export function Routers(){
@@ -27,9 +28,10 @@ export function Routers(){
                 <Route path={ROUTES.home} element={<Home/>}/>
                 <Route path={ROUTES.myRunbook} element={<MyRunbook/>}/>
                 <Route path={ROUTES.settings} element={<Settings/>}/>
-                <Route path={ROUTES.tasks} element={<MyTask/>}/>
+                <Route path={ROUTES.myTasks} element={<MyTask/>}/>
                 <Route path={ROUTES.userOnBoarding} element={<UserOnboarding/>}/>
                 <Route path={ROUTES.runbookDetails} element={<RunbookDetails/>}/>
+                <Route path={ROUTES.taskDetails} element={<MyTaskDetails/>} />
             </Route>
         </Route>
        </Routes>

@@ -55,7 +55,7 @@ export const menuConfig:MenuItem[] = [
     index:3,
     label: "My Tasks",
     icon: ListOutlined,
-    path: ROUTES.tasks,
+    path: ROUTES.myTasks,
     // roles: [ROLES.COMMANDER,ROLES.OPERATOR,ROLES.MANAGER],
   },
   {

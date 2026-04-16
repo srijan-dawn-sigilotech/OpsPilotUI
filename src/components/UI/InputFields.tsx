@@ -264,6 +264,7 @@ export function FormInputSelectV2({
   noColon = false,
   bold = false,
   isHidden,
+  disabled
 }: any) {
   const fieldName = id ?? name ?? "field";
 
@@ -293,6 +294,7 @@ export function FormInputSelectV2({
       errorMsg={errorMsg || error?.message}
       required={required}
       bold={bold}
+      
     >
       <Select
         {...field}
@@ -300,6 +302,7 @@ export function FormInputSelectV2({
         size="small"
         displayEmpty
         value={field.value || ""}
+        disabled={disabled}
       >
         <MenuItem value="" disabled>
           Select {label}
