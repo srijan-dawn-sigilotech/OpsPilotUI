@@ -6,32 +6,31 @@ import { useForm } from "react-hook-form";
 import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
 import CommonFormModal from "../../components/UI/CommonFormModal";
 import { useState } from "react";
-
+import {useRunbookStore } from '../../store/runbookStore';
 
 type RunbookAddGateFormProp = {
   onClose: () => void;
   stageId: number;
-  onGateAdded: () => void;
   IsEdit: boolean;
   GateDetails?: {
     gateId?: number;
     gateName?: string;
     decisionMaker?: string
   };
-  onPutGate?: (id: number, payload: any) => Promise<void>;
-  onPostGate?: (payload: any) => Promise<void>;
-  onDeleteGate?:(id: number) => Promise<void>;
+  
 };
 
 export default function RunbookAddGateForm({
   onClose,
   stageId,
   IsEdit,
+  // onGateAdded,
   GateDetails,
-  onPostGate,
-  onPutGate,
-  onDeleteGate
+  // onPostGate,
+  
+  // onDeleteGate
 }: RunbookAddGateFormProp) {
+  const {fetchGates:onGateAdded,createGate:onPostGate,updateGate:onPutGate, runbookId, deleteGate:onDeleteGate} = useRunbookStore()
   const { handleSubmit, control } = useForm({
     // 'values' replaces 'defaultValues' for reactive updates
     values: {
@@ -67,16 +66,12 @@ export default function RunbookAddGateForm({
       else{
         await onPostGate?.(payload);
       }
-        //onGateAdded();
+      onGateAdded();
       onClose();
     } catch (error) {
       console.error(error);
     }
   };
-
-
- 
-
 
 
   const handleDeleteConfirm = async () => {
@@ -139,8 +134,10 @@ export default function RunbookAddGateForm({
               borderTop: 0,
               boxShadow: "inset 0px 10px 15px -10px rgba(0,0,0,0.1)",
               height: "10%",
-              width: 'auto',
-              minWidth:300, maxWidth:'90vw',
+               width: { 
+                xs: '100vw', 
+                sm: 400 
+              },
               p:2,
               //  p: IsEdit?2:3,
               //  pl:IsEdit?8:0,

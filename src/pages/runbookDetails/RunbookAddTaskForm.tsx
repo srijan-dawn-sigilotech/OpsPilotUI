@@ -20,6 +20,7 @@ import CommonFormModal from "../../components/UI/CommonFormModal";
 import { useEffect, useMemo, useState } from "react";
 import { useParams } from "react-router-dom";
 import { getAllTaskInsideAStage, getTaskDetailsById } from "../../services/task";
+import {useRunbookStore } from '../../store/runbookStore';
 
 export const ROLES = {
   ADMIN: "ADMIN",
@@ -72,7 +73,7 @@ const normalizeDependencyType = (value: any) => {
 type RunbookAddTaskFormProp = {
   onClose: () => void;
   stageId: number;
-  onTaskAdded: () => void;
+  // onTaskAdded: () => void;
   IsEdit: boolean;
   TaskDetails?: {
     taskId?: number;
@@ -86,26 +87,21 @@ type RunbookAddTaskFormProp = {
     dependency?: string | null;
     dependencyTaskId?: number | null;
   };
-  onDeleteTask?: (id: number) => Promise<void>;
-  onPostTasks?: (payload: any) => Promise<void>;
-  onPutTasks?: (id: number, payload: any) => Promise<void>;
-  users: any[];
+  
 };
 
 export default function RunbookAddTaskForm({
-  users,
+  
   onClose,
   stageId,
   IsEdit,
-  onDeleteTask,
+  
   TaskDetails,
-  onTaskAdded,
-  onPostTasks,
-  onPutTasks,
 }: RunbookAddTaskFormProp) {
+  const {fetchTasks:onTaskAdded,users,deleteTask:onDeleteTask,createTask:onPostTasks,updateTask:onPutTasks} = useRunbookStore()
   const params = useParams();
   const runbookIdFromRoute = Number((params as any)?.runbookId ?? (params as any)?.id);
-   console.log(TaskDetails);
+  
   const { handleSubmit, control, setValue, reset } = useForm<any>({
     defaultValues: {
       taskId: TaskDetails?.taskId,
@@ -206,7 +202,7 @@ export default function RunbookAddTaskForm({
             (opt) =>
               normalizeDependencyType(opt) === dependencyTypeFromDb
           ) || "";
-        console.log("Task from backend:", task);
+       
         reset({
           taskId: task.taskId ?? TaskDetails.taskId,
           Name: task.taskName ?? "",
@@ -255,7 +251,7 @@ export default function RunbookAddTaskForm({
       }
 
       if (IsEdit && TaskDetails?.taskId) {
-        console.log();
+        
         const editPayload: any = {
           taskName: data.Name,
           assignedToId: data.assignedTo ? Number(data.assignedTo) : null,
@@ -274,7 +270,7 @@ export default function RunbookAddTaskForm({
           editPayload.dependency = dependencyTypeNormalized;
           editPayload.dependencyTaskId = Number(data.dependencyTaskId);
         }
-        console.log(editPayload);
+        //console.log(editPayload);
 
         await onPutTasks?.(TaskDetails.taskId, editPayload);
       } else {

@@ -21,6 +21,7 @@ import CropSquareIcon from "@mui/icons-material/CropSquare";
 import CommonFormModal from "../../../components/UI/CommonFormModal";
 import RunbookAddStage from "../RunbookAddStageForm";
 import RunbookAddGateForm from "../RunbookAddGateForm";
+import {useRunbookStore } from '../../../store/runbookStore';
 
 type StageModalProp = {
   stageData: {
@@ -28,58 +29,28 @@ type StageModalProp = {
     description: string;
   };
   stageId: number;
-  runbookId: number;
-  taskData: any[];
-  gateData: any[];
-  users: any[];
-  fetchStages: () => void;
-  onPostStage: (payload: any) => Promise<void>;
-  onPutStage: (id: number, payload: any) => Promise<void>;
-  onDelete: (id: number) => Promise<void>;
-  fetchTasks: () => void;
-  onDeleteTask: (id: number) => Promise<void>;
-  onPostTasks: (payload: any) => Promise<void>;
-  onPutTasks: (id: number, payload: any) => Promise<void>;
-  fetchGates: () => void;
-  onPostGate: (payload: any) => Promise<void>;
-  onPutGate: (gateId: number, payload: any) => Promise<void>;
-  onDeleteGate: (id: number) => Promise<void>;
 };
 
 export const RunbookStage = ({
-  users,
+  
   stageData,
-  runbookId,
   stageId,
-  taskData,
-  gateData,
-  fetchStages,
-  onPostStage,
-  onPutStage,
-  onDelete,
-  fetchTasks,
-  onDeleteTask,
-  onPostTasks,
-  onPutTasks,
-  fetchGates,
-  onPostGate,
-  onPutGate,
-  onDeleteGate
 }: StageModalProp) => {
-  // 2. Drawer State
-  // const { id } = useParams<{ id: string }>();
-  // const filteredTasks = taskData.filter((task) => task.stageId === stageId);
+  
+  const {tasks:taskData, deleteStage, gates:gateData } = useRunbookStore()
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const handleCloseDrawer = () => setIsDrawerOpen(false);
   const [drawerContent, setDrawerContent] = useState<React.ReactNode>(null);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
+
+     
   const handleOpenDrawer = (content: React.ReactNode) => {
     setDrawerContent(content);
     setIsDrawerOpen(true);
   };
   const handleDeleteConfirm = async () => {
-    await onDelete(stageId);
+    await deleteStage(stageId);
     setIsDeleteModalOpen(false);
   };
 
@@ -93,12 +64,7 @@ export const RunbookStage = ({
             <RunbookAddTaskForm
               onClose={handleCloseDrawer}
               stageId={stageId}
-              onTaskAdded={fetchTasks}
               IsEdit={false}
-              onDeleteTask={onDeleteTask}
-              onPostTasks={onPostTasks}
-              users={users||[]}
-             // onGateAdded={fetchGates}
             />
           </Box>,
         ),
@@ -115,11 +81,7 @@ export const RunbookStage = ({
               onClose={handleCloseDrawer}
               stageId={stageId}
               // onTaskAdded={fetchTasks}
-              IsEdit={false}
-              onPostGate={onPostGate}
-              onGateAdded={fetchGates}
-              onPutGate={onPutGate}
-              onDeleteGate={onDeleteGate}
+              IsEdit={false}    
             />
           </Box>,
         ),
@@ -152,17 +114,15 @@ export const RunbookStage = ({
         {isEditing ? (
           <Box sx={{ p: 2, bgcolor: "action.hover" }}>
             <RunbookAddStage
-              runbookid={runbookId}
+              
               stageId={stageId}
               initialData={{
                 title: stageData.title,
                 description: stageData.description,
-              }} // Pass current title here
+              }}
               IsEdit={true}
               IsmodelOpen={true}
-              onStageAdded={fetchStages}
-              onPostStage={onPostStage}
-              onPutStage={onPutStage}
+              
               onClose={() => setIsEditing(false)}
             />
           </Box>
@@ -253,8 +213,6 @@ export const RunbookStage = ({
         )}
 
         <AccordionDetails sx={{ p: 0 }}>
-          {/* 4. Task Mapping Restored */}
-          {/*  priority, title, index, isLast, department */}
           {taskData
             .filter((task) => task.stageId === stageId)
             .map((task, index) => (
@@ -279,12 +237,9 @@ export const RunbookStage = ({
                       }}
                     >
                       <RunbookAddTaskForm
-                        users={users}
                         onClose={handleCloseDrawer}
                         stageId={stageId}
-                        onTaskAdded={fetchTasks}
                         IsEdit={true}
-                        onDeleteTask={onDeleteTask}
                         TaskDetails={{
                           taskId: task?.taskId,
                           taskName: task?.taskName,
@@ -293,7 +248,7 @@ export const RunbookStage = ({
                           duration: task?.duration,
                           description: task?.description,
                         }}
-                        onPutTasks={onPutTasks}
+                        
                       />
                     </Box>,
                   )
@@ -323,17 +278,12 @@ export const RunbookStage = ({
                       <RunbookAddGateForm
                         onClose={handleCloseDrawer}
                         stageId={stageId}
-                        //onTaskAdded={fetchTasks}
                         IsEdit={true}
-                        //onDeleteTask={onDeleteTask}
                         GateDetails={{
                           gateId: gate?.gateId,
                           gateName: gate?.gateName,
                           decisionMaker:gate?.decisionMaker
-                        }}
-                        onGateAdded={fetchGates}
-                        onDeleteGate={onDeleteGate}
-                        onPutGate={onPutGate}
+                        }}        
                       />
                     </Box>,
                   )
@@ -341,7 +291,6 @@ export const RunbookStage = ({
               />
             ))}
 
-          
         </AccordionDetails>
       </Accordion>
 
@@ -352,7 +301,7 @@ export const RunbookStage = ({
         onSubmit={handleDeleteConfirm}
         width={450}
         okText="Delete"
-        // Optional: you can add a red color style to the button in the CommonFormModal logic
+
       >
         <Typography>
           Are you sure you want to delete the stage{" "}

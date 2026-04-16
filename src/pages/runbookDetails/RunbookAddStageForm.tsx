@@ -1,13 +1,11 @@
 import { useEffect, useState } from "react";
 import { Box, Paper, Typography, Stack, Button } from "@mui/material";
 import AddIcon from "@mui/icons-material/Add";
-import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import { FormButtonV2, FormInputTextV2 } from "../../components/UI/InputFields";
 import { useForm } from "react-hook-form";
+import {useRunbookStore } from '../../store/runbookStore';
 
 type RunbookAddStageProp = {
-  runbookid: number;
-  onStageAdded?: () => void;
   IsEdit?: boolean;
   stageId?: number;
   IsmodelOpen?: boolean;
@@ -16,21 +14,16 @@ type RunbookAddStageProp = {
     description: string;
   };
   onClose?: () => void;
-  onPostStage?: (payload: any) => Promise<void>;
-  onPutStage?: (id: number, payload: any) => Promise<void>;
 };
 
 const RunbookAddStage = ({
-  onStageAdded,
-  onPostStage,
-  onPutStage,
-  runbookid,
   IsEdit,
   onClose,
   stageId,
   IsmodelOpen,
   initialData,
 }: RunbookAddStageProp) => {
+  const {fetchStages,createStage,updateStage, runbookId} = useRunbookStore()
   const [open, setOpen] = useState(IsmodelOpen);
   const [loading, setLoading] = useState(Boolean);
   
@@ -38,7 +31,7 @@ const RunbookAddStage = ({
     defaultValues: {
       stageName: "",
       description: "",
-      runbookId: runbookid,
+      runbookId: runbookId,
     },
   });
 
@@ -47,10 +40,10 @@ const RunbookAddStage = ({
       reset({
         stageName: initialData.title,
         description: initialData.description,
-        runbookId: runbookid,
+        runbookId: runbookId,
       });
     }
-  }, [initialData, IsEdit, reset, runbookid]);
+  }, [initialData, IsEdit, reset, runbookId]);
 
   // 1. Added 'async' here
   const onSubmitHandler = async (data: any) => {
@@ -58,24 +51,24 @@ const RunbookAddStage = ({
     const payload = {
       stageName: data.stageName,
       description: data.description || "",
-      runbookId: Number(runbookid),
+      runbookId: Number(runbookId),
     };
     try {
       if (IsEdit && stageId) {
         //Edit Stage
-        await onPutStage?.(stageId, payload);
+        await updateStage?.(stageId, payload);
         
         onClose?.();
         setLoading(false);
       } else {
         //Add Stage
-         await onPostStage?.(payload);
+         await createStage?.(payload);
         //console.log("Success:", res);
         setOpen(false);
         reset();
         setLoading(false);
       }
-      onStageAdded?.();
+      fetchStages?.();
     } catch (error) {
       console.error(error);
     } finally {
