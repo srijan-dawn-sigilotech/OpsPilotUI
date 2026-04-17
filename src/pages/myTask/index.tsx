@@ -1,52 +1,38 @@
 import React, { useEffect } from "react";
-import {  Fab, useMediaQuery, useTheme } from "@mui/material";
-import { useForm } from "react-hook-form";
-import AddIcon from "@mui/icons-material/Add";
-
-import  { Dayjs } from "dayjs";
-import {  getAssignedRunbooks } from "../../services/runbook";
+import { getAssignedRunbooks } from "../../services/runbook";
 import RunbookDataCard from "../../components/UI/runbookDataCards";
 import { RUNBOOK_STATUS } from "../../constants/constants";
 import MyTaskStatusFilter from "./MyTaskStatusFilter";
 import { MyTaskStore } from "./myTaskStore/MyTaskStore";
 import { getSimulateRunbooks } from "../../services/simulation";
 
-
-type RunbookFormValues = {
-  runbookName: string;
-  runbookDescription: string;
-  startDate: Dayjs | null;
-  estimatedEndDate: Dayjs | null;
-};
-const defaultValues: RunbookFormValues = {
-  runbookName: "",
-  runbookDescription: "",
-  startDate: null,
-  estimatedEndDate: null,
-};
-
 const MyTask = () => {
-  const {
-    control,
-    handleSubmit,
-    reset,
-    formState: { isSubmitting },
-  } = useForm<RunbookFormValues>({
-    defaultValues,
-  });
-  const [openModal, setOpenModal] = React.useState(false);
-  const [loading, setLoading] = React.useState(false);
   const [runbooks, setRunbooks] = React.useState([]);
   const [selectedStatus, setSelectedStatus] = React.useState<string>(RUNBOOK_STATUS.ACTIVE);
-  const [statusFilterRefreshToken, setStatusFilterRefreshToken] = React.useState(0);
+  const [statusCounts, setStatusCounts] = React.useState<Record<string, number>>({});
   const runbookFetchIdRef = React.useRef(0);
-  const isMobile = useMediaQuery(useTheme().breakpoints.down("sm"));
   const setRunbookDetails = MyTaskStore((state) => state.setRunbookDetails);
   
+  const fetchInitialCounts = async () => {
+    try {
+      const [activeRes, completedRes, simulateRes] = await Promise.all([
+        getAssignedRunbooks(RUNBOOK_STATUS.ACTIVE),
+        getAssignedRunbooks(RUNBOOK_STATUS.COMPLETED),
+        getSimulateRunbooks(),
+      ]);
+
+      setStatusCounts({
+        [RUNBOOK_STATUS.ACTIVE]: (activeRes?.data ?? []).length,
+        [RUNBOOK_STATUS.COMPLETED]: (completedRes?.data ?? []).length,
+        Simulate: (simulateRes?.data ?? []).length,
+      });
+    } catch (error) {
+      console.error("Failed to fetch runbook counts:", error);
+    }
+  };
 
  const handleRunbookFetch = async (status = selectedStatus) => {
   const requestId = ++runbookFetchIdRef.current;
-  setLoading(true);
 
   try {
     let response;
@@ -60,13 +46,15 @@ const MyTask = () => {
     if (response?.data) {
       setRunbooks(response.data);
       setRunbookDetails(response.data);
+
+      // Update just the active filter count immediately to avoid extra refetch/jitter.
+      setStatusCounts((prev) => ({
+        ...prev,
+        [status === "Simulate" ? "Simulate" : status]: response.data.length,
+      }));
     }
   } catch (error) {
     console.error("Failed to fetch runbooks:", error);
-  } finally {
-    if (requestId === runbookFetchIdRef.current) {
-      setLoading(false);
-    }
   }
 };
 
@@ -75,28 +63,18 @@ const MyTask = () => {
     handleRunbookFetch(selectedStatus);
   }, [selectedStatus]);
 
+  useEffect(() => {
+    fetchInitialCounts();
+  }, []);
+
   return (
     <>
       <MyTaskStatusFilter
         selectedStatus={selectedStatus}
         onStatusChange={setSelectedStatus}
-        refreshToken={statusFilterRefreshToken}
+        statusCounts={statusCounts}
       />
       <RunbookDataCard data={runbooks} isMyTaskView={true} isSimulate={selectedStatus === "Simulate"}/>
-
-      {/* Button */}
-      {isMobile && (
-        <Fab
-          color="primary"
-          onClick={() => setOpenModal(true)}
-          sx={{
-            position: "fixed",
-            bottom: 16, right: 16,
-            zIndex: 1000,
-          }}>
-          <AddIcon />
-        </Fab>
-      )}
     </>
   )
 }

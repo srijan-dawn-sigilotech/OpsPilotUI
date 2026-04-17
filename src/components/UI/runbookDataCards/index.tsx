@@ -63,7 +63,7 @@ const RunbookDataCard = ({ data, isMyTaskView,isSimulate }: RunbookDataCardProps
               key={item.runbookId}
               item={item}
               isMyTaskView={isMyTaskView}
-              isSimulate
+              isSimulate={isSimulate}
             />
           );
         })}

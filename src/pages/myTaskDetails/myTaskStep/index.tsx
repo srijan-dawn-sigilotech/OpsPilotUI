@@ -23,7 +23,7 @@ type Runbook = {
   }>;
 };
 
-export const MyTaskTaskDetails = () => {
+export const MyTaskStepDetails = () => {
   const { id, taskId } = useParams<{ id: string; taskId: string }>();
   const [searchParams] = useSearchParams();
   const isSimulation = searchParams.get("simulate") === "true";
@@ -168,7 +168,7 @@ export const MyTaskTaskDetails = () => {
         <RunbookHeader
           runbookId={id}
           title={runbookData.runbookName}
-          status={runbookData.runbookStatus.statusName}
+          status={isSimulation ? "Ready" : runbookData.runbookStatus.statusName}
           description={runbookData.description}
           onBack={() => navigate(-1)}
           isSimulation={isSimulation}

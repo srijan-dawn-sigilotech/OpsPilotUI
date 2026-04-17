@@ -16,15 +16,13 @@ import DoneAllOutlined from "@mui/icons-material/DoneAllOutlined";
 import AutoFixNormalIcon from '@mui/icons-material/AutoFixNormal';
 
 
-import { useEffect, useState } from "react";
-import { countRunbooksByStatus } from "../../services/runbook";
 import { RUNBOOK_STATUS } from "../../constants/constants";
 import { KeyboardArrowDown } from "@mui/icons-material";
 
 type Props = {
   selectedStatus: string;
   onStatusChange: (status: string) => void;
-  refreshToken: number;
+  statusCounts: Record<string, number>;
 };
 
 const statusOptions = [
@@ -33,22 +31,8 @@ const statusOptions = [
   { key: "Simulate", label: "Simulate", icon: AutoFixNormalIcon, bgColorIcon: "#f7b2027d", colorIcon: "#884902f7" }
 ];
 
-const MyTaskStatusFilter = ({ selectedStatus, onStatusChange, refreshToken }: Props) => {
-  const [statusCounts, setStatusCounts] = useState<Record<string, number>>({});
+const MyTaskStatusFilter = ({ selectedStatus, onStatusChange, statusCounts }: Props) => {
   const isMobile = useMediaQuery(useTheme().breakpoints.down("sm"));
-
-  const fetchCounts = async () => {
-    try {
-      const res = await countRunbooksByStatus();
-      setStatusCounts(res?.data || {});
-    } catch (error) {
-      console.error("Failed to fetch runbook counts:", error);
-    }
-  };
-
-  useEffect(() => {
-    fetchCounts();
-  }, [refreshToken]);
 
   const renderStatusRow = (statusKey: string) => {
     const status = statusOptions.find((s) => s.key === statusKey);

@@ -87,6 +87,43 @@ export  function InputTextField  ({
   );
 };
 
+type InputTextAreaProps = {
+  label: string;
+  value: string;
+  placeholder?: string;
+  rows?: number;
+  onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  disabled?: boolean;
+};
+
+export function InputTextArea({
+  label,
+  value,
+  placeholder,
+  rows = 3,
+  onChange,
+  disabled,
+}: InputTextAreaProps) {
+  return (
+    <TextField
+      fullWidth
+      label={label}
+      value={value}
+      placeholder={placeholder}
+      margin="normal"
+      multiline
+      rows={rows}
+      onChange={onChange}
+      disabled={disabled}
+      sx={{
+        "& textarea::placeholder": {
+          fontSize: "13px",
+        },
+      }}
+    />
+  );
+}
+
 export function FormInput({
   id,
   defaultLabel,

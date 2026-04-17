@@ -10,7 +10,7 @@ type postCompleteTaskType = {
 }
 
 type postCompleteGateType = {
-  taskId: number,
+  gateId: number,
   status: string,
 }
 
@@ -25,4 +25,3 @@ export const completeTaskSimulation = async (data: postCompleteTaskType) => {
 export const completeGateSimulation = async (data: postCompleteGateType) => {
   return await simulationApi().post("/complete-gate", data)
 }
- 

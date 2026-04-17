@@ -1,10 +1,9 @@
-import {
-  Box, Typography, Paper, Chip, Button, Modal, Stepper,
-  Step, StepLabel, TextField, Divider
-} from "@mui/material";
+import { Box, Typography, Paper, Chip, Button, Modal, Stepper,
+  Step, StepLabel, TextField, Divider } from "@mui/material";
 import { useState, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { completeTaskSimulation } from "../../../services/simulation";
+import { InputTextArea } from "../../../components/UI/InputFields";
 
 const modalStyle = {
   position: "absolute",
@@ -37,7 +36,7 @@ const ToggleCard = ({ label, selected, onClick }: any) => (
       borderRadius: 2,
       border: "1px solid",
       borderColor: selected ? "primary.main" : "grey.300",
-      backgroundColor: selected ? "primary.light" : "transparent",
+      backgroundColor: "transparent",
       cursor: "pointer",
       textAlign: "center",
       fontWeight: 600,
@@ -57,9 +56,7 @@ export default function TaskDetailsPage({ task, refresh }: any) {
 
   const [answers, setAnswers] = useState({
     clarity: "",
-    clarityNote: "",
     ownership: "",
-    ownershipNote: "",
     durationType: "",
     durationValue: "",
     durationNote: ""
@@ -80,11 +77,9 @@ export default function TaskDetailsPage({ task, refresh }: any) {
   };
 
   const buildFeedbackString = () => {
-    const q1 = `Q1: The instructions are clear enough to execute — ${answers.clarity}${answers.clarity === "NO" ? ` — ${answers.clarityNote}` : ""
-      }`;
+    const q1 = `Q1: The instructions are clear enough to execute — ${answers.clarity}`;
 
-    const q2 = `Q2: I am the right person for this step — ${answers.ownership}${answers.ownership === "NO" ? ` — ${answers.ownershipNote}` : ""
-      }`;
+    const q2 = `Q2: I am the right person for this step — ${answers.ownership}`;
 
     let q3 = `Q3: Can this step be executed in estimated time — `;
     if (answers.durationType === "YES") q3 += "Yes";
@@ -113,29 +108,22 @@ export default function TaskDetailsPage({ task, refresh }: any) {
     setFeedback("");
     setAnswers({
       clarity: "",
-      clarityNote: "",
       ownership: "",
-      ownershipNote: "",
       durationType: "",
       durationValue: "",
       durationNote: ""
     });
 
+    task.simStatus = "DONE";
+    task.simFeedback = buildFeedbackString();
+    task.simCompletedAt = new Date().toISOString();
     refresh();
   };
 
   const isNextDisabled = useMemo(() => {
-    if (step === 0)
-      return (
-        !answers.clarity ||
-        (answers.clarity === "NO" && !answers.clarityNote.trim())
-      );
+    if (step === 0) return !answers.clarity;
 
-    if (step === 1)
-      return (
-        !answers.ownership ||
-        (answers.ownership === "NO" && !answers.ownershipNote.trim())
-      );
+    if (step === 1) return !answers.ownership;
 
     if (step === 2)
       return (
@@ -169,7 +157,7 @@ export default function TaskDetailsPage({ task, refresh }: any) {
           <Typography><b>Attachments:</b> {task.attachments || "-"}</Typography>
 
           <Box display="flex" gap={1} alignItems="center">
-            <Typography><b>Status:</b></Typography>
+            <Typography><b>Simulation Status:</b></Typography>
             <Chip
               label={task.simStatus}
               sx={{
@@ -201,7 +189,7 @@ export default function TaskDetailsPage({ task, refresh }: any) {
 
         {task.simStatus === "ACTIVE" && (
           <Button sx={{ mt: 3 }} variant="contained" onClick={() => setOpen(true)}>
-            Start Feedback
+            Feedback
           </Button>
         )}
       </Paper>
@@ -217,14 +205,14 @@ export default function TaskDetailsPage({ task, refresh }: any) {
           <AnimatePresence mode="wait">
             {step === 0 && (
               <MotionBox key="s0">
-                <Typography mb={2}>Instructions are clear enough</Typography>
+                <Typography mb={2}>Instructions are clear enough to execute this task</Typography>
 
                 <Box display="flex" gap={2}>
                   <ToggleCard
                     label="Yes"
                     selected={answers.clarity === "YES"}
                     onClick={() =>
-                      setAnswers({ ...answers, clarity: "YES", clarityNote: "" })
+                      setAnswers({ ...answers, clarity: "YES" })
                     }
                   />
                   <ToggleCard
@@ -236,30 +224,20 @@ export default function TaskDetailsPage({ task, refresh }: any) {
                   />
                 </Box>
 
-                {answers.clarity === "NO" && (
-                  <TextField
-                    fullWidth multiline rows={3}
-                    label="Explain (required)"
-                    value={answers.clarityNote}
-                    onChange={(e) =>
-                      setAnswers({ ...answers, clarityNote: e.target.value })
-                    }
-                    sx={{ mt: 2 }}
-                  />
-                )}
+
               </MotionBox>
             )}
 
             {step === 1 && (
               <MotionBox key="s1">
-                <Typography mb={2}>I am the right person</Typography>
+                <Typography mb={2}>I am the right person to execute this task</Typography>
 
                 <Box display="flex" gap={2}>
                   <ToggleCard
                     label="Yes"
                     selected={answers.ownership === "YES"}
                     onClick={() =>
-                      setAnswers({ ...answers, ownership: "YES", ownershipNote: "" })
+                      setAnswers({ ...answers, ownership: "YES" })
                     }
                   />
                   <ToggleCard
@@ -271,23 +249,13 @@ export default function TaskDetailsPage({ task, refresh }: any) {
                   />
                 </Box>
 
-                {answers.ownership === "NO" && (
-                  <TextField
-                    fullWidth multiline rows={3}
-                    label="Explain (required)"
-                    value={answers.ownershipNote}
-                    onChange={(e) =>
-                      setAnswers({ ...answers, ownershipNote: e.target.value })
-                    }
-                    sx={{ mt: 2 }}
-                  />
-                )}
+
               </MotionBox>
             )}
 
             {step === 2 && (
               <MotionBox key="s2">
-                <Typography mb={2}>Can it be completed in expected time?</Typography>
+                <Typography mb={2}>Can it be completed in expected time ?</Typography>
 
                 <Box display="flex" flexDirection="column" gap={2}>
                   {[
@@ -324,9 +292,9 @@ export default function TaskDetailsPage({ task, refresh }: any) {
                     )}
 
                   {answers.durationType === "DEPENDS" && (
-                    <TextField
-                      multiline rows={2}
+                    <InputTextArea
                       label="Explain"
+                      rows={2}
                       value={answers.durationNote}
                       onChange={(e) =>
                         setAnswers({ ...answers, durationNote: e.target.value })
@@ -339,9 +307,10 @@ export default function TaskDetailsPage({ task, refresh }: any) {
 
             {step === 3 && (
               <MotionBox key="s3">
-                <Typography mb={1}>Optional Feedback note</Typography>
-                <TextField
-                  fullWidth multiline rows={3}
+                <Typography mb={1}>Do you want to give any additional feedback ?</Typography>
+                <InputTextArea
+                  label="Feedback"
+                  rows={3}
                   value={feedback}
                   onChange={(e) => setFeedback(e.target.value)}
                 />
