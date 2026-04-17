@@ -12,6 +12,7 @@ import CompanyOnboardingSignIn from "../pages/LoginForms/CompanyOnboardingSignIN
 import UserOnboarding from "../pages/UserOnbording";
 import { RunbookDetails } from "../pages/runbookDetails";
 import { MyTaskDetails } from "../pages/myTaskDetails";
+import { MyTaskTaskDetails } from "../pages/myTaskTaskDetails";
 
 
 export function Routers(){
@@ -32,6 +33,7 @@ export function Routers(){
                 <Route path={ROUTES.userOnBoarding} element={<UserOnboarding/>}/>
                 <Route path={ROUTES.runbookDetails} element={<RunbookDetails/>}/>
                 <Route path={ROUTES.taskDetails} element={<MyTaskDetails/>} />
+                <Route path={ROUTES.myTaskTaskDetails} element={<MyTaskTaskDetails/>} />
             </Route>
         </Route>
        </Routes>

@@ -1,0 +1,377 @@
+import {
+  Box, Typography, Paper, Chip, Button, Modal, Stepper,
+  Step, StepLabel, TextField, Divider
+} from "@mui/material";
+import { useState, useMemo } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { completeTaskSimulation } from "../../services/simulation";
+
+const modalStyle = {
+  position: "absolute",
+  top: "50%",
+  left: "50%",
+  transform: "translate(-50%, -50%)",
+  width: 520,
+  bgcolor: "background.paper",
+  p: 4,
+  borderRadius: 3,
+};
+
+const MotionBox = ({ children }: any) => (
+  <motion.div
+    initial={{ opacity: 0, x: 30 }}
+    animate={{ opacity: 1, x: 0 }}
+    exit={{ opacity: 0, x: -30 }}
+    transition={{ duration: 0.2 }}
+  >
+    {children}
+  </motion.div>
+);
+
+const ToggleCard = ({ label, selected, onClick }: any) => (
+  <Box
+    onClick={onClick}
+    sx={{
+      flex: 1,
+      p: 1.5,
+      borderRadius: 2,
+      border: "1px solid",
+      borderColor: selected ? "primary.main" : "grey.300",
+      backgroundColor: selected ? "primary.light" : "transparent",
+      cursor: "pointer",
+      textAlign: "center",
+      fontWeight: 600,
+      transition: "all 0.15s ease",
+      "&:hover": {
+        borderColor: "primary.main"
+      }
+    }}
+  >
+    {label}
+  </Box>
+);
+
+export default function TaskDetailsPage({ task, refresh }: any) {
+  const [open, setOpen] = useState(false);
+  const [step, setStep] = useState(0);
+
+  const [answers, setAnswers] = useState({
+    clarity: "",
+    clarityNote: "",
+    ownership: "",
+    ownershipNote: "",
+    durationType: "",
+    durationValue: "",
+    durationNote: ""
+  });
+
+  const [feedback, setFeedback] = useState("");
+
+  const formatDate = (iso: string) => {
+    const d = new Date(iso);
+    return d.toLocaleString("en-IN", {
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: true,
+      day: "2-digit",
+      month: "2-digit",
+      year: "numeric"
+    });
+  };
+
+  const buildFeedbackString = () => {
+    const q1 = `Q1: The instructions are clear enough to execute — ${answers.clarity}${answers.clarity === "NO" ? ` — ${answers.clarityNote}` : ""
+      }`;
+
+    const q2 = `Q2: I am the right person for this step — ${answers.ownership}${answers.ownership === "NO" ? ` — ${answers.ownershipNote}` : ""
+      }`;
+
+    let q3 = `Q3: Can this step be executed in estimated time — `;
+    if (answers.durationType === "YES") q3 += "Yes";
+    if (answers.durationType === "FASTER")
+      q3 += `No, faster — ${answers.durationValue} min`;
+    if (answers.durationType === "LONGER")
+      q3 += `No, longer — ${answers.durationValue} min`;
+    if (answers.durationType === "DEPENDS")
+      q3 += `Depends — ${answers.durationNote}`;
+
+    const optional = feedback
+      ? `Optional Feedback note — ${feedback}`
+      : "";
+
+    return [q1, q2, q3, optional].filter(Boolean).join("\n");
+  };
+
+  const handleSubmit = async () => {
+    await completeTaskSimulation({
+      taskId: task.taskId,
+      feedback: buildFeedbackString()
+    });
+
+    setOpen(false);
+    setStep(0);
+    setFeedback("");
+    setAnswers({
+      clarity: "",
+      clarityNote: "",
+      ownership: "",
+      ownershipNote: "",
+      durationType: "",
+      durationValue: "",
+      durationNote: ""
+    });
+
+    refresh();
+  };
+
+  const isNextDisabled = useMemo(() => {
+    if (step === 0)
+      return (
+        !answers.clarity ||
+        (answers.clarity === "NO" && !answers.clarityNote.trim())
+      );
+
+    if (step === 1)
+      return (
+        !answers.ownership ||
+        (answers.ownership === "NO" && !answers.ownershipNote.trim())
+      );
+
+    if (step === 2)
+      return (
+        !answers.durationType ||
+        ((answers.durationType === "FASTER" ||
+          answers.durationType === "LONGER") &&
+          !answers.durationValue) ||
+        (answers.durationType === "DEPENDS" &&
+          !answers.durationNote.trim())
+      );
+
+    return false;
+  }, [step, answers]);
+
+  return (
+    <Box p={3}>
+      <Paper sx={{ p: 3, borderRadius: 3 }}>
+        <Typography variant="h5" fontWeight={700}>
+          {task.taskName}
+        </Typography>
+
+        <Typography color="text.secondary" mt={1}>
+          {task.description || "No description"}
+        </Typography>
+
+        <Divider sx={{ my: 2 }} />
+
+        <Box display="grid" gap={1}>
+          <Typography><b>Department:</b> {task.department || "-"}</Typography>
+          <Typography><b>Duration:</b> {task.duration || "-"} min</Typography>
+          <Typography><b>Attachments:</b> {task.attachments || "-"}</Typography>
+
+          <Box display="flex" gap={1} alignItems="center">
+            <Typography><b>Status:</b></Typography>
+            <Chip
+              label={task.simStatus}
+              sx={{
+                fontWeight: 600,
+                ...(task.simStatus === "ACTIVE" && {
+                  backgroundColor: "#DBFCE7", // light green
+                  color: "#1B5E20", // deep green text
+                }),
+                ...(task.simStatus === "DONE" && {
+                  backgroundColor: "#E8F0FF", // deep green
+                  color: "#0263a1",
+                }),
+              }}
+            />
+          </Box>
+
+          {task.simFeedback && (
+            <Typography sx={{ whiteSpace: "pre-line" }}>
+              <b>Feedback:</b><br /> {task.simFeedback}
+            </Typography>
+          )}
+
+          {task.simCompletedAt && (
+            <Typography>
+              <b>Completed At:</b> {formatDate(task.simCompletedAt)}
+            </Typography>
+          )}
+        </Box>
+
+        {task.simStatus === "ACTIVE" && (
+          <Button sx={{ mt: 3 }} variant="contained" onClick={() => setOpen(true)}>
+            Start Feedback
+          </Button>
+        )}
+      </Paper>
+
+      <Modal open={open} onClose={() => setOpen(false)}>
+        <Box sx={modalStyle}>
+          <Stepper activeStep={step} sx={{ mb: 3 }}>
+            {["Clarity", "Ownership", "Duration", "Feedback"].map((_, i) => (
+              <Step key={i}><StepLabel /></Step>
+            ))}
+          </Stepper>
+
+          <AnimatePresence mode="wait">
+            {step === 0 && (
+              <MotionBox key="s0">
+                <Typography mb={2}>Instructions are clear enough</Typography>
+
+                <Box display="flex" gap={2}>
+                  <ToggleCard
+                    label="Yes"
+                    selected={answers.clarity === "YES"}
+                    onClick={() =>
+                      setAnswers({ ...answers, clarity: "YES", clarityNote: "" })
+                    }
+                  />
+                  <ToggleCard
+                    label="No"
+                    selected={answers.clarity === "NO"}
+                    onClick={() =>
+                      setAnswers({ ...answers, clarity: "NO" })
+                    }
+                  />
+                </Box>
+
+                {answers.clarity === "NO" && (
+                  <TextField
+                    fullWidth multiline rows={3}
+                    label="Explain (required)"
+                    value={answers.clarityNote}
+                    onChange={(e) =>
+                      setAnswers({ ...answers, clarityNote: e.target.value })
+                    }
+                    sx={{ mt: 2 }}
+                  />
+                )}
+              </MotionBox>
+            )}
+
+            {step === 1 && (
+              <MotionBox key="s1">
+                <Typography mb={2}>I am the right person</Typography>
+
+                <Box display="flex" gap={2}>
+                  <ToggleCard
+                    label="Yes"
+                    selected={answers.ownership === "YES"}
+                    onClick={() =>
+                      setAnswers({ ...answers, ownership: "YES", ownershipNote: "" })
+                    }
+                  />
+                  <ToggleCard
+                    label="No"
+                    selected={answers.ownership === "NO"}
+                    onClick={() =>
+                      setAnswers({ ...answers, ownership: "NO" })
+                    }
+                  />
+                </Box>
+
+                {answers.ownership === "NO" && (
+                  <TextField
+                    fullWidth multiline rows={3}
+                    label="Explain (required)"
+                    value={answers.ownershipNote}
+                    onChange={(e) =>
+                      setAnswers({ ...answers, ownershipNote: e.target.value })
+                    }
+                    sx={{ mt: 2 }}
+                  />
+                )}
+              </MotionBox>
+            )}
+
+            {step === 2 && (
+              <MotionBox key="s2">
+                <Typography mb={2}>Can it be completed in expected time?</Typography>
+
+                <Box display="flex" flexDirection="column" gap={2}>
+                  {[
+                    ["YES", "Yes"],
+                    ["FASTER", "No, faster"],
+                    ["LONGER", "No, longer"],
+                    ["DEPENDS", "It depends"]
+                  ].map(([value, label]) => (
+                    <ToggleCard
+                      key={value}
+                      label={label}
+                      selected={answers.durationType === value}
+                      onClick={() =>
+                        setAnswers({
+                          ...answers,
+                          durationType: value,
+                          durationValue: "",
+                          durationNote: ""
+                        })
+                      }
+                    />
+                  ))}
+
+                  {(answers.durationType === "FASTER" ||
+                    answers.durationType === "LONGER") && (
+                      <TextField
+                        label="Minutes"
+                        type="number"
+                        value={answers.durationValue}
+                        onChange={(e) =>
+                          setAnswers({ ...answers, durationValue: e.target.value })
+                        }
+                      />
+                    )}
+
+                  {answers.durationType === "DEPENDS" && (
+                    <TextField
+                      multiline rows={2}
+                      label="Explain"
+                      value={answers.durationNote}
+                      onChange={(e) =>
+                        setAnswers({ ...answers, durationNote: e.target.value })
+                      }
+                    />
+                  )}
+                </Box>
+              </MotionBox>
+            )}
+
+            {step === 3 && (
+              <MotionBox key="s3">
+                <Typography mb={1}>Optional Feedback note</Typography>
+                <TextField
+                  fullWidth multiline rows={3}
+                  value={feedback}
+                  onChange={(e) => setFeedback(e.target.value)}
+                />
+              </MotionBox>
+            )}
+          </AnimatePresence>
+
+          <Box mt={3} display="flex" justifyContent="space-between">
+            {step === 0 ? (
+              <Button onClick={() => setOpen(false)}>Cancel</Button>
+            ) : (
+              <Button onClick={() => setStep(step - 1)}>Back</Button>
+            )}
+
+            {step < 3 ? (
+              <Button
+                variant="contained"
+                onClick={() => setStep(step + 1)}
+                disabled={isNextDisabled}
+              >
+                Next
+              </Button>
+            ) : (
+              <Button variant="contained" onClick={handleSubmit}>
+                Done
+              </Button>
+            )}
+          </Box>
+        </Box>
+      </Modal>
+    </Box>
+  );
+}

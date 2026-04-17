@@ -160,6 +160,7 @@ export default function MyTaskStepDetails({
 
     const fetchStageTasks = async () => {
       if (!Number.isFinite(runbookIdFromRoute)) return;
+      if (!Number.isFinite(Number(stageId)) || Number(stageId) <= 0) return;
       try {
         const res = await getAllTaskInsideAStage(runbookIdFromRoute, stageId);
 
