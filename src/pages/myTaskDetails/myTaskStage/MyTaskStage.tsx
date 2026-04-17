@@ -1,5 +1,3 @@
-import * as React from "react";
-import { useState } from "react";
 import {
   Accordion,
   AccordionSummary,
@@ -8,9 +6,8 @@ import {
   Box,
 } from "@mui/material";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
-import RunbookDrawer from "../../../components/UI/RunbookDrawer";
 import { MyTaskStep } from "../myTaskStep/MyTaskStep";
-import MyTaskStepDetails from "../myTaskStep/MyTaskStepDetails";
+import { useLocation, useNavigate } from "react-router-dom";
 
 type MyTaskStageProp = {
   stageData: {
@@ -20,24 +17,24 @@ type MyTaskStageProp = {
   stageId: number;
   runbookId: number;
   taskData: any[]; // already filtered tasks
+  gateData?: any[];
   users: any[];
+  isSimulation?: boolean;
 };
 
 export const MyTaskStage = ({
   users,
   stageData,
-  stageId,
+  stageId: _stageId,
+  runbookId,
   taskData,
+  gateData = [],
+  isSimulation = false,
 }: MyTaskStageProp) => {
-  const [isDrawerOpen, setIsDrawerOpen] = useState(false);
-  const [drawerContent, setDrawerContent] = useState<React.ReactNode>(null);
+  const navigate = useNavigate();
+  const location = useLocation();
 
-  const handleCloseDrawer = () => setIsDrawerOpen(false);
-
-  const handleOpenDrawer = (content: React.ReactNode) => {
-    setDrawerContent(content);
-    setIsDrawerOpen(true);
-  };
+  const totalItems = (taskData?.length ?? 0) + (gateData?.length ?? 0);
 
   return (
     <Box sx={{ p: 2 }}>
@@ -72,7 +69,7 @@ export const MyTaskStage = ({
             </Typography>
 
             <Typography variant="caption" sx={{ ml: 1, color: "#8c8c8c" }}>
-              {taskData.length} steps
+              {totalItems} steps
             </Typography>
           </Box>
         </AccordionSummary>
@@ -88,37 +85,37 @@ export const MyTaskStage = ({
               priority={task?.priority}
               assignedTo={task?.assignedToId}
               duration={task?.duration}
-              isLast={index === taskData.length - 1}
+              status={isSimulation ? task?.simStatus : undefined}
+              isLast={index === totalItems - 1}
               users={users||[]}
               onClick={() =>
-                handleOpenDrawer(
-                  <Box sx={{ display: "flex", flexDirection: "column", p: 0 }}>
-                    <MyTaskStepDetails
-                      users={users}
-                      onClose={handleCloseDrawer}
-                      stageId={stageId}
-                      IsEdit={true}
-                      TaskDetails={{
-                        taskId: task?.taskId,
-                        taskName: task?.taskName,
-                        department: task?.department,
-                        priority: task?.priority,
-                        duration: task?.duration,
-                        description: task?.description,
-                      }}
-                    />
-                  </Box>,
-                )
+                navigate(`/mytask/${runbookId}/task/${task?.taskId}${location.search}`)
               }
             />
           ))}
+
+          {gateData.map((gate, gateIndex) => {
+            const index = (taskData?.length ?? 0) + gateIndex;
+            return (
+              <MyTaskStep
+                key={gate.gateId ?? `${gate?.gateName}-${gateIndex}`}
+                index={index}
+                title={gate?.gateName}
+                department={gate?.decisionMaker}
+                assignedTo={gate?.assignedToId}
+                duration={undefined}
+                isGate
+                status={isSimulation ? gate?.simStatus : undefined}
+                isLast={index === totalItems - 1}
+                users={users || []}
+                onClick={() =>
+                  navigate(`/mytask/${runbookId}/gate/${gate?.gateId}${location.search}`)
+                }
+              />
+            );
+          })}
         </AccordionDetails>
       </Accordion>
-
-      {/* DRAWER */}
-      <RunbookDrawer isOpen={isDrawerOpen} onClose={handleCloseDrawer}>
-        {drawerContent}
-      </RunbookDrawer>
     </Box>
   );
 };

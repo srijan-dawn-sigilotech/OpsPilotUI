@@ -12,6 +12,8 @@ import CompanyOnboardingSignIn from "../pages/LoginForms/CompanyOnboardingSignIN
 import UserOnboarding from "../pages/UserOnbording";
 import { RunbookDetails } from "../pages/runbookDetails";
 import { MyTaskDetails } from "../pages/myTaskDetails";
+import { MyTaskStepDetails } from "../pages/myTaskDetails/myTaskStep";
+import { MyTaskGateFeedback } from "../pages/myTaskDetails/gateFeedback";
 
 
 export function Routers(){
@@ -32,6 +34,8 @@ export function Routers(){
                 <Route path={ROUTES.userOnBoarding} element={<UserOnboarding/>}/>
                 <Route path={ROUTES.runbookDetails} element={<RunbookDetails/>}/>
                 <Route path={ROUTES.taskDetails} element={<MyTaskDetails/>} />
+                <Route path={ROUTES.myTaskTaskDetails} element={<MyTaskStepDetails/>} />
+                <Route path={ROUTES.myTaskGateFeedback} element={<MyTaskGateFeedback/>} />
             </Route>
         </Route>
        </Routes>

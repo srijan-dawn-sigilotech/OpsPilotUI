@@ -1,6 +1,6 @@
 import { Box } from "@mui/material";
 import { MyTaskStage } from "./myTaskStage/MyTaskStage";
-import { useLocation, useParams, useSearchParams } from "react-router-dom";
+import { useParams, useSearchParams } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { RunbookHeader } from "../../components/UI/RunbookHeader";
 import { useNavigate } from "react-router-dom";
@@ -8,6 +8,7 @@ import { getAllAssignedTasks } from "../../services/task";
 import type { User } from "../UserOnbording";
 import { meService } from "../../services/login";
 import { getUsersByCompanyId } from "../../services/user";
+import { getAllGates } from "../../services/gate";
 
 interface Runbook {
   runbookId: number;
@@ -23,6 +24,7 @@ export const MyTaskDetails = () => {
   const [data, setData] = useState<any[]>([]);
   const [users, setUsers] = useState<User[]>([]);
   const [runbookData, setRunbookData] = useState<Runbook | null>(null);
+  const [meUserId, setMeUserId] = useState<number | null>(null);
  // const [allTask, setAllTask] = useState<any[]>([]);
   const [searchParams] = useSearchParams();
   const isSimulation = searchParams.get("simulate") === "true";
@@ -33,6 +35,7 @@ export const MyTaskDetails = () => {
     try {
       const meRes = await meService();
       const companyId = meRes.data.user.company.companyId;
+      setMeUserId(meRes.data.user.userId);
       const usersRes = await getUsersByCompanyId(companyId);
       setUsers(usersRes.data);
     } catch (error) {
@@ -45,7 +48,31 @@ export const MyTaskDetails = () => {
       if (!id) return;
       try {
         const response = await getAllAssignedTasks(Number(id));
-        setData(response.data.stages);
+        let stages = response.data.stages ?? [];
+
+        // Some backends return only tasks in `/tasks/my-tasks`; ensure assigned gates are still visible.
+        const anyHasGates = stages.some((s: any) => Array.isArray(s?.gates) && s.gates.length > 0);
+        if (!anyHasGates) {
+          try {
+            const meRes = meUserId == null ? await meService() : null;
+            const effectiveMeId = meUserId ?? meRes?.data?.user?.userId ?? null;
+            const gatesRes = await getAllGates(Number(id));
+            const assignedGates = (gatesRes.data ?? []).filter((g: any) => {
+              if (effectiveMeId == null) return true;
+              const assignedToId = g?.assignedToId ?? g?.assignedTo?.userId ?? g?.assignedTo;
+              return String(assignedToId) === String(effectiveMeId);
+            });
+
+            stages = stages.map((s: any) => ({
+              ...s,
+              gates: assignedGates.filter((g: any) => String(g?.stageId) === String(s?.stageId)),
+            }));
+          } catch (e) {
+            console.error("Failed to fetch gates:", e);
+          }
+        }
+
+        setData(stages);
         setRunbookData(response.data);
         
        // setAllTask(response.data.tasks);
@@ -56,15 +83,15 @@ export const MyTaskDetails = () => {
       }
     };
     runbookDetails();
-  }, [id]);
+  }, [id, meUserId]);
 
   return (
     <>
-       {runbookData && (
+      {runbookData && (
         <RunbookHeader
           runbookId={id}
           title={runbookData.runbookName}
-          status={runbookData.runbookStatus.statusName}
+          status={isSimulation ? "Ready" : runbookData.runbookStatus.statusName}
           description={runbookData.description}
           onBack={() => navigate(-1)}
           isSimulation={isSimulation}
@@ -83,7 +110,9 @@ export const MyTaskDetails = () => {
                   runbookId={Number(id)}
                   stageId={item.stageId}
                   taskData={item.tasks || []}
+                  gateData={item.gates || []}
                   users={users || []}
+                  isSimulation={isSimulation}
                 />
               </Box>
             </>

@@ -9,5 +9,7 @@ export const ROUTES={
     userOnBoarding:'/userOnBoarding',
     formUserOnboarding:'/userOnBoarding/form',
     runbookDetails:'/myrunbook/:id',
-    taskDetails:'/mytask/:id'
+    taskDetails:'/mytask/:id',
+    myTaskTaskDetails:'/mytask/:id/task/:taskId',
+    myTaskGateFeedback:'/mytask/:id/gate/:gateId'
 }

@@ -12,7 +12,9 @@ export const MyTaskStep = ({
   index,
   isLast,
   department,
-  onClick
+  onClick,
+  status,
+  isGate,
 }: any) => {
   // const isHigh = priority === "High";
   // const priorityColorMap: Record<
@@ -26,6 +28,23 @@ export const MyTaskStep = ({
   // };
    const assignedUser = users.find((u: any) => u.userId === assignedTo);
    const displayName = assignedTo ? assignedUser?.username : department;
+
+  const statusChipSx = (statusName: string) => {
+    const key = String(statusName || "").toUpperCase();
+    if (key === "ACTIVE" || key === "RUNNING") {
+      return { backgroundColor: "#DBFCE7", color: "#1B5E20", fontWeight: 700 };
+    }
+    if (key === "COMPLETED" || key === "DONE") {
+      return { backgroundColor: "#E8F0FF", color: "#0263a1", fontWeight: 700 };
+    }
+    if (key === "REJECTED" || key === "FAILED") {
+      return { backgroundColor: "#ffebee", color: "#c62828", fontWeight: 700 };
+    }
+    if (key === "APPROVED") {
+      return { backgroundColor: "#DBFCE7", color: "#1B5E20", fontWeight: 700 };
+    }
+    return { fontWeight: 700 };
+  };
 
   return (
     
@@ -46,7 +65,9 @@ export const MyTaskStep = ({
         alignItems="center"
         sx={{ width: 60, color: "#bfbfbf" }}
       >
-        <DragIndicatorIcon sx={{ fontSize: 18, cursor: "grab" }} />
+        <DragIndicatorIcon
+          sx={{ fontSize: 18, cursor: "grab", opacity: isGate ? 0.6 : 1 }}
+        />
         <Typography variant="body2">{index + 1}</Typography>
       </Stack>
 
@@ -66,16 +87,20 @@ export const MyTaskStep = ({
             />
             <Typography variant="caption">{displayName}</Typography>
           </Box>
-          <Box sx={{ display: "flex", alignItems: "center", color: "#8c8c8c" }}>
-            <AccessTimeIcon
-              sx={{
-                display: { xs: "none", md: "flex" },
-                fontSize: 14,
-                mr: 0.5,
-              }}
-            />
-            <Typography variant="caption">{duration} min </Typography>
-          </Box>
+          {duration != null && (
+            <Box
+              sx={{ display: "flex", alignItems: "center", color: "#8c8c8c" }}
+            >
+              <AccessTimeIcon
+                sx={{
+                  display: { xs: "none", md: "flex" },
+                  fontSize: 14,
+                  mr: 0.5,
+                }}
+              />
+              <Typography variant="caption">{duration} min </Typography>
+            </Box>
+          )}
         </Stack>
       </Box>
 
@@ -94,6 +119,19 @@ export const MyTaskStep = ({
           borderRadius: "12px",
         }}
       /> */}
+
+      {status ? (
+        <Chip
+          size="small"
+          label={status}
+          sx={{
+            height: 22,
+            fontSize: "0.72rem",
+            borderRadius: "12px",
+            ...statusChipSx(status),
+          }}
+        />
+      ) : null}
     </Box>
   );
 };
