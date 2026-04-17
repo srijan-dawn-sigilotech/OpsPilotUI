@@ -4,7 +4,7 @@ import {
 } from "@mui/material";
 import { useState, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { completeTaskSimulation } from "../../services/simulation";
+import { completeTaskSimulation } from "../../../services/simulation";
 
 const modalStyle = {
   position: "absolute",

@@ -12,7 +12,7 @@ import CompanyOnboardingSignIn from "../pages/LoginForms/CompanyOnboardingSignIN
 import UserOnboarding from "../pages/UserOnbording";
 import { RunbookDetails } from "../pages/runbookDetails";
 import { MyTaskDetails } from "../pages/myTaskDetails";
-import { MyTaskTaskDetails } from "../pages/myTaskTaskDetails";
+import { MyTaskTaskDetails } from "../pages/myTaskDetails/myTaskStep";
 
 
 export function Routers(){
