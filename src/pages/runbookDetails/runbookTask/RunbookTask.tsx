@@ -2,17 +2,19 @@ import { Box, Stack, Typography, Chip } from "@mui/material";
 import DragIndicatorIcon from "@mui/icons-material/DragIndicator";
 import PersonOutlineIcon from "@mui/icons-material/PersonOutline";
 import AccessTimeIcon from "@mui/icons-material/AccessTime";
+import {useRunbookStore } from '../../../store/runbookStore';
 
 export const RunbookTask = ({
-   users,
+  
 //  priority,
   assignedTo,
   duration,
   title,
   index,
-  isLast,
   department,
-  onClick
+  startIcon,
+  onClick,
+  isGate
 }: any) => {
   // const isHigh = priority === "High";
   // const priorityColorMap: Record<
@@ -24,9 +26,10 @@ export const RunbookTask = ({
   //   HIGH: { color: "#c83434", backgroundColor: "#ffebee" }, // Green
   //   CRITICAL: { color: "#c83434", backgroundColor: "#ffebee" }, // Purple
   // };
+    const { users } = useRunbookStore()
    const assignedUser = users.find((u: any) => u.userId === assignedTo);
    const displayName = assignedTo ? assignedUser?.username : department;
-  //  console.log(users)
+  
   return (
     
     <Box
@@ -35,10 +38,11 @@ export const RunbookTask = ({
         display: "flex",
         alignItems: "center",
         p: 2,
-        borderBottom: isLast ? "none" : "1px solid #f0f0f0",
+        borderBottom: "1px solid #f0f0f0",
+        //isLast ? "none" : "1px solid #f0f0f0",
         "&:hover": { backgroundColor: "#fcfcfc" }, cursor:"pointer"
       }}
-    >
+    > 
       {/* Drag handle and Index */}
       <Stack
         direction="row"
@@ -48,12 +52,14 @@ export const RunbookTask = ({
       >
         <DragIndicatorIcon sx={{ fontSize: 18, cursor: "grab" }} />
         <Typography variant="body2">{index + 1}</Typography>
-      </Stack>
+      </Stack> 
+      {startIcon}
 
       {/* Main Content */}
       <Box sx={{ flexGrow: 1 }}>
-        <Typography variant="body2" sx={{ fontWeight: 600, color: "#262626" }}>
-          {title}
+       
+        <Typography variant="body2" sx={{ fontWeight: 600, color: isGate?"#3B82F6":"#262626" }}>
+           {isGate ? `Go/No-Go: ${title}` : title}
         </Typography>
         <Stack direction="row" spacing={2} sx={{ mt: 0.5 }}>
           <Box sx={{ display: "flex", alignItems: "center", color: "#1890ff" }}>
@@ -66,7 +72,8 @@ export const RunbookTask = ({
             />
             <Typography variant="caption">{displayName}</Typography>
           </Box>
-          <Box sx={{ display: "flex", alignItems: "center", color: "#8c8c8c" }}>
+          { !isGate?
+            <Box sx={{ display: "flex", alignItems: "center", color: "#8c8c8c" }}>
             <AccessTimeIcon
               sx={{
                 display: { xs: "none", md: "flex" },
@@ -75,7 +82,8 @@ export const RunbookTask = ({
               }}
             />
             <Typography variant="caption">{duration} min </Typography>
-          </Box>
+          </Box>:""}
+        
         </Stack>
       </Box>
 

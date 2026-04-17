@@ -8,8 +8,17 @@ import RunbookAddStage from "./RunbookAddStageForm";
 import NotificationAppSnackbar from "../../components/UI/NotificationAppSnackbar";
 import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
 import CancelIcon from "@mui/icons-material/Cancel";
-import { getRunbookDetailsById, scheduleUpcomingRunbook } from "../../services/runbook";
-import {useRunbookStore } from '../../store/runbookStore';
+import {
+  getRunbookDetailsById,
+  scheduleUpcomingRunbook,
+} from "../../services/runbook";
+import { useRunbookStore } from "../../store/runbookStore";
+
+interface Snack {
+  open: boolean;
+  message: string;
+  isSuccess: boolean;
+}
 
 export const RunbookDetails = () => {
   const [data, setData] = useState<any>(null);
@@ -18,8 +27,12 @@ export const RunbookDetails = () => {
   const navigate = useNavigate();
 
   //Snack handle
-  const [snack, setSnack] = useState({ open: false, message: "", isSuccess: true });
-  const handleSnackClose = () => setSnack(prev => ({ ...prev, open: false }));
+  const [snack, setSnack] = useState<Snack>({
+    open: false,
+    message: "",
+    isSuccess: false,
+  });
+  const handleSnackClose = () => setSnack((prev) => ({ ...prev, open: false }));
 
   // 2. Helper to handle errors centrally
   // const handleError = (error: any) => {
@@ -29,22 +42,33 @@ export const RunbookDetails = () => {
   // };
 
   useEffect(() => {
-    if(!id) return;
-    setRunbookIds(Number(id))
-  }, [id])
+    if (!id) return;
+    setRunbookIds(Number(id));
+  }, [id]);
 
-  const {fetchUsers, users,stages : allStage, fetchStages,setRunbookIds ,fetchTasks, fetchGates} = useRunbookStore()  
-    //runbook Schedule
-    const handleSchedule = async (payload:any) => {
-      try {
-        await scheduleUpcomingRunbook(payload)
-        setSnack({ open: true, message: "Schedule Runbook successfully!", isSuccess: true });
-      }catch (error) {
-        console.error("Failed to fetch users:", error);
-      }
+  const {
+    fetchUsers,
+    users,
+    stages: allStage,
+    fetchStages,
+    setRunbookIds,
+    fetchTasks,
+    fetchGates,
+  } = useRunbookStore();
+  //runbook Schedule
+  const handleSchedule = async (payload: any) => {
+    try {
+      await scheduleUpcomingRunbook(payload);
+      setSnack({
+        open: true,
+        message: "Schedule Runbook successfully!",
+        isSuccess: true,
+      });
+    } catch (error) {
+      console.error("Failed to fetch users:", error);
     }
+  };
 
- 
   useEffect(() => {
     const runbookDetails = async () => {
       if (!id) return;
@@ -55,14 +79,12 @@ export const RunbookDetails = () => {
         fetchTasks();
         fetchGates();
         fetchUsers();
-        await console.log(users);
       } catch (error) {
         console.error("Failed to fetch runbook details:", error);
       }
     };
     runbookDetails();
   }, [id]);
-  console.log(users);
 
   return (
     <>
@@ -74,7 +96,7 @@ export const RunbookDetails = () => {
           description={data.description}
           onBack={() => navigate(-1)}
           scheduleRunbook={handleSchedule}
-          
+          isSimulating={data.isSimulating}
         />
       )}
 
@@ -89,17 +111,13 @@ export const RunbookDetails = () => {
                     description: item.stageDescription,
                   }}
                   stageId={item.stageId}
-                 
                 />
               </Box>
             </>
           );
         })}
-        
-        <RunbookAddStage
-          IsEdit={false}
-          IsmodelOpen={false}
-        />
+
+        <RunbookAddStage IsEdit={false} IsmodelOpen={false} />
       </Box>
       <NotificationAppSnackbar
         key={snack.message} // Prevents animation reset

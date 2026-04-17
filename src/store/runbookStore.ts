@@ -24,6 +24,7 @@ import { getUsersByCompanyId } from "../services/user";
 import { meService } from "../services/login";
 import type { Role } from "../constants/roles";
 
+type RunbookStatus = "ACTIVE" | "COMPLETED" | "DRAFT" | "READY" | "UPCOMING";
 interface Users {
   userId: number;
   email: string;
@@ -31,49 +32,140 @@ interface Users {
   roleName: Role;
 }
 
+interface StageStatusInterface {
+  statusId: number;
+  statusName: RunbookStatus;
+}
+interface Tasks {
+  assignedToId: number;
+  attachments: null;
+  createdAt: string;
+  createdById: number;
+  deletedAt: null;
+  department: string;
+  dependencyId: null;
+  dependencyTaskId: null;
+  description: string;
+  duration: number;
+  isDeleted: boolean;
+  modifiedAt: string;
+  modifiedById: number;
+  runbookId: number;
+  simCompletedAt: null;
+  simFeedback: null;
+  simStatus: RunbookStatus;
+  stageId: number;
+  taskId: number;
+  taskName: string;
+  taskStatusId: number;
+}
+
+interface Gates {
+  approved: boolean;
+  assignedToId: null;
+  createdAt: string;
+  createdById: number;
+  decisionMaker: string;
+  deletedAt: null;
+  gateId: number;
+  gateName: string;
+  isDeleted: boolean;
+  modifiedAt: string;
+  modifiedById: null;
+  runbookId: number;
+  simStatus: string;
+  stageId: number;
+}
+
+interface Stages {
+  createdAt: string;
+  createdById: number;
+  deletedAt: null;
+  isDeleted: boolean;
+  modifiedAt: string;
+  modifiedById: null;
+  runbookId: number;
+  simStatus: string;
+  stageDescription: string;
+  stageId: number;
+  stageName: string;
+  stageStatus: StageStatusInterface;
+  stageStatusId: number;
+}
+
+export interface CreateStagePayload {
+  stageName: string;
+  description: string;
+  runbookId: number | null;
+}
+
+export interface UpdateStagePayload extends CreateStagePayload {}
+
+export interface CreateTaskPayload {
+  taskName: string;
+  description: string;
+  stageId: number;
+  duration: number;
+  department: string;
+  assignedToId: number | null;
+  dependency: string | null;
+  dependencyTaskId: number | null;
+}
+
+export interface UpdateTaskPayload extends CreateTaskPayload {}
+
+interface CreateGatePayload {
+  gateName: string;
+  decisionMaker: string;
+  stageId: number;
+}
+
+interface UpdateGatePayload extends CreateGatePayload {
+  assignedToId: number;
+  approved: boolean;
+}
+
 // 1. Define specific types for your data (replace 'any' with your actual interfaces if available)
 interface RunbookStore {
   users: Users[];
-  stages: any[];
-  tasks: any[];
-  gates: any[];
+  stages: Stages[];
+  tasks: Tasks[];
+  gates: Gates[];
 
   runbookId: number | null;
-  setRunbookIds: (id: number) => void ,
-
-  
+  setRunbookIds: (id: number) => void;
 
   // User Actions
   fetchUsers: () => Promise<void>;
 
   // Stage Actions
   fetchStages: () => Promise<void>;
-  createStage: (payload: any) => Promise<void>;
-  updateStage: (stageId: number, payload: any) => Promise<void>;
+  createStage: (payload: CreateStagePayload) => Promise<void>;
+  updateStage: (stageId: number, payload: UpdateStagePayload) => Promise<void>;
   deleteStage: (stageId: number) => Promise<void>;
 
   // Task Actions
   fetchTasks: () => Promise<void>;
-  createTask: (payload: any) => Promise<void>;
-  updateTask: (taskId: number, payload: any) => Promise<void>;
+  createTask: (payload: CreateTaskPayload) => Promise<void>;
+  updateTask: (taskId: number, payload: UpdateTaskPayload) => Promise<void>;
   deleteTask: (taskId: number) => Promise<void>;
 
   // Gate Actions
   fetchGates: () => Promise<void>;
-  createGate: (payload: any) => Promise<void>;
-  updateGate: (gateId: number, payload: any) => Promise<void>;
+  createGate: (payload: CreateGatePayload) => Promise<void>;
+  updateGate: (gateId: number, payload: UpdateGatePayload) => Promise<void>;
   deleteGate: (gateId: number) => Promise<void>;
 }
 
 // 2. Implementation
 export const useRunbookStore = create<RunbookStore>((set, get) => ({
   users: [],
-  stages:[],
+  stages: [],
   tasks: [],
   gates: [],
 
   runbookId: null,
-   setRunbookIds: (id: number) => set({ runbookId: id}),
+  setRunbookIds: (id: number) => set({ runbookId: id }),
 
   // ---------------- USERS ----------------
   fetchUsers: async () => {
@@ -91,7 +183,7 @@ export const useRunbookStore = create<RunbookStore>((set, get) => ({
   fetchStages: async () => {
     const runbookId = get().runbookId;
 
-    if(!runbookId) return;
+    if (!runbookId) return;
 
     try {
       const res = await getAllStage(runbookId);
@@ -101,7 +193,7 @@ export const useRunbookStore = create<RunbookStore>((set, get) => ({
     }
   },
 
-  createStage: async (payload: any) => {
+  createStage: async (payload: CreateStagePayload) => {
     try {
       await postRunbookStage(payload);
       await get().fetchStages();
@@ -110,7 +202,7 @@ export const useRunbookStore = create<RunbookStore>((set, get) => ({
     }
   },
 
-  updateStage: async (stageId: number, payload: any) => {
+  updateStage: async (stageId: number, payload: UpdateStagePayload) => {
     try {
       await editStageById(stageId, payload);
       await get().fetchStages();
@@ -120,9 +212,8 @@ export const useRunbookStore = create<RunbookStore>((set, get) => ({
   },
 
   deleteStage: async (stageId: number) => {
-     const runbookId = get().runbookId;
-     
-    if(!stageId || !runbookId) return;
+    const runbookId = get().runbookId;
+    if (!stageId || !runbookId) return;
     try {
       await deleteStageById(stageId);
       await get().fetchStages();
@@ -136,7 +227,7 @@ export const useRunbookStore = create<RunbookStore>((set, get) => ({
   // ---------------- TASKS ----------------
   fetchTasks: async () => {
     const runbookId = get().runbookId;
-    if(!runbookId) return;
+    if (!runbookId) return;
     try {
       const res = await getAllTask(runbookId);
       set({ tasks: res.data });
@@ -145,7 +236,7 @@ export const useRunbookStore = create<RunbookStore>((set, get) => ({
     }
   },
 
-  createTask: async (payload: any) => {
+  createTask: async (payload: CreateTaskPayload) => {
     try {
       await postRunbookTask(payload);
       await get().fetchTasks();
@@ -155,7 +246,7 @@ export const useRunbookStore = create<RunbookStore>((set, get) => ({
     }
   },
 
-  updateTask: async (taskId: number, payload: any) => {
+  updateTask: async (taskId: number, payload: UpdateTaskPayload) => {
     try {
       await editTaskById(taskId, payload);
       await get().fetchTasks();
@@ -165,8 +256,8 @@ export const useRunbookStore = create<RunbookStore>((set, get) => ({
   },
 
   deleteTask: async (taskId: number) => {
-     const runbookId = get().runbookId;
-    if(!taskId || !runbookId) return;
+    const runbookId = get().runbookId;
+    if (!taskId || !runbookId) return;
     try {
       await deleteTaskById(taskId);
       await get().fetchTasks();
@@ -178,8 +269,8 @@ export const useRunbookStore = create<RunbookStore>((set, get) => ({
 
   // ---------------- GATES ----------------
   fetchGates: async () => {
-     const runbookId = get().runbookId;
-    if(!runbookId) return;
+    const runbookId = get().runbookId;
+    if (!runbookId) return;
     try {
       const res = await getAllGates(runbookId);
       set({ gates: res.data });
@@ -188,7 +279,7 @@ export const useRunbookStore = create<RunbookStore>((set, get) => ({
     }
   },
 
-  createGate: async (payload: any) => {
+  createGate: async (payload: CreateGatePayload) => {
     try {
       await postRunbookGate(payload);
       await get().fetchTasks();
@@ -198,7 +289,7 @@ export const useRunbookStore = create<RunbookStore>((set, get) => ({
     }
   },
 
-  updateGate: async (gateId: number, payload: any) => {
+  updateGate: async (gateId: number, payload: UpdateGatePayload) => {
     try {
       await editGateById(gateId, payload);
       await get().fetchTasks();
@@ -209,8 +300,8 @@ export const useRunbookStore = create<RunbookStore>((set, get) => ({
   },
 
   deleteGate: async (gateId: number) => {
-     const runbookId = get().runbookId;
-    if(!gateId || !runbookId) return;
+    const runbookId = get().runbookId;
+    if (!gateId || !runbookId) return;
     try {
       await deleteGateById(gateId);
       await get().fetchTasks();

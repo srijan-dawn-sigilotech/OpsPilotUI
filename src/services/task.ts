@@ -1,29 +1,12 @@
+import type { CreateTaskPayload, UpdateTaskPayload } from "../store/runbookStore";
 import { axiosClient } from "./axios";
 
 const taskApi = () => axiosClient().create({
   baseURL: `${axiosClient().defaults.baseURL}/tasks`
 });
 
-type postRunbookTaskType = {
-  taskName: string,
-  description: string | null,
-  stageId: number,
-  priority: null,
-  duration: number | null,
-  assignedToId: number
-}
 
-type editTaskByIdType = { 
-  taskName: string;
-  description: string;
-  department: string;
-  stageId: number;
-  priority: string; 
-  assignedToId: number;
-  duration: number;
-}
-
-export const postRunbookTask = async (data: postRunbookTaskType) => {
+export const postRunbookTask = async (data: CreateTaskPayload) => {
   return await taskApi().post("", data);
 }
 
@@ -39,7 +22,7 @@ export const getTaskDetailsById = async (id: string | number) => {
   return await taskApi().get(String(id));
 }
 
-export const editTaskById = async (id: number , data: editTaskByIdType) => {
+export const editTaskById = async (id: number , data: UpdateTaskPayload) => {
   return await taskApi().put(String(id), data);
 }
 

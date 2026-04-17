@@ -1,5 +1,5 @@
 import * as React from "react";
-import { useState } from "react";
+import { useState,useEffect } from "react";
 import {
   Accordion,
   AccordionSummary,
@@ -22,6 +22,8 @@ import CommonFormModal from "../../../components/UI/CommonFormModal";
 import RunbookAddStage from "../RunbookAddStageForm";
 import RunbookAddGateForm from "../RunbookAddGateForm";
 import {useRunbookStore } from '../../../store/runbookStore';
+import ViewCompactIcon from '@mui/icons-material/ViewCompact';
+
 
 type StageModalProp = {
   stageData: {
@@ -37,13 +39,14 @@ export const RunbookStage = ({
   stageId,
 }: StageModalProp) => {
   
-  const {tasks:taskData, deleteStage, gates:gateData } = useRunbookStore()
+  const {tasks:taskData, deleteStage, gates:gateData, users } = useRunbookStore()
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const handleCloseDrawer = () => setIsDrawerOpen(false);
   const [drawerContent, setDrawerContent] = useState<React.ReactNode>(null);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
-
+  const [countLength,setCountLength] = useState({taskDataLen:0,gateDataLen:0})
+  
      
   const handleOpenDrawer = (content: React.ReactNode) => {
     setDrawerContent(content);
@@ -53,7 +56,13 @@ export const RunbookStage = ({
     await deleteStage(stageId);
     setIsDeleteModalOpen(false);
   };
+  useEffect(()=>{
+    const lengthTaskData=taskData.filter((task) => task.stageId === stageId).length;
+    const lengthGateData=gateData.filter((gate) => gate.stageId === stageId).length;
+    setCountLength({taskDataLen:lengthTaskData,gateDataLen:lengthGateData})
+  },[stageId,taskData,gateData]);
 
+ 
   const actions = [
     {
       label: "Step",
@@ -147,7 +156,7 @@ export const RunbookStage = ({
                 {stageData.title}
               </Typography>
               <Typography variant="caption" sx={{ ml: 1, color: "#8c8c8c" }}>
-                {taskData.filter((task) => task.stageId === stageId).length}{" "}
+               {countLength.taskDataLen+countLength.gateDataLen}
                 steps
               </Typography>
             </Box>
@@ -221,10 +230,9 @@ export const RunbookStage = ({
                 index={index}
                 title={task?.taskName}
                 department={task?.department}
-                priority={task?.priority}
                 duration={task?.duration}
                 assignedTo={task?.assignedToId}
-                isLast={index === task.length - 1}
+                startIcon={<ViewCompactIcon sx={{fontSize:15, marginRight:2}}/>}
                 users={users||[]}
                 onClick={() =>
                   handleOpenDrawer(
@@ -244,7 +252,7 @@ export const RunbookStage = ({
                           taskId: task?.taskId,
                           taskName: task?.taskName,
                           department: task?.department,
-                          priority: task?.priority,
+                          // priority: task?.priority,
                           duration: task?.duration,
                           description: task?.description,
                         }}
@@ -261,10 +269,11 @@ export const RunbookStage = ({
               (
               <RunbookTask
                 key={index}
-                index={index}
+                index={countLength.taskDataLen+index}
                 title={gate?.gateName}
                 department={gate?.decisionMaker}
-                
+                isGate={true}
+                startIcon={<CropSquareIcon sx={{ transform: "rotate(45deg)",fontSize:6,marginRight:3,color:"blue",backgroundColor:'#3B82F6'}}/>}
                 onClick={() =>
                   handleOpenDrawer(
                     <Box

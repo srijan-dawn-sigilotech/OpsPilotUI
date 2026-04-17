@@ -13,12 +13,17 @@ import { useForm } from "react-hook-form";
 import PlayArrowIcon from '@mui/icons-material/PlayArrow';
 import dayjs from "dayjs";
 import { useState } from "react";
+import { startSimulation, stopSimulation } from "../../services/simulation";
+import { BorderColor } from "@mui/icons-material";
+import StopCircleIcon from '@mui/icons-material/StopCircle';
+
 type RunbookHeaderProps = {
   runbookId: string | undefined,
   title: string;
   status: string;
   description?:string;
   isSimulation?:boolean,
+  isSimulating?:boolean,
   onBack: () => void;
   scheduleRunbook?:(payload:any) => void;
 };
@@ -30,7 +35,8 @@ export const RunbookHeader = ({
   description,
   onBack,
   scheduleRunbook,
-  isSimulation
+  isSimulation,
+  isSimulating
 }: RunbookHeaderProps) => {
   const responsiveButtonSx = {
     textTransform: "none",
@@ -50,7 +56,9 @@ export const RunbookHeader = ({
 
    const navigate = useNavigate();
    const [open, setOpen] = useState(false);
-
+   const [startSimulate,setStartSimulate] = useState(isSimulating)
+   const [showConfirmStop,setShowConfirmStop] = useState(false)
+   console.log("startSimulate",startSimulate)
     const onSchedule = (data: any) => {
        const formattedDate = data.scheduleDate.format("YYYY-MM-DD")
         const payload = {
@@ -71,12 +79,25 @@ export const RunbookHeader = ({
         runbookId: Number(runbookId),
       }
       await updateRunbookStatus(data);
+      await stopSimulation(runbookId);
 
     } catch (error) {
       console.error("Failed to update status:", error);
     } 
     navigate(-1)
   };
+
+  const handleStartSimulate = async (runbookId: number | string) => {
+  await startSimulation(runbookId);
+  setStartSimulate(true);
+  //navigate(-1)
+};
+
+const handleStopSimulate = async (runbookId: number | string) => {
+  await stopSimulation(runbookId);
+  setStartSimulate(false);
+  //navigate(-1)
+};
   
 
   return (
@@ -228,12 +249,14 @@ export const RunbookHeader = ({
           {/* Publish/Back to Draft Button */}
           {isSimulation?"": (<>
           {status === "READY" && 
-          <>{
-              <Tooltip title="Simulate" placement="bottom">
+          <>
+            {!startSimulate?
+              (<>
+              {<Tooltip title="Start Simulate" placement="bottom">
                 <FormButtonV2
                   variant="outlined"
                   startIcon={<AutoFixNormalIcon sx={{ color: "green" }}/>}
-                  onClick={() => console.log("Simulate")}
+                  onClick={() => handleStartSimulate(Number(runbookId))}
                   sx={{
                     ...responsiveButtonSx,
                     bgcolor: "#52c24763",
@@ -249,14 +272,42 @@ export const RunbookHeader = ({
                       transition: "box-shadow 0.3s ease-in-out, background-color 0.3s ease", 
                     },
                   }}
-                  label={<Box component="span" sx={{ display: { xs: "none", lg: "inline" } }}>Simulate</Box>}
+                  label={<Box component="span" sx={{ display: { xs: "none", lg: "inline" } }}>Start Simulate</Box>}
                 />
               </Tooltip>}
+              </>):
+              (<>
+              {
+              <Tooltip title="Stop Simulate" placement="bottom">
+                <FormButtonV2
+                  variant="outlined"
+                  startIcon={<StopCircleIcon sx={{ color: "#8b1c09f5" }}/>}
+                  onClick={() => handleStopSimulate(Number(runbookId))}
+                  sx={{
+                    ...responsiveButtonSx,
+                    bgcolor: "#d22c0f7d",
+                    color: "#8b1c09f5",
+                    border: "1px solid #8b1c09f5",
+                    boxShadow: "0px 1px 1px 0px #c5c8dd57",
+                    fontWeight: "bold",
+                    "&:hover": {
+                      bgcolor: "#c1260ba1",
+                      BorderColor:"#c5c8dd61",
+                      //bgcolor:"white",
+                      //boxShadow: "2px 2px 2px 2px #c5c8ddab",
+                      transition: "box-shadow 0.3s ease-in-out, background-color 0.3s ease", 
+                    },
+                  }}
+                  label={<Box component="span" sx={{ display: { xs: "none", lg: "inline" } }}>Stop Simulate</Box>}
+                />
+              </Tooltip>}
+              </>)}
+
               {<Tooltip title="Back to Draft" placement="bottom">
                 <FormButtonV2
                   variant="outlined"
                   startIcon={<KeyboardReturnIcon />}
-                  onClick={() => handleStatus("DRAFT")} // Move back to DRAFT
+                  onClick={() => startSimulate?setShowConfirmStop(true):handleStatus("DRAFT")} // Move back to DRAFT
                   sx={{
                     ...responsiveButtonSx,
                      bgcolor: "white",
@@ -267,8 +318,8 @@ export const RunbookHeader = ({
                     
                     "&:hover": {
                       //bgcolor: "#c5c8ddab",
-                      bgcolor:"white",
-                      boxShadow: "2px 2px 2px 2px #c5c8ddab",
+                      bgcolor:"#c5c8dd57",
+                      //boxShadow: "2px 2px 2px 2px #c5c8ddab",
                       transition: "box-shadow 0.3s ease-in-out, background-color 0.3s ease", 
                     },
                   }}
@@ -306,16 +357,18 @@ export const RunbookHeader = ({
                   onClick={() => handleStatus("ACTIVE")} // Move back to DRAFT
                   sx={{
                     ...responsiveButtonSx,
-                     bgcolor: "white",
-                    color: "black",
-                    border: "1px solid #e0e0e0",
-                    boxShadow: "0px 1px 1px 0px #c5c8dd57",
+                     bgcolor: "#91cede2b",
+                    color: "#0a85a4f5",
+                    border:"1px solid #09657ba8",
+                    //boxShadow: "0px 1px 1px 0px #c5c8dd57",
+                    BorderColor:"#09657ba8 !important",
                     fontWeight: "bold",
-                    
                     "&:hover": {
                       //bgcolor: "#c5c8ddab",
-                      bgcolor:"white",
-                      boxShadow: "2px 2px 2px 2px #c5c8ddab",
+                      bgcolor:"#91cedea8",
+                      //boxShadow: "2px 2px 2px 2px #c5c8ddab",
+                      color:"#0a85a4f5",
+                     
                       transition: "box-shadow 0.3s ease-in-out, background-color 0.3s ease", 
                     },
                   }}
@@ -366,6 +419,21 @@ export const RunbookHeader = ({
                   </Box>
                 
               </CommonFormModal>
+
+               <CommonFormModal
+                  open={showConfirmStop}
+                  title="Back to Draft"
+                  onClose={() => setShowConfirmStop(false)}
+                  onSubmit={()=>handleStatus("DRAFT")}
+                  width={450}
+                  okText="Yes"
+                
+                  // Optional: you can add a red color style to the button in the CommonFormModal logic
+                >
+                  <Typography>
+                    Do you want to stop the Simulation?
+                  </Typography>
+                </CommonFormModal>
         </Box>
       </Box>
     </Box>
