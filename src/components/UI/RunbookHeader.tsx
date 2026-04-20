@@ -12,13 +12,15 @@ import CommonFormModal from "./CommonFormModal";
 import { useForm } from "react-hook-form";
 import PlayArrowIcon from '@mui/icons-material/PlayArrow';
 import dayjs from "dayjs";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { startSimulation, stopSimulation } from "../../services/simulation";
 import { BorderColor } from "@mui/icons-material";
 import StopCircleIcon from '@mui/icons-material/StopCircle';
 import NotificationAppSnackbar from "./NotificationAppSnackbar";
 import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
 import CancelIcon from "@mui/icons-material/Cancel";
+import { useSimulationStore } from "../../store/simulateStore";
+import { useRunbookStore } from "../../store/runbookStore";
 
 type RunbookHeaderProps = {
   runbookId: string | undefined,
@@ -37,7 +39,7 @@ export const RunbookHeader = ({
   status,
   description,
   onBack,
-  scheduleRunbook,
+  // scheduleRunbook,
   isSimulation,
   isSimulating
 }: RunbookHeaderProps) => {
@@ -61,7 +63,9 @@ export const RunbookHeader = ({
    const [open, setOpen] = useState(false);
    const [startSimulate,setStartSimulate] = useState(isSimulating)
    const [showConfirmStop,setShowConfirmStop] = useState(false)
-
+   const [activeRunbook, setActiveRunbook] = useState(false)
+   const { setIsStartSimulate,resetStartSimulate } = useSimulationStore();
+    const scheduleRunbook = useRunbookStore((s) => s.scheduleRunbook);
    const [snack, setSnack] = useState({
     open: false,
     message: "",
@@ -69,15 +73,21 @@ export const RunbookHeader = ({
   });
   const handleSnackClose = () => setSnack((prev) => ({ ...prev, open: false }));
 
-    const onSchedule = (data: any) => {
+  useEffect(()=>{
+    console.log(isSimulation,isSimulating)
+    setIsStartSimulate(Boolean(isSimulating))
+  },[runbookId])
+
+    const onSchedule = async(data: any) => {
        const formattedDate = data.scheduleDate.format("YYYY-MM-DD")
         const payload = {
           runbookId: runbookId,
           startDate: formattedDate,
         };
-        scheduleRunbook?.(payload);
-        setOpen(false);
-        navigate(-1);
+        const success=await scheduleRunbook?.(payload);
+        console.log(success);
+        if(success){setOpen(false);navigate(-1)}
+        
   };
 
    const handleStatus = async (status:any) => {
@@ -101,6 +111,7 @@ export const RunbookHeader = ({
     try {
     const res = await startSimulation(runbookId);
     setStartSimulate(true);
+    setIsStartSimulate(true);
     setSnack({
       open: true,
       message: res?.data?.message || "Simulation started successfully!",
@@ -125,6 +136,7 @@ export const RunbookHeader = ({
 const handleStopSimulate = async (runbookId: number | string) => {
   await stopSimulation(runbookId);
   setStartSimulate(false);
+  resetStartSimulate()
    setSnack({
       open: true,
       message: "Simulation stopped successfully!",
@@ -388,7 +400,7 @@ const handleStopSimulate = async (runbookId: number | string) => {
                 <FormButtonV2
                   variant="outlined"
                   startIcon={<PlayArrowIcon />}
-                  onClick={() => handleStatus("ACTIVE")} // Move back to DRAFT
+                  onClick={() => {startSimulate?setActiveRunbook(true):handleStatus("ACTIVE")}} // Move back to DRAFT
                   sx={{
                     ...responsiveButtonSx,
                      bgcolor: "#91cede2b",
@@ -470,6 +482,22 @@ const handleStopSimulate = async (runbookId: number | string) => {
                 >
                   <Typography>
                     Do you want to stop the Simulation?
+                  </Typography>
+                </CommonFormModal>
+              
+               <CommonFormModal
+                  open={activeRunbook}
+                  title="Stop simulation"
+                  onClose={() => setActiveRunbook(false)}
+                  onSubmit={()=>{handleStatus("ACTIVE");handleStopSimulate(Number(runbookId))}}
+                  width={450}
+                  okText="Yes"
+                  cancelText="No"
+                  // Optional: you can add a red color style to the button in the CommonFormModal logic
+                >
+                  <Typography>
+                    A simulation is currently in progress. <br></br> 
+                    Do you want to <b>stop</b> it?
                   </Typography>
                 </CommonFormModal>
         </Box>

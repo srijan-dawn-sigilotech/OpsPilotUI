@@ -23,7 +23,7 @@ import {
 import { getUsersByCompanyId } from "../services/user";
 import { meService } from "../services/login";
 import type { Role } from "../constants/roles";
-import { getRunbookDetailsById } from "../services/runbook";
+import { getRunbookDetailsById, scheduleUpcomingRunbook } from "../services/runbook";
 
 type RunbookStatus = "ACTIVE" | "COMPLETED" | "DRAFT" | "READY" | "UPCOMING";
 interface Users {
@@ -151,17 +151,22 @@ interface RunbookStore {
   updateStage: (stageId: number, payload: UpdateStagePayload) => Promise<boolean>;
   deleteStage: (stageId: number) => Promise<boolean>;
 
+
   // Task Actions
   fetchTasks: () => Promise<void>;
   createTask: (payload: CreateTaskPayload) => Promise<boolean>;
   updateTask: (taskId: number, payload: UpdateTaskPayload) => Promise<boolean>;
   deleteTask: (taskId: number) => Promise<boolean>;
 
+
   // Gate Actions
   fetchGates: () => Promise<void>;
   createGate: (payload: CreateGatePayload) => Promise<boolean>;
   updateGate: (gateId: number, payload: UpdateGatePayload) => Promise<boolean>;
   deleteGate: (gateId: number) => Promise<boolean>;
+
+  //schedule runbook
+  scheduleRunbook: (payload: any) => Promise<boolean>;
 }
 
 // 2. Implementation
@@ -205,6 +210,20 @@ export const useRunbookStore = create<RunbookStore>((set, get) => ({
       console.error("Failed to fetch runbook details:", error);
     }
   },
+  //-------------schedule Runbook-----------------
+  scheduleRunbook: async (payload: any) => {
+  try {
+    await scheduleUpcomingRunbook(payload);
+    get().setSnack("Schedule Runbook successfully!", true);
+    return true;
+  } catch (error: any) {
+    console.error("Schedule failed:", error);
+    const message =
+      error?.response?.data?.message || "Failed to schedule runbook";
+       get().setSnack(message, false);
+    return false;
+  }
+},
 
   // ---------------- STAGES ----------------
   fetchStages: async () => {
@@ -226,8 +245,12 @@ export const useRunbookStore = create<RunbookStore>((set, get) => ({
       await get().fetchStages();
       get().setSnack("Stage created successfully!", true);
       return true;
+      get().setSnack("Stage created successfully!", true);
+      return true;
     } catch (error) {
       console.error(error);
+      get().setSnack("Failed to create stage", false);
+      return false;
       get().setSnack("Failed to create stage", false);
       return false;
     }
@@ -239,15 +262,18 @@ export const useRunbookStore = create<RunbookStore>((set, get) => ({
       await get().fetchStages();
       get().setSnack("Stage Updated successfully!", true);
       return true;
+      return true;
     } catch (error) {
       console.error(error);
       get().setSnack("Failed to Update stage", false);
+      return false;
       return false;
     }
   },
 
   deleteStage: async (stageId: number) => {
     const runbookId = get().runbookId;
+    if (!stageId || !runbookId) return false;
     if (!stageId || !runbookId) return false;
     try {
       await deleteStageById(stageId);
@@ -256,8 +282,12 @@ export const useRunbookStore = create<RunbookStore>((set, get) => ({
       await get().fetchGates();
       get().setSnack("Stage deleted successfully!", true);
       return true;
+      get().setSnack("Stage deleted successfully!", true);
+      return true;
     } catch (error) {
       console.error(error);
+      get().setSnack("Failed to delete stage", false);
+      return false;
       get().setSnack("Failed to delete stage", false);
       return false;
     }
@@ -282,8 +312,12 @@ export const useRunbookStore = create<RunbookStore>((set, get) => ({
       await get().fetchGates();
       get().setSnack("Task created successfully!", true);
       return true;
+      get().setSnack("Task created successfully!", true);
+      return true;
     } catch (error) {
       console.error(error);
+      get().setSnack("Failed to create task", false); 
+      return false;
       get().setSnack("Failed to create task", false); 
       return false;
     }
@@ -295,8 +329,12 @@ export const useRunbookStore = create<RunbookStore>((set, get) => ({
       await get().fetchTasks();
       get().setSnack("Task updated successfully!", true);
       return true;
+      get().setSnack("Task updated successfully!", true);
+      return true;
     } catch (error) {
       console.error(error);
+      get().setSnack("Failed to update task", false);
+      return false;
       get().setSnack("Failed to update task", false);
       return false;
     }
@@ -305,14 +343,19 @@ export const useRunbookStore = create<RunbookStore>((set, get) => ({
   deleteTask: async (taskId: number) => {
     const runbookId = get().runbookId;
     if (!taskId || !runbookId) return false;
+    if (!taskId || !runbookId) return false;
     try {
       await deleteTaskById(taskId);
       await get().fetchTasks();
       await get().fetchGates();
       get().setSnack("Task deleted successfully", true);
       return true;
+      get().setSnack("Task deleted successfully", true);
+      return true;
     } catch (error) {
       console.error(error);
+      get().setSnack("Failed to delete task", false);
+      return false;
       get().setSnack("Failed to delete task", false);
       return false;
     }
@@ -337,8 +380,12 @@ export const useRunbookStore = create<RunbookStore>((set, get) => ({
       await get().fetchGates();
       get().setSnack("Gate created successfully!", true);
       return true;
+      get().setSnack("Gate created successfully!", true);
+      return true;
     } catch (error) {
       console.error(error);
+      get().setSnack("Failed to create gate", false);
+      return false;
       get().setSnack("Failed to create gate", false);
       return false;
     }
@@ -351,8 +398,12 @@ export const useRunbookStore = create<RunbookStore>((set, get) => ({
       await get().fetchGates();
       get().setSnack("Gate updated successfully!", true);
       return true;
+      get().setSnack("Gate updated successfully!", true);
+      return true;
     } catch (error) {
       console.error(error);
+      get().setSnack("Failed to update gate!", false);
+      return false;
       get().setSnack("Failed to update gate!", false);
       return false;
     }
@@ -361,14 +412,19 @@ export const useRunbookStore = create<RunbookStore>((set, get) => ({
   deleteGate: async (gateId: number) => {
     const runbookId = get().runbookId;
     if (!gateId || !runbookId) return false;
+    if (!gateId || !runbookId) return false;
     try {
       await deleteGateById(gateId);
       await get().fetchTasks();
       await get().fetchGates();
       get().setSnack("Gate deleted successfully!", true);
       return true;
+      get().setSnack("Gate deleted successfully!", true);
+      return true;
     } catch (error) {
       console.error(error);
+      get().setSnack("Failed to delete gate", false);
+      return false
       get().setSnack("Failed to delete gate", false);
       return false
     }

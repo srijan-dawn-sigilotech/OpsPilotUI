@@ -87,33 +87,47 @@ export  function InputTextField  ({
   );
 };
 
-type InputTextAreaProps = {
+type InputTextAreaProps<T extends FieldValues> = {
   label: string;
-  value: string;
+  value?: string;
   placeholder?: string;
   rows?: number;
-  onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  onChange?: (e: React.ChangeEvent<HTMLInputElement>) => void;
   disabled?: boolean;
+
+  // ✅ Added
+  name?: Path<T>;
+  control?: Control<T>;
 };
 
-export function InputTextArea({
+export function InputTextArea<T extends FieldValues>({
   label,
   value,
   placeholder,
   rows = 3,
   onChange,
   disabled,
-}: InputTextAreaProps) {
+  name,
+  control,
+}: InputTextAreaProps<T>) {
+
+  const controller = name && control
+    ? useController({ name, control })
+    : null;
+
+  const field = controller?.field;
+
   return (
     <TextField
       fullWidth
       label={label}
-      value={value}
+      value={field ? field.value ?? "" : value}
       placeholder={placeholder}
       margin="normal"
       multiline
       rows={rows}
-      onChange={onChange}
+      onChange={field ? field.onChange : onChange}
+      inputRef={field?.ref}
       disabled={disabled}
       sx={{
         "& textarea::placeholder": {

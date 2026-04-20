@@ -6,6 +6,7 @@ import { useRunbookStore } from '../../../store/runbookStore';
 import SmsIcon from '@mui/icons-material/Sms';
 import CommonFormModal from "../../../components/UI/CommonFormModal";
 import { useEffect, useState } from "react";
+import { useSimulationStore } from "../../../store/simulateStore";
 
 
 export const RunbookTask = ({
@@ -17,7 +18,6 @@ export const RunbookTask = ({
   startIcon,
   onClick,
   isGate,
-  isFeedback,
 }: any) => {
   // const isHigh = priority === "High";
   // const priorityColorMap: Record<
@@ -58,8 +58,7 @@ export const RunbookTask = ({
       sx={{
         display: "flex",
         alignItems: "center",
-        pr: 2,
-
+        pr:2, pl:2,
         borderBottom: "1px solid #f0f0f0",
         //isLast ? "none" : "1px solid #f0f0f0",
         "&:hover": { backgroundColor: "#fcfcfc" }, cursor: "pointer"

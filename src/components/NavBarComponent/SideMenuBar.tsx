@@ -189,12 +189,15 @@ React.useEffect(() => {
                   key={menu.index}
                   style={{ textDecoration: 'none' }}
                 >
+                  {({ isActive }) => ( 
                   <ListItem disablePadding sx={{ display: 'block', color: 'white' }}>
                     <ListItemButton
                       sx={{
                         minHeight: 48,
                         px: 2.5,
                         justifyContent: open ? 'initial' : 'center',
+                        borderLeft: isActive ? '4px solid white' : '4px solid transparent',
+                        backgroundColor:isActive?'#0162ad':'transparent'
                       }}
                     >
                       <ListItemIcon
@@ -214,6 +217,7 @@ React.useEffect(() => {
                       />
                     </ListItemButton>
                   </ListItem>
+                  )}
                 </NavLink>
               ))}
             </List>

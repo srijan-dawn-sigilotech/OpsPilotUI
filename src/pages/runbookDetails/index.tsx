@@ -9,8 +9,9 @@ import NotificationAppSnackbar from "../../components/UI/NotificationAppSnackbar
 import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
 import CancelIcon from "@mui/icons-material/Cancel";
 import { getRunbookDetailsById, scheduleUpcomingRunbook } from "../../services/runbook";
-import { useRunbookStore } from "../../store/runbookStore";
 import RunbookProgressBar from "../../components/UI/RunbookProgressBar";
+import { useRunbookStore, scheduleRunbook } from "../../store/runbookStore";
+import { useSimulationStore } from "../../store/simulateStore";
 
 interface Snack {
   open: boolean;
@@ -23,7 +24,8 @@ export const RunbookDetails = () => {
   const [runbookStatus, setRunbookStatus] = useState()
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-
+  const { resetStartSimulate } = useSimulationStore()
+  const scheduleRunbook = useRunbookStore((s) => s.scheduleRunbook);
   //Snack handle
   // const [snack, setSnack] = useState<Snack>({
   //   open: false,
@@ -109,7 +111,7 @@ export const RunbookDetails = () => {
           title={data.runbookName}
           status={data.runbookStatus.statusName}
           description={data.description}
-          onBack={() => navigate(-1)}
+          onBack={() => {navigate(-1);resetStartSimulate()}}
           scheduleRunbook={handleSchedule}
           isSimulating={data.isSimulating}
         />
