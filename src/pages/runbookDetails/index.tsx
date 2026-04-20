@@ -22,7 +22,7 @@ interface Snack {
 
 export const RunbookDetails = () => {
   const [data, setData] = useState<any>(null);
-
+  const [runbookStatus,setRunbookStatus]=useState()
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
 
@@ -75,6 +75,7 @@ export const RunbookDetails = () => {
       try {
         const response = await getRunbookDetailsById(id);
         setData(response.data);
+        setRunbookStatus(response.data.runbookStatus.statusName)
         fetchStages();
         fetchTasks();
         fetchGates();
@@ -111,6 +112,7 @@ export const RunbookDetails = () => {
                     description: item.stageDescription,
                   }}
                   stageId={item.stageId}
+                  runbookStatus={runbookStatus}
                 />
               </Box>
             </>

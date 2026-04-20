@@ -13,7 +13,6 @@ import { useNavigate } from "react-router-dom";
 //     createdBy: string,
 // }
 const ReadyRunbookCard = ({ item,isMyTaskView }: { item: any,isMyTaskView:any }) => {
-    console.log(isMyTaskView)
   const navigate = useNavigate();
   const { runbookId, runbookName, runbookDescription, createdAt } = item; 
     const actions = [

@@ -22,13 +22,13 @@ const DraftRunbookCard = ({ item }: { item: any }) => {
       },
     },
 
-    {
-      label: "Publish",
-      icon: <CheckCircleOutlineIcon />,
-      onClick: () => {
-        console.log("Mark as Ready clicked");
-      },
-    },
+    // {
+    //   label: "Publish",
+    //   icon: <CheckCircleOutlineIcon />,
+    //   onClick: () => {
+    //     console.log("Mark as Ready clicked");
+    //   },
+    // },
   ];
 
   return (

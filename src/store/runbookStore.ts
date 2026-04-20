@@ -23,6 +23,7 @@ import {
 import { getUsersByCompanyId } from "../services/user";
 import { meService } from "../services/login";
 import type { Role } from "../constants/roles";
+import { getRunbookDetailsById } from "../services/runbook";
 
 type RunbookStatus = "ACTIVE" | "COMPLETED" | "DRAFT" | "READY" | "UPCOMING";
 interface Users {
@@ -131,12 +132,18 @@ interface RunbookStore {
   stages: Stages[];
   tasks: Tasks[];
   gates: Gates[];
+  runbookData: any;
+  snack: { open: boolean; message: string; isSuccess: boolean };
+  setSnack: (message: string, isSuccess: boolean) => void;
+  closeSnack: () => void;
 
   runbookId: number | null;
   setRunbookIds: (id: number) => void;
 
   // User Actions
   fetchUsers: () => Promise<void>;
+  //Runbook fetch
+  fetchRunbookDetails: (id: number) => Promise<void>;
 
   // Stage Actions
   fetchStages: () => Promise<void>;
@@ -163,6 +170,7 @@ export const useRunbookStore = create<RunbookStore>((set, get) => ({
   stages: [],
   tasks: [],
   gates: [],
+  runbookData:[],
 
   runbookId: null,
   setRunbookIds: (id: number) => set({ runbookId: id }),
@@ -176,6 +184,25 @@ export const useRunbookStore = create<RunbookStore>((set, get) => ({
       set({ users: usersRes.data });
     } catch (error) {
       console.error("Failed to fetch users:", error);
+    }
+  },
+
+  //-----------------Runbook----------------
+   fetchRunbookDetails: async (id: number) => {
+    if (!id) return;
+    try {
+      set({ runbookId: id });
+      const response = await getRunbookDetailsById(id);
+      set({ runbookData: response.data });
+      const { fetchStages, fetchTasks, fetchGates, fetchUsers } = get();
+      await Promise.all([
+        fetchStages(),
+        fetchTasks(),
+        fetchGates(),
+        fetchUsers(),
+      ]);
+    } catch (error) {
+      console.error("Failed to fetch runbook details:", error);
     }
   },
 
@@ -206,8 +233,10 @@ export const useRunbookStore = create<RunbookStore>((set, get) => ({
     try {
       await editStageById(stageId, payload);
       await get().fetchStages();
+      get().setSnack("Stage Updated successfully!", true);
     } catch (error) {
       console.error(error);
+      get().setSnack("Failed to Update stage", false);
     }
   },
 
@@ -310,4 +339,14 @@ export const useRunbookStore = create<RunbookStore>((set, get) => ({
       console.error(error);
     }
   },
+  //snackbar code
+  snack: { open: false, message: "", isSuccess: false },
+
+  setSnack: (message, isSuccess) => 
+    set({ snack: { open: true, message, isSuccess } }),
+
+  closeSnack: () => 
+    set((state) => ({ snack: { ...state.snack, open: false } })),
 }));
+
+
