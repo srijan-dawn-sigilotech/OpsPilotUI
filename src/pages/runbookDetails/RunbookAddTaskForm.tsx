@@ -13,6 +13,7 @@ import {
   FormInputNumberV2,
   FormInputSelectV2,
   FormInputTextV2,
+  InputTextArea,
 } from "../../components/UI/InputFields";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
@@ -21,9 +22,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useParams } from "react-router-dom";
 import { getAllTaskInsideAStage, getTaskDetailsById } from "../../services/task";
 import {useRunbookStore } from '../../store/runbookStore';
-import NotificationAppSnackbar from "../../components/UI/NotificationAppSnackbar";
-import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
-import CancelIcon from "@mui/icons-material/Cancel";
+import { useSimulationStore } from "../../store/simulateStore";
 
 export const ROLES = {
   ADMIN: "ADMIN",
@@ -105,7 +104,8 @@ export default function RunbookAddTaskForm({
   const {fetchTasks:onTaskAdded,users,deleteTask:onDeleteTask,createTask:onPostTasks,updateTask:onPutTasks,snack,closeSnack} = useRunbookStore()
   const params = useParams();
   const runbookIdFromRoute = Number((params as any)?.runbookId ?? (params as any)?.id);
-  
+  const { isStartSimulate } = useSimulationStore();
+  console.log(isStartSimulate);
   const { handleSubmit, control, setValue, reset } = useForm<any>({
     defaultValues: {
       taskId: TaskDetails?.taskId,
@@ -278,12 +278,18 @@ export default function RunbookAddTaskForm({
 
         const success=await onPutTasks?.(TaskDetails.taskId, editPayload);
         if(success){onClose();}
+        const success=await onPutTasks?.(TaskDetails.taskId, editPayload);
+        if(success){onClose();}
       } else {
+        const success=await onPostTasks?.(payload);
+        if(success){onClose();}
         const success=await onPostTasks?.(payload);
         if(success){onClose();}
       }
       
+      
       onTaskAdded();
+      
       
     } catch (error) {
       console.error(error);
@@ -294,7 +300,9 @@ export default function RunbookAddTaskForm({
     try {
       if (TaskDetails?.taskId) {
         const success=await onDeleteTask?.(Number(TaskDetails.taskId));
+        const success=await onDeleteTask?.(Number(TaskDetails.taskId));
         setIsDeleteModalOpen(false);
+        if(success){onClose();}
         if(success){onClose();}
       }
     } catch (error) {
@@ -336,18 +344,27 @@ export default function RunbookAddTaskForm({
               placeholder="Enter step name"
               rules={{ required: "Please enter step name" }}
               required
+              disabled={runbookStatus === "READY" }
             />
-
-            <FormInputTextV2
+            <InputTextArea
+              control={control}
+              name="Description"
+              label="Description"
+              placeholder="Enter step Description"
+              rows={3}
+              disabled={runbookStatus === "READY"}
+            />
+            {/* <FormInputTextV2
               control={control}
               name="Description"
               type="text"
               label="Description"
               noColon
               placeholder="Enter step Description"
+              disabled={runbookStatus === "READY"}
             // rules={{ required: "Please enter step Description" }}
 
-            />
+            /> */}
 
             <FormInputTextV2
               control={control}
@@ -356,6 +373,7 @@ export default function RunbookAddTaskForm({
               label="Role"
               noColon
               placeholder="Role"
+              disabled={runbookStatus === "READY"}
             // rules={{ required: "Please enter step Department" }}
 
             />
@@ -375,13 +393,14 @@ export default function RunbookAddTaskForm({
               name="estimatedDuration"
               label="Estimated duration (min)"
               placeholder="0"
+              disabled={runbookStatus === "READY"}
             // required
             // rules={{
             //   required: "Please enter duration",
             //   min: { value: 0, message: "Duration cannot be negative" },
             // }}
             />
-            {runbookStatus === "READY" ? (
+            {runbookStatus === "READY"  ? (
               <>
                 <FormInputSelectV2
                   control={control}
@@ -389,6 +408,7 @@ export default function RunbookAddTaskForm({
                   label="Dependency Type"
                   menus={dependencyTypeOptions}
                   noColon
+                  disabled={isStartSimulate}
                 />
 
                 {dependencyType && normalizeDependencyType(dependencyType) !== "NO DEPENDENCY" ? (
@@ -401,6 +421,7 @@ export default function RunbookAddTaskForm({
                           ? !!val || "Please select dependency task"
                           : true,
                     }}
+                    disabled={isStartSimulate}
                     render={({ field, fieldState }) => (
                       <Box sx={{ mb: 2 }}>
                         <FormControl fullWidth size="small" error={!!fieldState.error}>
@@ -438,6 +459,7 @@ export default function RunbookAddTaskForm({
                     label="Assigned To"
                     noColon
                     menus={assignedToMenu}
+                    disabled={isStartSimulate}
                   />
               </>
             ) : null}
