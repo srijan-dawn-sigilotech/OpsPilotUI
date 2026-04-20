@@ -27,12 +27,12 @@ export const RunbookDetails = () => {
   const navigate = useNavigate();
 
   //Snack handle
-  const [snack, setSnack] = useState<Snack>({
-    open: false,
-    message: "",
-    isSuccess: false,
-  });
-  const handleSnackClose = () => setSnack((prev) => ({ ...prev, open: false }));
+  // const [snack, setSnack] = useState<Snack>({
+  //   open: false,
+  //   message: "",
+  //   isSuccess: false,
+  // });
+  // const handleSnackClose = () => setSnack((prev) => ({ ...prev, open: false }));
 
   // 2. Helper to handle errors centrally
   // const handleError = (error: any) => {
@@ -54,6 +54,7 @@ export const RunbookDetails = () => {
     setRunbookIds,
     fetchTasks,
     fetchGates,
+    snack,closeSnack
   } = useRunbookStore();
   //runbook Schedule
   const handleSchedule = async (payload: any) => {
@@ -121,10 +122,9 @@ export const RunbookDetails = () => {
 
         <RunbookAddStage IsEdit={false} IsmodelOpen={false} />
       </Box>
-      <NotificationAppSnackbar
-        key={snack.message} // Prevents animation reset
+       <NotificationAppSnackbar
         openSnackbar={snack.open}
-        onClose={handleSnackClose}
+        onClose={closeSnack}
         messageSnackBar={snack.message}
         backgroundcolor={snack.isSuccess ? "#2e7d32" : "#d32f2f"}
         icon={snack.isSuccess ? CheckCircleOutlineIcon : CancelIcon}

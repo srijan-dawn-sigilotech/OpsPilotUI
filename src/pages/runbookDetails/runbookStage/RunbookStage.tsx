@@ -238,6 +238,7 @@ export const RunbookStage = ({
                 runbookStatus={runbookStatus}
                 startIcon={<ViewCompactIcon sx={{fontSize:15, marginRight:2}}/>}
                 users={users||[]}
+                isFeedback={task?.simFeedback}
                 onClick={() =>
                   handleOpenDrawer(
                     <Box
@@ -250,6 +251,7 @@ export const RunbookStage = ({
                     >
                       <RunbookAddTaskForm
                         onClose={handleCloseDrawer}
+                        runbookStatus={runbookStatus}
                         stageId={stageId}
                         IsEdit={true}
                         TaskDetails = {task as any}

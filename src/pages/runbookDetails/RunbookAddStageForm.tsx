@@ -23,7 +23,7 @@ const RunbookAddStage = ({
   IsmodelOpen,
   initialData,
 }: RunbookAddStageProp) => {
-  const {fetchStages,createStage,updateStage, runbookId} = useRunbookStore()
+  const {fetchStages,createStage,updateStage, runbookId,snack,closeSnack} = useRunbookStore()
   const [open, setOpen] = useState(IsmodelOpen);
   const [loading, setLoading] = useState(Boolean);
   
@@ -56,17 +56,20 @@ const RunbookAddStage = ({
     try {
       if (IsEdit && stageId) {
         //Edit Stage
-        await updateStage?.(stageId, payload);
-        
+        const success=await updateStage?.(stageId, payload);
+        if(success){
         onClose?.();
-        setLoading(false);
+        setLoading(false);}
       } else {
         //Add Stage
-         await createStage?.(payload);
+        const success= await createStage?.(payload);
         //console.log("Success:", res);
-        setOpen(false);
-        reset();
-        setLoading(false);
+        if(success){
+          setOpen(false);
+          reset();
+          setLoading(false);
+        }
+        
       }
       fetchStages?.();
     } catch (error) {

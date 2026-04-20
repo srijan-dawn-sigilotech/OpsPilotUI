@@ -61,13 +61,18 @@ export default function RunbookAddGateForm({
         
             
       };
-        await onPutGate?.(GateDetails.gateId,editPayload)
+        const success=await onPutGate?.(GateDetails.gateId,editPayload)
+         if(success){
+          onGateAdded();
+          onClose();}
       }
       else{
-        await onPostGate?.(payload);
+        const success=await onPostGate?.(payload);
+         if(success){
+          onGateAdded();
+          onClose();}
       }
-      onGateAdded();
-      onClose();
+     
     } catch (error) {
       console.error(error);
     }
@@ -77,9 +82,9 @@ export default function RunbookAddGateForm({
   const handleDeleteConfirm = async () => {
     try {
       if (GateDetails?.gateId) {
-        await onDeleteGate?.(Number(GateDetails.gateId));
+        const success=await onDeleteGate?.(Number(GateDetails.gateId));
         setIsDeleteModalOpen(false);
-        onClose();
+        if(success){ onClose();}
       }
     } catch (error) {
       console.error("Failed to delete stage:", error);

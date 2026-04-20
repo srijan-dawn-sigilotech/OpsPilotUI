@@ -15,7 +15,8 @@ export const RunbookTask = ({
   gate,
   startIcon,
   onClick,
-  isGate
+  isGate,
+  isFeedback
 }: any) => {
   // const isHigh = priority === "High";
   // const priorityColorMap: Record<
@@ -99,7 +100,7 @@ export const RunbookTask = ({
           </Stack>
         </Box>
       </Box>
-      {!isGate && runbookStatus==="READY"?
+      {!isGate && isFeedback && runbookStatus==="READY"?
       (
         <Button
         onClick={()=>{handleCommentOpen()}}

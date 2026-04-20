@@ -16,6 +16,9 @@ import { useState } from "react";
 import { startSimulation, stopSimulation } from "../../services/simulation";
 import { BorderColor } from "@mui/icons-material";
 import StopCircleIcon from '@mui/icons-material/StopCircle';
+import NotificationAppSnackbar from "./NotificationAppSnackbar";
+import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
+import CancelIcon from "@mui/icons-material/Cancel";
 
 type RunbookHeaderProps = {
   runbookId: string | undefined,
@@ -58,7 +61,14 @@ export const RunbookHeader = ({
    const [open, setOpen] = useState(false);
    const [startSimulate,setStartSimulate] = useState(isSimulating)
    const [showConfirmStop,setShowConfirmStop] = useState(false)
-   console.log("startSimulate",startSimulate)
+
+   const [snack, setSnack] = useState({
+    open: false,
+    message: "",
+    isSuccess: false,
+  });
+  const handleSnackClose = () => setSnack((prev) => ({ ...prev, open: false }));
+
     const onSchedule = (data: any) => {
        const formattedDate = data.scheduleDate.format("YYYY-MM-DD")
         const payload = {
@@ -88,14 +98,38 @@ export const RunbookHeader = ({
   };
 
   const handleStartSimulate = async (runbookId: number | string) => {
-  await startSimulation(runbookId);
-  setStartSimulate(true);
+    try {
+    const res = await startSimulation(runbookId);
+    setStartSimulate(true);
+    setSnack({
+      open: true,
+      message: res?.data?.message || "Simulation started successfully!",
+      isSuccess: true,
+    });
+  } catch (error: any) {
+    console.error(error);
+    const errorMessage =
+      error?.response?.data?.message || // ✅ backend message
+      error?.message ||                 // fallback
+      "Failed to start simulation";
+
+    setSnack({
+      open: true,
+      message: errorMessage,
+      isSuccess: false,
+    });
+  }
   //navigate(-1)
 };
 
 const handleStopSimulate = async (runbookId: number | string) => {
   await stopSimulation(runbookId);
   setStartSimulate(false);
+   setSnack({
+      open: true,
+      message: "Simulation stopped successfully!",
+      isSuccess: true,
+    });
   //navigate(-1)
 };
   
@@ -415,6 +449,10 @@ const handleStopSimulate = async (runbookId: number | string) => {
                       name="scheduleDate"
                       label="Runbook Date"
                       required
+                      shouldDisableDate={(date:any) =>
+                        dayjs(date).isBefore(dayjs(), "day") || 
+                        dayjs(date).isSame(dayjs(), "day")
+                      }   
                     />
                   </Box>
                 
@@ -436,6 +474,13 @@ const handleStopSimulate = async (runbookId: number | string) => {
                 </CommonFormModal>
         </Box>
       </Box>
+      <NotificationAppSnackbar
+            openSnackbar={snack.open}
+            onClose={handleSnackClose}
+            messageSnackBar={snack.message}
+            backgroundcolor={snack.isSuccess ? "#2e7d32" : "#d32f2f"}
+            icon={snack.isSuccess ? CheckCircleOutlineIcon : CancelIcon}
+          />
     </Box>
   );
 };

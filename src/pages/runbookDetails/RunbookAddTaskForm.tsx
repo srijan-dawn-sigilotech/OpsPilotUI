@@ -21,6 +21,9 @@ import { useEffect, useMemo, useState } from "react";
 import { useParams } from "react-router-dom";
 import { getAllTaskInsideAStage, getTaskDetailsById } from "../../services/task";
 import {useRunbookStore } from '../../store/runbookStore';
+import NotificationAppSnackbar from "../../components/UI/NotificationAppSnackbar";
+import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
+import CancelIcon from "@mui/icons-material/Cancel";
 
 export const ROLES = {
   ADMIN: "ADMIN",
@@ -73,6 +76,7 @@ const normalizeDependencyType = (value: any) => {
 type RunbookAddTaskFormProp = {
   onClose: () => void;
   stageId: number;
+  runbookStatus?:string;
   // onTaskAdded: () => void;
   IsEdit: boolean;
   TaskDetails?: {
@@ -91,14 +95,14 @@ type RunbookAddTaskFormProp = {
 };
 
 export default function RunbookAddTaskForm({
-  
+  runbookStatus,
   onClose,
   stageId,
   IsEdit,
-  
+
   TaskDetails,
 }: RunbookAddTaskFormProp) {
-  const {fetchTasks:onTaskAdded,users,deleteTask:onDeleteTask,createTask:onPostTasks,updateTask:onPutTasks} = useRunbookStore()
+  const {fetchTasks:onTaskAdded,users,deleteTask:onDeleteTask,createTask:onPostTasks,updateTask:onPutTasks,snack,closeSnack} = useRunbookStore()
   const params = useParams();
   const runbookIdFromRoute = Number((params as any)?.runbookId ?? (params as any)?.id);
   
@@ -272,13 +276,15 @@ export default function RunbookAddTaskForm({
         }
         //console.log(editPayload);
 
-        await onPutTasks?.(TaskDetails.taskId, editPayload);
+        const success=await onPutTasks?.(TaskDetails.taskId, editPayload);
+        if(success){onClose();}
       } else {
-        
-        await onPostTasks?.(payload);
+        const success=await onPostTasks?.(payload);
+        if(success){onClose();}
       }
+      
       onTaskAdded();
-      onClose();
+      
     } catch (error) {
       console.error(error);
     }
@@ -287,9 +293,9 @@ export default function RunbookAddTaskForm({
   const handleDeleteConfirm = async () => {
     try {
       if (TaskDetails?.taskId) {
-        await onDeleteTask?.(Number(TaskDetails.taskId));
+        const success=await onDeleteTask?.(Number(TaskDetails.taskId));
         setIsDeleteModalOpen(false);
-        onClose();
+        if(success){onClose();}
       }
     } catch (error) {
       console.error("Failed to delete stage:", error);
@@ -375,67 +381,72 @@ export default function RunbookAddTaskForm({
             //   min: { value: 0, message: "Duration cannot be negative" },
             // }}
             />
+            {runbookStatus === "READY" ? (
+              <>
+                <FormInputSelectV2
+                  control={control}
+                  name="dependencyType"
+                  label="Dependency Type"
+                  menus={dependencyTypeOptions}
+                  noColon
+                />
 
-            <FormInputSelectV2
-              control={control}
-              name="dependencyType"
-              label="Dependency Type"
-              menus={dependencyTypeOptions}
-              noColon
-            />
-
-            {dependencyType && normalizeDependencyType(dependencyType) !== "NO DEPENDENCY" ? (
-              <Controller
-                control={control}
-                name="dependencyTaskId"
-                rules={{
-                  validate: (val: any) =>
-                    dependencyType && normalizeDependencyType(dependencyType) !== "NO DEPENDENCY"
-                      ? !!val || "Please select dependency task"
-                      : true,
-                }}
-                render={({ field, fieldState }) => (
-                  <Box sx={{ mb: 2 }}>
-                    <FormControl fullWidth size="small" error={!!fieldState.error}>
-                      <InputLabel id="dependency-task-select-label">
-                        Dependent Task *
-                      </InputLabel>
-                      <Select
-                        labelId="dependency-task-select-label"
-                        label="Dependent Task *"
-                        value={field.value || ""}
-                        onChange={(e) => field.onChange(e.target.value)}
-                      >
-                        <MenuItem value="" disabled>
-                          {dependencyTasks.length
-                            ? "Select dependency task"
-                            : "No tasks in this stage"}
-                        </MenuItem>
-                        {dependencyTasks.map((t) => (
-                          <MenuItem key={t.taskId} value={String(t.taskId)}>
-                            {t.taskName
-                              ? `${t.taskName}`
-                              : String(t.taskId)}
-                          </MenuItem>
-                        ))}
-                      </Select>
-                      {fieldState.error?.message ? (
-                        <FormHelperText>{fieldState.error.message}</FormHelperText>
-                      ) : null}
-                    </FormControl>
-                  </Box>
-                )}
-              />
+                {dependencyType && normalizeDependencyType(dependencyType) !== "NO DEPENDENCY" ? (
+                  <Controller
+                    control={control}
+                    name="dependencyTaskId"
+                    rules={{
+                      validate: (val: any) =>
+                        dependencyType && normalizeDependencyType(dependencyType) !== "NO DEPENDENCY"
+                          ? !!val || "Please select dependency task"
+                          : true,
+                    }}
+                    render={({ field, fieldState }) => (
+                      <Box sx={{ mb: 2 }}>
+                        <FormControl fullWidth size="small" error={!!fieldState.error}>
+                          <InputLabel id="dependency-task-select-label">
+                            Dependent Task *
+                          </InputLabel>
+                          <Select
+                            labelId="dependency-task-select-label"
+                            label="Dependent Task *"
+                            value={field.value || ""}
+                            onChange={(e) => field.onChange(e.target.value)}
+                          >
+                            <MenuItem value="" disabled>
+                              {dependencyTasks.length
+                                ? "Select dependency task"
+                                : "No tasks in this stage"}
+                            </MenuItem>
+                            {dependencyTasks.map((t) => (
+                              <MenuItem key={t.taskId} value={String(t.taskId)}>
+                                {t.taskName ? `${t.taskName}` : String(t.taskId)}
+                              </MenuItem>
+                            ))}
+                          </Select>
+                          {fieldState.error?.message && (
+                            <FormHelperText>{fieldState.error.message}</FormHelperText>
+                          )}
+                        </FormControl>
+                      </Box>
+                    )}
+                  />
+                ) : null}
+                 <FormInputSelectV2
+                    control={control}
+                    name="assignedTo"
+                    label="Assigned To"
+                    noColon
+                    menus={assignedToMenu}
+                  />
+              </>
             ) : null}
+
+
+           
                {/* {isReady  && (
           <> */}
-            <FormInputSelectV2
-              control={control}
-              name="assignedTo"
-              label="Assigned To"
-              noColon
-              menus={assignedToMenu}
-            />
+           
              
             <Divider sx={{pt:2}}/>
             <Box sx={{pt:2,pb:2}}>
@@ -544,6 +555,13 @@ export default function RunbookAddTaskForm({
           </Typography>
         </CommonFormModal>
       </Box>
+      {/* <NotificationAppSnackbar
+        openSnackbar={snack.open}
+        onClose={closeSnack}
+        messageSnackBar={snack.message}
+        backgroundcolor={snack.isSuccess ? "#2e7d32" : "#d32f2f"}
+        icon={snack.isSuccess ? CheckCircleOutlineIcon : CancelIcon}
+      /> */}
     </Box>
   );
 }
