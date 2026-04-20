@@ -278,11 +278,7 @@ export default function RunbookAddTaskForm({
 
         const success=await onPutTasks?.(TaskDetails.taskId, editPayload);
         if(success){onClose();}
-        const success=await onPutTasks?.(TaskDetails.taskId, editPayload);
-        if(success){onClose();}
       } else {
-        const success=await onPostTasks?.(payload);
-        if(success){onClose();}
         const success=await onPostTasks?.(payload);
         if(success){onClose();}
       }
@@ -300,9 +296,7 @@ export default function RunbookAddTaskForm({
     try {
       if (TaskDetails?.taskId) {
         const success=await onDeleteTask?.(Number(TaskDetails.taskId));
-        const success=await onDeleteTask?.(Number(TaskDetails.taskId));
         setIsDeleteModalOpen(false);
-        if(success){onClose();}
         if(success){onClose();}
       }
     } catch (error) {
