@@ -1,18 +1,16 @@
-import { Box } from "@mui/material";
+import { Box, LinearProgress, Typography } from "@mui/material";
 import { RunbookStage } from "./runbookStage/RunbookStage";
 import { useParams } from "react-router-dom";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { RunbookHeader } from "../../components/UI/RunbookHeader";
 import { useNavigate } from "react-router-dom";
 import RunbookAddStage from "./RunbookAddStageForm";
 import NotificationAppSnackbar from "../../components/UI/NotificationAppSnackbar";
 import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
 import CancelIcon from "@mui/icons-material/Cancel";
-import {
-  getRunbookDetailsById,
-  scheduleUpcomingRunbook,
-} from "../../services/runbook";
-import { useRunbookStore,scheduleRunbook } from "../../store/runbookStore";
+import { getRunbookDetailsById, scheduleUpcomingRunbook } from "../../services/runbook";
+import RunbookProgressBar from "../../components/UI/RunbookProgressBar";
+import { useRunbookStore, scheduleRunbook } from "../../store/runbookStore";
 import { useSimulationStore } from "../../store/simulateStore";
 
 interface Snack {
@@ -23,7 +21,7 @@ interface Snack {
 
 export const RunbookDetails = () => {
   const [data, setData] = useState<any>(null);
-  const [runbookStatus,setRunbookStatus]=useState()
+  const [runbookStatus, setRunbookStatus] = useState()
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { resetStartSimulate } = useSimulationStore()
@@ -56,11 +54,15 @@ export const RunbookDetails = () => {
     setRunbookIds,
     fetchTasks,
     fetchGates,
-    snack,closeSnack
   } = useRunbookStore();
   //runbook Schedule
   const handleSchedule = async (payload: any) => {
-     await scheduleRunbook(payload);
+    try {
+      await scheduleUpcomingRunbook(payload);
+      setSnack("Schedule Runbook successfully!", true);
+    } catch (error) {
+      console.error("Failed to fetch users:", error);
+    }
   };
 
   useEffect(() => {
@@ -81,6 +83,26 @@ export const RunbookDetails = () => {
     runbookDetails();
   }, [id]);
 
+  const { tasks, setSnack, snack, closeSnack } = useRunbookStore();
+
+  const readiness = useMemo(() => {
+  if (!tasks?.length) return 0;
+  const totalTasks = tasks.length;
+
+  const completed = tasks.filter((t: any) => {
+    if (!t.simFeedback) return false;
+    const lines = t.simFeedback.split("\n");
+
+    return lines.every((line: string) => {
+      const parts = line.split(" — ");
+      const answer = parts.slice(1).join(" — ").trim();
+      return answer === "YES";
+    });
+  }).length;
+
+  return Math.round((completed / totalTasks) * 100);
+}, [tasks]);
+
   return (
     <>
       {data && users && (
@@ -93,6 +115,19 @@ export const RunbookDetails = () => {
           scheduleRunbook={handleSchedule}
           isSimulating={data.isSimulating}
         />
+      )}
+
+      {runbookStatus === "READY" && (
+        <Box sx={{ px: 2, pt: 2 }}>
+          <Typography variant="body2"
+            sx={{ mb: 1, fontWeight: 600, color: "#262626" }}
+          >
+            Simulation Progress : {" "}
+            <Box component="span" sx={{ display: "inline-flex", ml: 1 }}>
+              <RunbookProgressBar value={readiness} />
+            </Box>
+          </Typography>
+        </Box>
       )}
 
       <Box>
@@ -115,7 +150,7 @@ export const RunbookDetails = () => {
 
         <RunbookAddStage IsEdit={false} IsmodelOpen={false} />
       </Box>
-       <NotificationAppSnackbar
+      <NotificationAppSnackbar
         openSnackbar={snack.open}
         onClose={closeSnack}
         messageSnackBar={snack.message}

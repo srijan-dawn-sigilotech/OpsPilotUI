@@ -96,13 +96,13 @@ const CommonFormModal: React.FC<CommonFormModalProps> = ({
         <>
           <Divider />
           <DialogActions sx={{ px: 2, py: 1.5 }}>
-            <Button
+            {cancelText && <Button
               onClick={onClose}
               disabled={isLoading}
               variant="outlined"
             >
               {cancelText}
-            </Button>
+            </Button>}
 
             {onSubmit && (
               <Button

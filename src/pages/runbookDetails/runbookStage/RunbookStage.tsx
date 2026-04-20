@@ -235,6 +235,7 @@ export const RunbookStage = ({
                 key={index}
                 index={index}
                 task={task}
+                simStatus={task?.simStatus}
                 runbookStatus={runbookStatus}
                 startIcon={<ViewCompactIcon sx={{fontSize:15, marginRight:2}}/>}
                 users={users||[]}
@@ -272,6 +273,7 @@ export const RunbookStage = ({
                 runbookStatus={runbookStatus}
                 gate={gate}
                 isGate={true}
+                simStatus={gate?.simStatus}
                 startIcon={<CropSquareIcon sx={{ transform: "rotate(45deg)",fontSize:6,marginRight:3,color:"blue",backgroundColor:'#3B82F6'}}/>}
                 onClick={() =>
                   handleOpenDrawer(
