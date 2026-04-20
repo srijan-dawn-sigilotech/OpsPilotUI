@@ -82,7 +82,7 @@ export default function TaskDetailsPage({ task, refresh }: any) {
     const q2 = `Q2: I am the right person for this step — ${answers.ownership}`;
 
     let q3 = `Q3: Can this step be executed in estimated time — `;
-    if (answers.durationType === "YES") q3 += "Yes";
+    if (answers.durationType === "YES") q3 += "YES";
     if (answers.durationType === "FASTER")
       q3 += `No, faster — ${answers.durationValue} min`;
     if (answers.durationType === "LONGER")
