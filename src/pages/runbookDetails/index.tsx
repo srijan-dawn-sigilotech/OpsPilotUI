@@ -10,7 +10,7 @@ import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
 import CancelIcon from "@mui/icons-material/Cancel";
 import { getRunbookDetailsById, scheduleUpcomingRunbook } from "../../services/runbook";
 import RunbookProgressBar from "../../components/UI/RunbookProgressBar";
-import { useRunbookStore, scheduleRunbook } from "../../store/runbookStore";
+import { useRunbookStore } from "../../store/runbookStore";
 import { useSimulationStore } from "../../store/simulateStore";
 
 interface Snack {
@@ -91,7 +91,7 @@ export const RunbookDetails = () => {
 
   const completed = tasks.filter((t: any) => {
     if (!t.simFeedback) return false;
-    const lines = t.simFeedback.split("\n");
+    const lines = t.simFeedback.split("\n").slice(0,3);
 
     return lines.every((line: string) => {
       const parts = line.split(" — ");

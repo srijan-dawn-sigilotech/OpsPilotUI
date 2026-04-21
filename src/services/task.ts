@@ -14,8 +14,8 @@ export const getAllTask = async (runbookId: number) => {
   return await taskApi().get("", { params: { runbookId } });
 }
 
-export const getAllTaskInsideAStage = async (runbookId: number, stageId: number) => {
-  return await taskApi().get("", { params: { runbookId, stageId } });
+export const getDependencyOptions = async (id: number | undefined) => {
+  return await taskApi().get(`${id}/dependency-options`);
 }
 
 export const getTaskDetailsById = async (id: string | number) => {

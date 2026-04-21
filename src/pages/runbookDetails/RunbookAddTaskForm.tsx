@@ -20,8 +20,8 @@ import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
 import CommonFormModal from "../../components/UI/CommonFormModal";
 import { useEffect, useMemo, useState } from "react";
 import { useParams } from "react-router-dom";
-import { getAllTaskInsideAStage, getTaskDetailsById } from "../../services/task";
-import {useRunbookStore } from '../../store/runbookStore';
+import { getDependencyOptions, getTaskDetailsById } from "../../services/task";
+import { useRunbookStore } from '../../store/runbookStore';
 import { useSimulationStore } from "../../store/simulateStore";
 
 export const ROLES = {
@@ -75,8 +75,7 @@ const normalizeDependencyType = (value: any) => {
 type RunbookAddTaskFormProp = {
   onClose: () => void;
   stageId: number;
-  runbookStatus?:string;
-  // onTaskAdded: () => void;
+  runbookStatus?: string;
   IsEdit: boolean;
   TaskDetails?: {
     taskId?: number;
@@ -90,7 +89,6 @@ type RunbookAddTaskFormProp = {
     dependency?: string | null;
     dependencyTaskId?: number | null;
   };
-  
 };
 
 export default function RunbookAddTaskForm({
@@ -101,7 +99,7 @@ export default function RunbookAddTaskForm({
 
   TaskDetails,
 }: RunbookAddTaskFormProp) {
-  const {fetchTasks:onTaskAdded,users,deleteTask:onDeleteTask,createTask:onPostTasks,updateTask:onPutTasks,snack,closeSnack} = useRunbookStore()
+  const { fetchTasks: onTaskAdded, users, deleteTask: onDeleteTask, createTask: onPostTasks, updateTask: onPutTasks, snack, closeSnack } = useRunbookStore()
   const params = useParams();
   const runbookIdFromRoute = Number((params as any)?.runbookId ?? (params as any)?.id);
   const { isStartSimulate } = useSimulationStore();
@@ -119,19 +117,29 @@ export default function RunbookAddTaskForm({
       dependencyTaskId: "",
     },
   })
- 
-  const assignedToMenu = useMemo(() => 
+
+  const assignedToMenu = useMemo(() =>
     users?.map((user: any) => ({
-      label: user.username, 
-      value: String(user.userId),   
+      label: user.username,
+      value: String(user.userId),
     })) || [],
     [users]
   );
 
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
-  const [dependencyTasks, setDependencyTasks] = useState<
-    Array<{ taskId: number; taskName?: string; stageId?: number }>
-  >([]);
+  type Task = {
+    taskId: number;
+    taskName?: string;
+    stageId?: number;
+  };
+
+  const [dependencyTasks, setDependencyTasks] = useState<{
+    acyclic: Task[];
+    cyclic: Task[];
+  }>({
+    acyclic: [],
+    cyclic: [],
+  });
 
   const dependencyType = useWatch({ control, name: "dependencyType" });
 
@@ -155,32 +163,20 @@ export default function RunbookAddTaskForm({
 
   useEffect(() => {
     let isMounted = true;
-
     const fetchStageTasks = async () => {
       if (!Number.isFinite(runbookIdFromRoute)) return;
+
       try {
-        const res = await getAllTaskInsideAStage(runbookIdFromRoute, stageId);
+        const res = await getDependencyOptions(TaskDetails?.taskId);
+        const { acyclic = [], cyclic = [] } = res?.data ?? {};
+        if (!isMounted) return;
 
-        const tasks = (res?.data ?? []) as Array<{
-          taskId: number;
-          taskName?: string;
-          stageId?: number;
-        }>;
-
-        const currentTaskId = Number(TaskDetails?.taskId);
-        const filtered = tasks.filter((t) => {
-          const isSameStage = Number(t.stageId) === Number(stageId);
-          const isCurrentTask =
-            Number.isFinite(currentTaskId) && Number(t.taskId) === currentTaskId;
-          return isSameStage && !isCurrentTask;
-        });
-        if (isMounted) setDependencyTasks(filtered);
-      } catch (error) {
-        if (isMounted) setDependencyTasks([]);
-        console.error(error);
+        setDependencyTasks({ acyclic, cyclic });
+      } catch (err) {
+        if (isMounted) setDependencyTasks({ acyclic: [], cyclic: [] });
+        console.error(err);
       }
     };
-
     fetchStageTasks();
 
     return () => {
@@ -206,7 +202,7 @@ export default function RunbookAddTaskForm({
             (opt) =>
               normalizeDependencyType(opt) === dependencyTypeFromDb
           ) || "";
-       
+
         reset({
           taskId: task.taskId ?? TaskDetails.taskId,
           Name: task.taskName ?? "",
@@ -255,7 +251,7 @@ export default function RunbookAddTaskForm({
       }
 
       if (IsEdit && TaskDetails?.taskId) {
-        
+
         const editPayload: any = {
           taskName: data.Name,
           assignedToId: data.assignedTo ? Number(data.assignedTo) : null,
@@ -276,17 +272,13 @@ export default function RunbookAddTaskForm({
         }
         //console.log(editPayload);
 
-        const success=await onPutTasks?.(TaskDetails.taskId, editPayload);
-        if(success){onClose();}
+        const success = await onPutTasks?.(TaskDetails.taskId, editPayload);
+        if (success) { onClose(); }
       } else {
-        const success=await onPostTasks?.(payload);
-        if(success){onClose();}
+        const success = await onPostTasks?.(payload);
+        if (success) { onClose(); }
       }
-      
-      
       onTaskAdded();
-      
-      
     } catch (error) {
       console.error(error);
     }
@@ -295,9 +287,9 @@ export default function RunbookAddTaskForm({
   const handleDeleteConfirm = async () => {
     try {
       if (TaskDetails?.taskId) {
-        const success=await onDeleteTask?.(Number(TaskDetails.taskId));
+        const success = await onDeleteTask?.(Number(TaskDetails.taskId));
         setIsDeleteModalOpen(false);
-        if(success){onClose();}
+        if (success) { onClose(); }
       }
     } catch (error) {
       console.error("Failed to delete stage:", error);
@@ -320,14 +312,10 @@ export default function RunbookAddTaskForm({
         <form onSubmit={handleSubmit((data: any) => onSubmitHandler(data))}>
           <Box sx={{
             paddingLeft: 2, paddingRight: 2,
-            /* 1. Set a maximum height (example: 400px or 70vh) */
-          maxHeight: "calc(100vh - 200px)", 
-          /* 2. Enable vertical scrolling */
-          overflowY: "auto", 
-          /* 3. Optional: Smooth scrollbar for cleaner look */
-          '&::-webkit-scrollbar': { width: '6px' },
-          '&::-webkit-scrollbar-thumb': { backgroundColor: '#e0e0e0', borderRadius: '10px' }
-          
+            maxHeight: "calc(100vh - 200px)",
+            overflowY: "auto",
+            '&::-webkit-scrollbar': { width: '6px' },
+            '&::-webkit-scrollbar-thumb': { backgroundColor: '#e0e0e0', borderRadius: '10px' }
           }}>
             <FormInputTextV2
               control={control}
@@ -338,7 +326,7 @@ export default function RunbookAddTaskForm({
               placeholder="Enter step name"
               rules={{ required: "Please enter step name" }}
               required
-              disabled={runbookStatus === "READY" }
+              disabled={runbookStatus === "READY"}
             />
             <InputTextArea
               control={control}
@@ -394,7 +382,7 @@ export default function RunbookAddTaskForm({
             //   min: { value: 0, message: "Duration cannot be negative" },
             // }}
             />
-            {runbookStatus === "READY"  ? (
+            {runbookStatus === "READY" ? (
               <>
                 <FormInputSelectV2
                   control={control}
@@ -429,13 +417,27 @@ export default function RunbookAddTaskForm({
                             onChange={(e) => field.onChange(e.target.value)}
                           >
                             <MenuItem value="" disabled>
-                              {dependencyTasks.length
+                              {dependencyTasks.acyclic.length || dependencyTasks.cyclic.length
                                 ? "Select dependency task"
-                                : "No tasks in this stage"}
+                                : "No tasks available"}
                             </MenuItem>
-                            {dependencyTasks.map((t) => (
+
+                            {/* Acyclic → selectable */}
+                            {dependencyTasks.acyclic.map((t) => (
                               <MenuItem key={t.taskId} value={String(t.taskId)}>
-                                {t.taskName ? `${t.taskName}` : String(t.taskId)}
+                                {t.taskName ?? String(t.taskId)}
+                              </MenuItem>
+                            ))}
+
+                            {/* Cyclic → visible but disabled */}
+                            {dependencyTasks.cyclic.map((t) => (
+                              <MenuItem
+                                key={t.taskId}
+                                value={String(t.taskId)}
+                                disabled
+                                sx={{ opacity: 0.5 }}
+                              >
+                                {t.taskName ?? String(t.taskId)}
                               </MenuItem>
                             ))}
                           </Select>
@@ -447,27 +449,27 @@ export default function RunbookAddTaskForm({
                     )}
                   />
                 ) : null}
-                 <FormInputSelectV2
-                    control={control}
-                    name="assignedTo"
-                    label="Assigned To"
-                    noColon
-                    menus={assignedToMenu}
-                    disabled={isStartSimulate}
-                  />
+                <FormInputSelectV2
+                  control={control}
+                  name="assignedTo"
+                  label="Assigned To"
+                  noColon
+                  menus={assignedToMenu}
+                  disabled={isStartSimulate}
+                />
               </>
             ) : null}
 
 
-           
-               {/* {isReady  && (
+
+            {/* {isReady  && (
           <> */}
-           
-             
-            <Divider sx={{pt:2}}/>
-            <Box sx={{pt:2,pb:2}}>
-            <Typography sx={{ color:'black'}}>Required Output</Typography>
-            <Typography sx={{fontSize:10, color:"grey"}}>Define what the Operator must fill in to complete this step.</Typography>
+
+
+            <Divider sx={{ pt: 2 }} />
+            <Box sx={{ pt: 2, pb: 2 }}>
+              <Typography sx={{ color: 'black' }}>Required Output</Typography>
+              <Typography sx={{ fontSize: 10, color: "grey" }}>Define what the Operator must fill in to complete this step.</Typography>
             </Box>
             <FormInputSelectV2
               control={control}
@@ -476,16 +478,16 @@ export default function RunbookAddTaskForm({
               noColon
               menus={typeMenu}
             />
-              <FormInputTextV2
-            control={control}
-            name="question"
-            type="text"
-            label="Label/Question"
-            noColon
-            placeholder="Enter question"
+            <FormInputTextV2
+              control={control}
+              name="question"
+              type="text"
+              label="Label/Question"
+              noColon
+              placeholder="Enter question"
             // rules={{ required: "Please enter step Description" }}
-            
-          />
+
+            />
             {/* </>
         )} */}
 
@@ -499,10 +501,10 @@ export default function RunbookAddTaskForm({
                 borderTop: 0,
                 boxShadow: "inset 0px 10px 15px -10px rgba(0,0,0,0.1)",
                 height: "10%", // Changed to auto for better responsiveness
-              width: { 
-                xs: '100vw', 
-                sm: 400 
-              },
+                width: {
+                  xs: '100vw',
+                  sm: 400
+                },
 
                 p: 2,
                 //  p: IsEdit?2:3,
