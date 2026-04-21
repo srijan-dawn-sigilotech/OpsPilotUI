@@ -1,5 +1,5 @@
 import * as React from "react";
-import { useState,useEffect } from "react";
+import { useState, useEffect } from "react";
 import {
   Accordion,
   AccordionSummary,
@@ -21,13 +21,9 @@ import CropSquareIcon from "@mui/icons-material/CropSquare";
 import CommonFormModal from "../../../components/UI/CommonFormModal";
 import RunbookAddStage from "../RunbookAddStageForm";
 import RunbookAddGateForm from "../RunbookAddGateForm";
-import {useRunbookStore } from '../../../store/runbookStore';
+import { useRunbookStore } from '../../../store/runbookStore';
 import ViewCompactIcon from '@mui/icons-material/ViewCompact';
 import { getTaskDetailsById } from "../../../services/task";
-import CancelIcon from "@mui/icons-material/Cancel";
-import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
-import NotificationAppSnackbar from "../../../components/UI/NotificationAppSnackbar";
-
 
 type StageModalProp = {
   stageData: {
@@ -35,7 +31,7 @@ type StageModalProp = {
     description: string;
   };
   stageId: number;
-  runbookStatus?:string;
+  runbookStatus?: string;
 };
 
 export const RunbookStage = ({
@@ -43,16 +39,16 @@ export const RunbookStage = ({
   stageData,
   stageId,
 }: StageModalProp) => {
-  
-  const {tasks:taskData, deleteStage, gates:gateData, users } = useRunbookStore()
+
+  const { tasks: taskData, deleteStage, gates: gateData, users } = useRunbookStore()
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const handleCloseDrawer = () => setIsDrawerOpen(false);
   const [drawerContent, setDrawerContent] = useState<React.ReactNode>(null);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
-  const [countLength,setCountLength] = useState({taskDataLen:0,gateDataLen:0})
+  const [countLength, setCountLength] = useState({ taskDataLen: 0, gateDataLen: 0 })
 
-     
+
   const handleOpenDrawer = (content: React.ReactNode) => {
     setDrawerContent(content);
     setIsDrawerOpen(true);
@@ -61,59 +57,60 @@ export const RunbookStage = ({
     await deleteStage(stageId);
     setIsDeleteModalOpen(false);
   };
-  useEffect(()=>{
-    const lengthTaskData=taskData.filter((task) => task.stageId === stageId).length;
-    const lengthGateData=gateData.filter((gate) => gate.stageId === stageId).length;
-    setCountLength({taskDataLen:lengthTaskData,gateDataLen:lengthGateData})
-  },[stageId,taskData,gateData]);
+  useEffect(() => {
+    const lengthTaskData = taskData.filter((task) => task.stageId === stageId).length;
+    const lengthGateData = gateData.filter((gate) => gate.stageId === stageId).length;
+    setCountLength({ taskDataLen: lengthTaskData, gateDataLen: lengthGateData })
+  }, [stageId, taskData, gateData]);
 
- 
 
-  const actions = [
-    {
-      label: "Step",
-      icon: <AddIcon />,
-      onClick: () =>
-        handleOpenDrawer(
-          <Box sx={{ display: "flex", flexDirection: "column", gap: 2, p: 0 }}>
-            <RunbookAddTaskForm
-              onClose={handleCloseDrawer}
-              stageId={stageId}
-              IsEdit={false}
-            />
-          </Box>,
+  const isDraft = runbookStatus === "DRAFT";
+  const actions = isDraft
+    ? [
+      {
+        label: "Step",
+        icon: <AddIcon />,
+        onClick: () =>
+          handleOpenDrawer(
+            <Box sx={{ display: "flex", flexDirection: "column", gap: 2, p: 0 }}>
+              <RunbookAddTaskForm
+                onClose={handleCloseDrawer}
+                stageId={stageId}
+                IsEdit={false}
+              />
+            </Box>
+          ),
+      },
+      {
+        label: "Gate",
+        icon: (
+          <CropSquareIcon sx={{ transform: "rotate(45deg)", fontSize: "10px" }} />
         ),
-    },
-    {
-      label: "Gate",
-      icon: (
-        <CropSquareIcon sx={{ transform: "rotate(45deg)", fontSize: "10px" }} />
-      ),
-      onClick: () => 
-        handleOpenDrawer(
-          <Box sx={{ display: "flex", flexDirection: "column", gap: 2, p: 0 }}>
-            <RunbookAddGateForm
-              onClose={handleCloseDrawer}
-              stageId={stageId}
-              // onTaskAdded={fetchTasks}
-              IsEdit={false}    
-            />
-          </Box>,
-        ),
-    },
-    {
-      label: "Edit",
-      isIconOnly: true,
-      icon: <EditOutlinedIcon sx={{ fontSize: 18 }} />,
-      onClick: () => setIsEditing(true),
-    },
-    {
-      label: "Delete",
-      isIconOnly: true,
-      icon: <DeleteOutlineIcon sx={{ fontSize: 18, color: "#df5353" }} />,
-      onClick: () => setIsDeleteModalOpen(true),
-    },
-  ];
+        onClick: () =>
+          handleOpenDrawer(
+            <Box sx={{ display: "flex", flexDirection: "column", gap: 2, p: 0 }}>
+              <RunbookAddGateForm
+                onClose={handleCloseDrawer}
+                stageId={stageId}
+                IsEdit={false}
+              />
+            </Box>
+          ),
+      },
+      {
+        label: "Edit",
+        isIconOnly: true,
+        icon: <EditOutlinedIcon sx={{ fontSize: 18 }} />,
+        onClick: () => setIsEditing(true),
+      },
+      {
+        label: "Delete",
+        isIconOnly: true,
+        icon: <DeleteOutlineIcon sx={{ fontSize: 18, color: "#df5353" }} />,
+        onClick: () => setIsDeleteModalOpen(true),
+      },
+    ]
+    : [];
 
   return (
     <Box sx={{ border: 0, p: 2, backgroundColor: "transparent" }}>
@@ -129,7 +126,7 @@ export const RunbookStage = ({
         {isEditing ? (
           <Box sx={{ p: 2, bgcolor: "action.hover" }}>
             <RunbookAddStage
-              
+
               stageId={stageId}
               initialData={{
                 title: stageData.title,
@@ -137,7 +134,7 @@ export const RunbookStage = ({
               }}
               IsEdit={true}
               IsmodelOpen={true}
-              
+
               onClose={() => setIsEditing(false)}
             />
           </Box>
@@ -162,7 +159,7 @@ export const RunbookStage = ({
                 {stageData.title}
               </Typography>
               <Typography variant="caption" sx={{ ml: 1, color: "#8c8c8c" }}>
-               {countLength.taskDataLen+countLength.gateDataLen}
+                {countLength.taskDataLen + countLength.gateDataLen}
                 steps
               </Typography>
             </Box>
@@ -213,7 +210,7 @@ export const RunbookStage = ({
               )}
             </Box>
 
-            <Box
+            {isDraft && <Box
               sx={{ display: { xs: "inline", lg: "none" } }}
               onClick={(e) => e.stopPropagation()}
             >
@@ -223,7 +220,7 @@ export const RunbookStage = ({
                   onClick,
                 }))}
               />
-            </Box>
+            </Box> }
           </AccordionSummary>
         )}
 
@@ -237,8 +234,8 @@ export const RunbookStage = ({
                 task={task}
                 simStatus={task?.simStatus}
                 runbookStatus={runbookStatus}
-                startIcon={<ViewCompactIcon sx={{fontSize:15, marginRight:2}}/>}
-                users={users||[]}
+                startIcon={<ViewCompactIcon sx={{ fontSize: 15, marginRight: 2 }} />}
+                users={users || []}
                 isFeedback={task?.simFeedback}
                 onClick={() =>
                   handleOpenDrawer(
@@ -255,26 +252,26 @@ export const RunbookStage = ({
                         runbookStatus={runbookStatus}
                         stageId={stageId}
                         IsEdit={true}
-                        TaskDetails = {task as any}
+                        TaskDetails={task as any}
                       />
                     </Box>,
                   )
                 }
-                onIconClick={()=>getTaskDetailsById(task?.taskId)}
+                onIconClick={() => getTaskDetailsById(task?.taskId)}
               />
             ))}
           {gateData
             .filter((gate) => gate.stageId === stageId)
-            .map((gate, index) => 
-              (
+            .map((gate, index) =>
+            (
               <RunbookTask
                 key={index}
-                index={countLength.taskDataLen+index}
+                index={countLength.taskDataLen + index}
                 runbookStatus={runbookStatus}
                 gate={gate}
                 isGate={true}
                 simStatus={gate?.simStatus}
-                startIcon={<CropSquareIcon sx={{ transform: "rotate(45deg)",fontSize:6,marginRight:3,color:"blue",backgroundColor:'#3B82F6'}}/>}
+                startIcon={<CropSquareIcon sx={{ transform: "rotate(45deg)", fontSize: 6, marginRight: 3, color: "blue", backgroundColor: '#3B82F6' }} />}
                 onClick={() =>
                   handleOpenDrawer(
                     <Box
@@ -282,7 +279,7 @@ export const RunbookStage = ({
                         display: "flex",
                         flexDirection: "column",
                         gap: 2,
-                      
+
                         p: 0,
                       }}
                     >
@@ -315,8 +312,8 @@ export const RunbookStage = ({
           Are you sure you want to delete the stage{" "}
           <strong>"{stageData.title}"</strong>?
           <Typography variant="body2" sx={{ mt: 1, color: "#8c8c8c" }}>
-          This action will permanently delete all <strong>{taskData.filter((task) => task.stageId === stageId).length} steps</strong> within this stage. This cannot be undone.
-        </Typography>
+            This action will permanently delete all <strong>{taskData.filter((task) => task.stageId === stageId).length} steps</strong> within this stage. This cannot be undone.
+          </Typography>
         </Typography>
       </CommonFormModal>
       {/* 5. Right-Side Drawer */}
@@ -324,7 +321,7 @@ export const RunbookStage = ({
         {drawerContent}
       </RunbookDrawer>
 
-       {/* <NotificationAppSnackbar
+      {/* <NotificationAppSnackbar
         key={snack.message} // Prevents animation reset
         openSnackbar={snack.open}
         onClose={closeSnack}

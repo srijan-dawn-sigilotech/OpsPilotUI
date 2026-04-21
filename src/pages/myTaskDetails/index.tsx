@@ -25,10 +25,9 @@ export const MyTaskDetails = () => {
   const [users, setUsers] = useState<User[]>([]);
   const [runbookData, setRunbookData] = useState<Runbook | null>(null);
   const [meUserId, setMeUserId] = useState<number | null>(null);
- // const [allTask, setAllTask] = useState<any[]>([]);
+  // const [allTask, setAllTask] = useState<any[]>([]);
   const [searchParams] = useSearchParams();
   const isSimulation = searchParams.get("simulate") === "true";
-   
   const navigate = useNavigate();
 
   const fetchUsers = async () => {
@@ -74,8 +73,8 @@ export const MyTaskDetails = () => {
 
         setData(stages);
         setRunbookData(response.data);
-        
-       // setAllTask(response.data.tasks);
+
+        // setAllTask(response.data.tasks);
 
         fetchUsers();
       } catch (error) {
@@ -96,12 +95,16 @@ export const MyTaskDetails = () => {
           onBack={() => navigate(-1)}
           isSimulation={isSimulation}
         />
-      )} 
-      <Box> 
-        {data.map((item) => {
-          return (
-            <>
-              <Box>
+      )}
+      <Box>
+        {data.filter((item) => {
+            const taskCount = item.tasks?.length ?? 0;
+            const gateCount = item.gates?.length ?? 0;
+            return taskCount > 0 || gateCount > 0;
+          })
+          .map((item) => {
+            return (
+              <Box key={item.stageId}>
                 <MyTaskStage
                   stageData={{
                     title: item.stageName,
@@ -115,9 +118,8 @@ export const MyTaskDetails = () => {
                   isSimulation={isSimulation}
                 />
               </Box>
-            </>
-          );
-        })}
+            );
+          })}
       </Box>
     </>
   );

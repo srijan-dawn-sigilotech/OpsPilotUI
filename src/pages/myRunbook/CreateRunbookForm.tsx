@@ -1,4 +1,4 @@
-import { FormInputDate, FormInputTextV2 } from "../../components/UI/InputFields";
+import { FormInputTextV2 } from "../../components/UI/InputFields";
 import type { Control } from "react-hook-form";
 import CommonFormModal from "../../components/UI/CommonFormModal";
 import { Grid } from "@mui/material";
@@ -20,7 +20,7 @@ export default function CreateRunbook({
   control,
   isLoading
 }: Props) {
-  
+
   return (
     <CommonFormModal
       open={open}
@@ -30,7 +30,7 @@ export default function CreateRunbook({
       isLoading={isLoading}
     >
       <Grid container spacing={2}>
-        <Grid item size={12}>
+        <Grid size={12}>
           <FormInputTextV2
             control={control}
             name="runbookName"
@@ -43,39 +43,16 @@ export default function CreateRunbook({
           />
         </Grid>
 
-        <Grid item size={12}>
+        <Grid size={12}>
           <FormInputTextV2
             control={control}
             name="runbookDescription"
             type="text"
             label="Runbook Description"
             placeholder="Runbook Description"
-            // rules={{ required: "Please enter runbook description" }}
             noColon
           />
         </Grid>
-        
-
-        <Grid item size={12} >
-          <FormInputDate
-            control={control}
-            name="startDate"
-            label="Start date"
-            // rules={{ required: "Please select start date" }}
-            noColon
-          />
-        </Grid>
-
-        {/* <Grid item xs={12} md={6}>
-          <FormInputDate
-            control={control}
-            name="estimatedEndDate"
-            label="Estimated end date"
-            rules={{ required: "Please select estimated end date" }}
-            required
-            noColon
-          />
-        </Grid>  */}
       </Grid>
     </CommonFormModal>
   );
