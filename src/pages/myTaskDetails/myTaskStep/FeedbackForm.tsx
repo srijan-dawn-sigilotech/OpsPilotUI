@@ -309,7 +309,7 @@ export default function TaskDetailsPage({ task, refresh }: any) {
               <MotionBox key="s3">
                 <Typography mb={1}>Do you want to give any additional feedback ?</Typography>
                 <InputTextArea
-                  label="Feedback"
+                  placeholder="Feedback"
                   rows={3}
                   value={feedback}
                   onChange={(e) => setFeedback(e.target.value)}
