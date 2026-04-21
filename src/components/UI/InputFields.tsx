@@ -87,54 +87,78 @@ export  function InputTextField  ({
   );
 };
 
-type InputTextAreaProps<T extends FieldValues> = {
-  label: string;
-  value?: string;
-  placeholder?: string;
-  rows?: number;
-  onChange?: (e: React.ChangeEvent<HTMLInputElement>) => void;
-  disabled?: boolean;
-
-  // ✅ Added
-  name?: Path<T>;
-  control?: Control<T>;
-};
-
-export function InputTextArea<T extends FieldValues>({
-  label,
-  value,
-  placeholder,
-  rows = 3,
-  onChange,
-  disabled,
+export function InputTextArea({
+  id,
   name,
   control,
-}: InputTextAreaProps<T>) {
+  rules,
+  label,
+  defaultLabel,
+  required,
+  errorMsg = "",
+  noColon = false,
+  bold = false,
+  disabledFn,
+  isHidden,
+  value,
+  onChange,
+  placeholder,
+  rows = 3,
+  disabled,
+}: any) {
+  const fieldName = id ?? name ?? "field";
 
-  const controller = name && control
-    ? useController({ name, control })
-    : null;
+  const controller =
+    name && control
+      ? useController({
+          name: fieldName,
+          control,
+          rules,
+        })
+      : null;
 
   const field = controller?.field;
+  const error = controller?.fieldState?.error;
+  const invalid = !!controller?.fieldState?.invalid;
+
+  if (isHidden) return null;
+
+  const isDisabled =
+    disabled || (disabledFn && disabledFn(fieldName));
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    field?.onChange?.(e);
+    onChange?.(e);
+  };
 
   return (
-    <TextField
-      fullWidth
+    <FormInput
+      id={id}
+      name={field?.name || fieldName}
       label={label}
-      value={field ? field.value ?? "" : value}
-      placeholder={placeholder}
-      margin="normal"
-      multiline
-      rows={rows}
-      onChange={field ? field.onChange : onChange}
-      inputRef={field?.ref}
-      disabled={disabled}
-      sx={{
-        "& textarea::placeholder": {
-          fontSize: "13px",
-        },
-      }}
-    />
+      defaultLabel={defaultLabel}
+      error={invalid}
+      errorMsg={errorMsg || error?.message}
+      required={required}
+      noColon={noColon}
+      bold={bold}
+    >
+      <TextField
+        fullWidth
+        multiline
+        rows={rows}
+        placeholder={placeholder}
+        value={field ? field.value ?? "" : value ?? ""}
+        onChange={handleChange}
+        inputRef={field?.ref}
+        disabled={isDisabled}
+        sx={{
+          "& textarea::placeholder": {
+            fontSize: "16px",
+          },
+        }}
+      />
+    </FormInput>
   );
 }
 

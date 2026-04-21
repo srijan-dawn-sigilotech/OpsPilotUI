@@ -20,13 +20,19 @@ import {
   deleteGateById,
 } from "../services/gate";
 
-import { getUsersByCompanyId } from "../services/user";
+import { getCommanderRegister, getUsersByCompanyId } from "../services/user";
 import { meService } from "../services/login";
 import type { Role } from "../constants/roles";
 import { getRunbookDetailsById, scheduleUpcomingRunbook } from "../services/runbook";
 
 type RunbookStatus = "ACTIVE" | "COMPLETED" | "DRAFT" | "READY" | "UPCOMING";
 interface Users {
+  userId: number;
+  email: string;
+  username: string;
+  roleName: Role;
+}
+interface Commander {
   userId: number;
   email: string;
   username: string;
@@ -129,6 +135,7 @@ interface UpdateGatePayload extends CreateGatePayload {
 // 1. Define specific types for your data (replace 'any' with your actual interfaces if available)
 interface RunbookStore {
   users: Users[];
+  commander:Commander[];
   stages: Stages[];
   tasks: Tasks[];
   gates: Gates[];
@@ -142,6 +149,7 @@ interface RunbookStore {
 
   // User Actions
   fetchUsers: () => Promise<void>;
+  fetchCommender: () => Promise<void>;
   //Runbook fetch
   fetchRunbookDetails: (id: number) => Promise<void>;
 
@@ -172,6 +180,7 @@ interface RunbookStore {
 // 2. Implementation
 export const useRunbookStore = create<RunbookStore>((set, get) => ({
   users: [],
+  commander:[],
   stages: [],
   tasks: [],
   gates: [],
@@ -191,6 +200,14 @@ export const useRunbookStore = create<RunbookStore>((set, get) => ({
       console.error("Failed to fetch users:", error);
     }
   },
+  fetchCommender: async () => {
+    try {
+      const commanderRes = await getCommanderRegister();
+      set({ commander: commanderRes.data });
+    } catch (error) {
+      console.error("Failed to fetch commander:", error);
+    }
+  },
 
   //-----------------Runbook----------------
    fetchRunbookDetails: async (id: number) => {
@@ -204,7 +221,7 @@ export const useRunbookStore = create<RunbookStore>((set, get) => ({
         fetchStages(),
         fetchTasks(),
         fetchGates(),
-        fetchUsers(),
+        fetchUsers()
       ]);
     } catch (error) {
       console.error("Failed to fetch runbook details:", error);

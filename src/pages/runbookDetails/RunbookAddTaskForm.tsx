@@ -20,7 +20,7 @@ import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
 import CommonFormModal from "../../components/UI/CommonFormModal";
 import { useEffect, useMemo, useState } from "react";
 import { useParams } from "react-router-dom";
-import { getDependencyOptions, getTaskDetailsById } from "../../services/task";
+import { getAllTasksInsideAStage, getDependencyOptions, getTaskDetailsById } from "../../services/task";
 import { useRunbookStore } from '../../store/runbookStore';
 import { useSimulationStore } from "../../store/simulateStore";
 
@@ -163,14 +163,27 @@ export default function RunbookAddTaskForm({
 
   useEffect(() => {
     let isMounted = true;
+
     const fetchStageTasks = async () => {
       if (!Number.isFinite(runbookIdFromRoute)) return;
 
       try {
-        const res = await getDependencyOptions(TaskDetails?.taskId);
-        const { acyclic = [], cyclic = [] } = res?.data ?? {};
-        if (!isMounted) return;
+        let acyclic: Task[] = [];
+        let cyclic: Task[] = [];
 
+        if (IsEdit) {
+          const res = await getDependencyOptions(TaskDetails?.taskId);
+          ({ acyclic =[], cyclic =[] } = res?.data ?? {});
+        } else {
+          const res = await getAllTasksInsideAStage(runbookIdFromRoute, stageId);
+          const tasks = res?.data ?? [];
+
+          // In create mode → all are selectable (no cycle concern)
+          acyclic = tasks;
+          cyclic = [];
+        }
+
+        if (!isMounted) return;
         setDependencyTasks({ acyclic, cyclic });
       } catch (err) {
         if (isMounted) setDependencyTasks({ acyclic: [], cyclic: [] });
@@ -182,7 +195,7 @@ export default function RunbookAddTaskForm({
     return () => {
       isMounted = false;
     };
-  }, [runbookIdFromRoute, stageId, TaskDetails?.taskId]);
+  }, [runbookIdFromRoute, stageId, TaskDetails?.taskId, IsEdit]);
 
   useEffect(() => {
     let isMounted = true;
@@ -334,6 +347,7 @@ export default function RunbookAddTaskForm({
               label="Description"
               placeholder="Enter step Description"
               rows={3}
+              noColon
               disabled={runbookStatus === "READY"}
             />
             {/* <FormInputTextV2
@@ -382,82 +396,83 @@ export default function RunbookAddTaskForm({
             //   min: { value: 0, message: "Duration cannot be negative" },
             // }}
             />
-            {runbookStatus === "READY" ? (
-              <>
-                <FormInputSelectV2
-                  control={control}
-                  name="dependencyType"
-                  label="Dependency Type"
-                  menus={dependencyTypeOptions}
-                  noColon
-                  disabled={isStartSimulate}
-                />
 
-                {dependencyType && normalizeDependencyType(dependencyType) !== "NO DEPENDENCY" ? (
-                  <Controller
-                    control={control}
-                    name="dependencyTaskId"
-                    rules={{
-                      validate: (val: any) =>
-                        dependencyType && normalizeDependencyType(dependencyType) !== "NO DEPENDENCY"
-                          ? !!val || "Please select dependency task"
-                          : true,
-                    }}
-                    disabled={isStartSimulate}
-                    render={({ field, fieldState }) => (
-                      <Box sx={{ mb: 2 }}>
-                        <FormControl fullWidth size="small" error={!!fieldState.error}>
-                          <InputLabel id="dependency-task-select-label">
-                            Dependent Task *
-                          </InputLabel>
-                          <Select
-                            labelId="dependency-task-select-label"
-                            label="Dependent Task *"
-                            value={field.value || ""}
-                            onChange={(e) => field.onChange(e.target.value)}
+
+            <FormInputSelectV2
+              control={control}
+              name="dependencyType"
+              label="Dependency Type"
+              menus={dependencyTypeOptions}
+              noColon
+              disabled={runbookStatus === "READY"}
+            />
+
+            {dependencyType && normalizeDependencyType(dependencyType) !== "NO DEPENDENCY" ? (
+              <Controller
+                control={control}
+                name="dependencyTaskId"
+                rules={{
+                  validate: (val: any) =>
+                    dependencyType && normalizeDependencyType(dependencyType) !== "NO DEPENDENCY"
+                      ? !!val || "Please select dependency task"
+                      : true,
+                }}
+                disabled={isStartSimulate}
+                render={({ field, fieldState }) => (
+                  <Box sx={{ mb: 2 }}>
+                    <FormControl fullWidth size="small" error={!!fieldState.error}>
+                      <InputLabel id="dependency-task-select-label">
+                        Dependent Task *
+                      </InputLabel>
+                      <Select
+                        labelId="dependency-task-select-label"
+                        label="Dependent Task *"
+                        value={field.value || ""}
+                        onChange={(e) => field.onChange(e.target.value)}
+                        disabled={runbookStatus === "READY"}
+                      >
+                        <MenuItem value="" disabled>
+                          {dependencyTasks.acyclic.length || dependencyTasks.cyclic.length
+                            ? "Select dependency task"
+                            : "No tasks available"}
+                        </MenuItem>
+
+                        {/* Acyclic → selectable */}
+                        {dependencyTasks.acyclic.map((t) => (
+                          <MenuItem key={t.taskId} value={String(t.taskId)}>
+                            {t.taskName ?? String(t.taskId)}
+                          </MenuItem>
+                        ))}
+
+                        {/* Cyclic → visible but disabled */}
+                        {dependencyTasks.cyclic.map((t) => (
+                          <MenuItem
+                            key={t.taskId}
+                            value={String(t.taskId)}
+                            disabled
+                            sx={{ opacity: 0.5 }}
                           >
-                            <MenuItem value="" disabled>
-                              {dependencyTasks.acyclic.length || dependencyTasks.cyclic.length
-                                ? "Select dependency task"
-                                : "No tasks available"}
-                            </MenuItem>
-
-                            {/* Acyclic → selectable */}
-                            {dependencyTasks.acyclic.map((t) => (
-                              <MenuItem key={t.taskId} value={String(t.taskId)}>
-                                {t.taskName ?? String(t.taskId)}
-                              </MenuItem>
-                            ))}
-
-                            {/* Cyclic → visible but disabled */}
-                            {dependencyTasks.cyclic.map((t) => (
-                              <MenuItem
-                                key={t.taskId}
-                                value={String(t.taskId)}
-                                disabled
-                                sx={{ opacity: 0.5 }}
-                              >
-                                {t.taskName ?? String(t.taskId)}
-                              </MenuItem>
-                            ))}
-                          </Select>
-                          {fieldState.error?.message && (
-                            <FormHelperText>{fieldState.error.message}</FormHelperText>
-                          )}
-                        </FormControl>
-                      </Box>
-                    )}
-                  />
-                ) : null}
-                <FormInputSelectV2
-                  control={control}
-                  name="assignedTo"
-                  label="Assigned To"
-                  noColon
-                  menus={assignedToMenu}
-                  disabled={isStartSimulate}
-                />
-              </>
+                            {t.taskName ?? String(t.taskId)}
+                          </MenuItem>
+                        ))}
+                      </Select>
+                      {fieldState.error?.message && (
+                        <FormHelperText>{fieldState.error.message}</FormHelperText>
+                      )}
+                    </FormControl>
+                  </Box>
+                )}
+              />
+            ) : null}
+            {runbookStatus === "READY" ? (
+              <FormInputSelectV2
+                control={control}
+                name="assignedTo"
+                label="Assigned To"
+                noColon
+                menus={assignedToMenu}
+                disabled={isStartSimulate}
+              />
             ) : null}
 
 

@@ -74,7 +74,6 @@ export const RunbookHeader = ({
   const handleSnackClose = () => setSnack((prev) => ({ ...prev, open: false }));
 
   useEffect(()=>{
-    console.log(isSimulation,isSimulating)
     setIsStartSimulate(Boolean(isSimulating))
   },[runbookId])
 

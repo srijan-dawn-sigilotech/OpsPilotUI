@@ -13,3 +13,7 @@ export const getUsersByCompanyId = async (companyId: string) => {
 export const userRegister = async (data: userRegisterType) => {
   return await axiosClient().post("auth/register", data);
 }
+
+export const getCommanderRegister = async () =>{
+  return await axiosClient().get("/users/commanders")
+}

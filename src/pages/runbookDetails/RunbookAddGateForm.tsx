@@ -1,54 +1,73 @@
 import { Box, Button, Divider, Typography } from "@mui/material";
 import {
+  FormInputSelectV2,
   FormInputTextV2,
 } from "../../components/UI/InputFields";
 import { useForm } from "react-hook-form";
 import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
 import CommonFormModal from "../../components/UI/CommonFormModal";
-import { useState } from "react";
+import {  useMemo, useState } from "react";
 import {useRunbookStore } from '../../store/runbookStore';
+import { useSimulationStore } from "../../store/simulateStore";
+
 
 type RunbookAddGateFormProp = {
   onClose: () => void;
   stageId: number;
   IsEdit: boolean;
+  runbookStatus?:string;
   GateDetails?: {
     gateId?: number;
     gateName?: string;
     decisionMaker?: string
+    assignedToId: number | null;
+    simStatus?: string;
+    stageId?: number;
   };
-  
 };
 
 export default function RunbookAddGateForm({
   onClose,
   stageId,
   IsEdit,
+  runbookStatus,
   // onGateAdded,
   GateDetails,
   // onPostGate,
   
   // onDeleteGate
 }: RunbookAddGateFormProp) {
-  const {fetchGates:onGateAdded,createGate:onPostGate,updateGate:onPutGate, runbookId, deleteGate:onDeleteGate} = useRunbookStore()
+  const {fetchGates:onGateAdded,createGate:onPostGate,updateGate:onPutGate, deleteGate:onDeleteGate} = useRunbookStore()
   const { handleSubmit, control } = useForm({
     // 'values' replaces 'defaultValues' for reactive updates
     values: {
       gateId: GateDetails?.gateId,
       Name: GateDetails?.gateName || "",
-      decisionMaker:GateDetails?.decisionMaker||""
+      decisionMaker:GateDetails?.decisionMaker||"",
+      assignedTo: GateDetails?.assignedToId || null, 
     },
   });
- 
+  const {users,commander} = useRunbookStore()
+  const { isStartSimulate } = useSimulationStore();
+  console.log('GateDetails')
+  
+ const assignedToMenu = useMemo(() => 
+    commander?.map((user: any) => ({
+      label: user.username, 
+      value: String(user.userId),   
+    })) || [],
+    [users]
+  );
   
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const onSubmitHandler = async (data: any) => {
-    console.log(data);
+    console.log(data.assignedTo);
     try {
       const payload : any = {
         gateName: data.Name,
         decisionMaker:data.decisionMaker,
-        stageId: stageId
+        stageId: stageId,
+        assignedToId:data.assignedTo
       };
 
       if (IsEdit && GateDetails?.gateId) {
@@ -56,11 +75,12 @@ export default function RunbookAddGateForm({
             gateName: data.Name || "",
             decisionMaker: data.decisionMaker || "", 
             stageId: Number(stageId),
-            assignedToId: 1, 
+            assignedToId: data.assignedTo ?? null, 
             approved: true,
         
             
       };
+      console.log('assignedToId=',  data.assignedTo != null ?data.assignedTo:"")
         const success=await onPutGate?.(GateDetails.gateId,editPayload)
          if(success){
           onGateAdded();
@@ -115,6 +135,7 @@ export default function RunbookAddGateForm({
             placeholder="Enter step name"
             rules={{ required: "Please enter step name" }}
             required
+            disabled={runbookStatus === "READY"}
           />
 
           <FormInputTextV2
@@ -124,9 +145,19 @@ export default function RunbookAddGateForm({
             label="Decision maker (role)"
             noColon
             placeholder="Enter decision maker"
+            disabled={runbookStatus === "READY"}
             // rules={{ required: "Please enter step Description" }}
             
           />
+          {runbookStatus === "READY"  ? (
+          <FormInputSelectV2
+            control={control}
+            name="assignedTo"
+            label="Assigned To"
+            noColon
+            menus={assignedToMenu}
+           disabled={ isStartSimulate}
+          />):""}
 
          
         </Box>

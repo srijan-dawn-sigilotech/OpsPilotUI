@@ -24,10 +24,6 @@ import RunbookAddGateForm from "../RunbookAddGateForm";
 import { useRunbookStore } from '../../../store/runbookStore';
 import ViewCompactIcon from '@mui/icons-material/ViewCompact';
 import { getTaskDetailsById } from "../../../services/task";
-import CancelIcon from "@mui/icons-material/Cancel";
-import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
-import NotificationAppSnackbar from "../../../components/UI/NotificationAppSnackbar";
-
 
 type StageModalProp = {
   stageData: {
@@ -44,7 +40,7 @@ export const RunbookStage = ({
   stageId,
 }: StageModalProp) => {
 
-  const { tasks: taskData, deleteStage, gates: gateData, users, snack, closeSnack } = useRunbookStore()
+  const { tasks: taskData, deleteStage, gates: gateData, users } = useRunbookStore()
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const handleCloseDrawer = () => setIsDrawerOpen(false);
   const [drawerContent, setDrawerContent] = useState<React.ReactNode>(null);
@@ -291,7 +287,8 @@ export const RunbookStage = ({
                         onClose={handleCloseDrawer}
                         stageId={stageId}
                         IsEdit={true}
-                        GateDetails={gate}
+                        GateDetails={gate} 
+                        runbookStatus={runbookStatus}       
                       />
                     </Box>,
                   )
