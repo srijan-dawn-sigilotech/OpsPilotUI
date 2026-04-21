@@ -163,7 +163,6 @@ export default function RunbookAddTaskForm({
 
   useEffect(() => {
     let isMounted = true;
-
     const fetchStageTasks = async () => {
       if (!Number.isFinite(runbookIdFromRoute)) return;
 
