@@ -54,6 +54,7 @@ export const RunbookDetails = () => {
     setRunbookIds,
     fetchTasks,
     fetchGates,
+    fetchCommender
   } = useRunbookStore();
   //runbook Schedule
   const handleSchedule = async (payload: any) => {
@@ -76,6 +77,7 @@ export const RunbookDetails = () => {
         fetchTasks();
         fetchGates();
         fetchUsers();
+        fetchCommender();
       } catch (error) {
         console.error("Failed to fetch runbook details:", error);
       }

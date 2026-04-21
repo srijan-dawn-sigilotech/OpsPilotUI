@@ -101,7 +101,7 @@ export default function RunbookAddTaskForm({
 
   TaskDetails,
 }: RunbookAddTaskFormProp) {
-  const {fetchTasks:onTaskAdded,users,deleteTask:onDeleteTask,createTask:onPostTasks,updateTask:onPutTasks,snack,closeSnack} = useRunbookStore()
+  const {fetchTasks:onTaskAdded,users,deleteTask:onDeleteTask,createTask:onPostTasks,updateTask:onPutTasks} = useRunbookStore()
   const params = useParams();
   const runbookIdFromRoute = Number((params as any)?.runbookId ?? (params as any)?.id);
   const { isStartSimulate } = useSimulationStore();
@@ -278,11 +278,8 @@ export default function RunbookAddTaskForm({
 
         const success=await onPutTasks?.(TaskDetails.taskId, editPayload);
         if(success){onClose();}
-        const success=await onPutTasks?.(TaskDetails.taskId, editPayload);
-        if(success){onClose();}
+       
       } else {
-        const success=await onPostTasks?.(payload);
-        if(success){onClose();}
         const success=await onPostTasks?.(payload);
         if(success){onClose();}
       }
@@ -300,10 +297,10 @@ export default function RunbookAddTaskForm({
     try {
       if (TaskDetails?.taskId) {
         const success=await onDeleteTask?.(Number(TaskDetails.taskId));
-        const success=await onDeleteTask?.(Number(TaskDetails.taskId));
+       
         setIsDeleteModalOpen(false);
         if(success){onClose();}
-        if(success){onClose();}
+       
       }
     } catch (error) {
       console.error("Failed to delete stage:", error);
@@ -400,15 +397,15 @@ export default function RunbookAddTaskForm({
             //   min: { value: 0, message: "Duration cannot be negative" },
             // }}
             />
-            {runbookStatus === "READY"  ? (
-              <>
+            
+              
                 <FormInputSelectV2
                   control={control}
                   name="dependencyType"
                   label="Dependency Type"
                   menus={dependencyTypeOptions}
                   noColon
-                  disabled={isStartSimulate}
+                  disabled={runbookStatus === "READY"}
                 />
 
                 {dependencyType && normalizeDependencyType(dependencyType) !== "NO DEPENDENCY" ? (
@@ -433,6 +430,7 @@ export default function RunbookAddTaskForm({
                             label="Dependent Task *"
                             value={field.value || ""}
                             onChange={(e) => field.onChange(e.target.value)}
+                            disabled={runbookStatus === "READY"}
                           >
                             <MenuItem value="" disabled>
                               {dependencyTasks.length
@@ -453,6 +451,7 @@ export default function RunbookAddTaskForm({
                     )}
                   />
                 ) : null}
+                {runbookStatus === "READY"  ? (
                  <FormInputSelectV2
                     control={control}
                     name="assignedTo"
@@ -461,7 +460,6 @@ export default function RunbookAddTaskForm({
                     menus={assignedToMenu}
                     disabled={isStartSimulate}
                   />
-              </>
             ) : null}
 
 

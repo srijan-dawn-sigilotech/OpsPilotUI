@@ -8,30 +8,42 @@ import CommonFormModal from "../../../components/UI/CommonFormModal";
 import { useEffect, useState } from "react";
 import { useSimulationStore } from "../../../store/simulateStore";
 
-
+type FeedbackItem = {
+  question: string;
+  answer: string;
+};
 export const RunbookTask = ({
   runbookStatus,
   index,
   task,
   gate,
   simStatus,
-  startIcon,
+
   onClick,
   isGate,
 }: any) => {
-  // const isHigh = priority === "High";
-  // const priorityColorMap: Record<
-  //   string,
-  //   { color: string; backgroundColor: string }
-  // > = {
-  //   LOW: { color: "#f58a2a", backgroundColor: "#fff8e1" }, // Red
-  //   MEDIUM: { color: "#f58a2a", backgroundColor: "#fff8e1" }, // Orange
-  //   HIGH: { color: "#c83434", backgroundColor: "#ffebee" }, // Green
-  //   CRITICAL: { color: "#c83434", backgroundColor: "#ffebee" }, // Purple
-  // };
+  
   const { users } = useRunbookStore()
-  const assignedUser = users.find((u: any) => u.userId === task?.assignedToId);
-  const displayName = task?.assignedToId ? assignedUser?.username : task?.department;
+  const getDisplayName = () => {
+  if (isGate) {
+    const user = users.find((u) => u.userId === gate?.assignedToId);
+    return gate?.assignedToId ? user?.username : gate?.decisionMaker;
+  } else {
+    const user = users.find((u) => u.userId === task?.assignedToId);
+    return task?.assignedToId ? user?.username : task?.department;
+  }
+};
+const parsedFeedback: FeedbackItem[] | undefined = task?.simFeedback
+  ?.split("\n")
+  .map((line: string) => {
+    const [question, ...rest] = line.split(" — ");
+    return {
+      question,
+      answer: rest.join(" — "),
+    };
+  });
+
+  //const displayGateName=gate?.assignedToId ? assignedGateUser?.username : gate?.decision
   const [openModel, setOpenModel] = useState(false)
 
   const statusChipSx = (statusName: string) => {
@@ -78,7 +90,7 @@ export const RunbookTask = ({
 
       <Box sx={{ flexGrow: 1, border: 0, display: "flex", padding: 2 }}
         onClick={onClick}>
-        <Box sx={{ display: "flex", justifyContent: "center", alignItems: "center" }}>{startIcon}</Box>
+        {/* <Box sx={{ display: "flex", justifyContent: "center", alignItems: "center" }}>{startIcon}</Box> */}
         {/* Main Content */}
         <Box sx={{ flexGrow: 1, border: 0 }}>
 
@@ -95,7 +107,7 @@ export const RunbookTask = ({
                 }}
               />
               <Typography variant="caption">
-                {!isGate ? displayName : gate?.decisionMaker}
+                {getDisplayName()}
 
               </Typography>
             </Box>
@@ -109,7 +121,7 @@ export const RunbookTask = ({
                   }}
                 />
                 <Typography variant="caption">{task?.duration} min </Typography>
-              </Box> : ""}
+              </Box> : null}
 
           </Stack>
         </Box>
@@ -144,6 +156,33 @@ export const RunbookTask = ({
         cancelText=""
       >
         <Box sx={{ pt: 1 }}>
+          {parsedFeedback?.map((item, i) => (
+            <Typography
+              key={i}
+              sx={{
+                fontSize: "15px",
+                color: "#333",
+                lineHeight: 1.5,
+                display: "block",
+                marginBottom: "8px",
+              }}
+            >
+              <Box component="span" sx={{ fontWeight: 700, color: "#434343" }}>
+                {item.question}
+              </Box>
+
+              <Box
+                component="span"
+                sx={{
+                  fontWeight: 700,
+                  color: item.answer?.includes("NO") ? "red" : "#2e7d32",
+                }}
+              >
+                {item.answer && ` — ${item.answer}`}
+              </Box>
+            </Typography>
+          ))}
+        </Box>        {/* <Box sx={{ pt: 1 }}>
           {task?.simFeedback?.split('\n').map((line: any, i: any) => {
             const parts = line.split(' — ');
             const question = parts[0];
@@ -166,37 +205,8 @@ export const RunbookTask = ({
               </Typography>
             );
           })}
-        </Box>
-        {/* <Box sx={{ pt: 1 }}>
-          {task?.simFeedback?.split('\n').map((line, i) => (
-            <Typography key={i} sx={{fontSize: '16px',
-                  color: '#333',
-                  lineHeight: 1.5,
-                  display: 'block',
-                  marginBottom: '8px',fontWeight:"bold"}}>
-                        {line}
-              </Typography>
-              ))}
-          </Box> */}
+        </Box> */}
       </CommonFormModal>
-
-
-
-      {/* Priority Tag */}
-      {/* <Chip
-        label={priority}
-        size="small"
-        sx={{
-          height: 22,
-          fontSize: "0.7rem",
-          fontWeight: 700,
-          backgroundColor:
-            priorityColorMap[priority]?.backgroundColor || "#fff7e6",
-          color: priorityColorMap[priority]?.color || "#faad14",
-          border: `1px solid ${priorityColorMap[priority]?.color || "#ffe58f"}`,
-          borderRadius: "12px",
-        }}
-      /> */}
     </Box>
   );
 };

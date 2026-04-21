@@ -44,7 +44,7 @@ export const RunbookStage = ({
   stageId,
 }: StageModalProp) => {
   
-  const {tasks:taskData, deleteStage, gates:gateData, users,snack,closeSnack } = useRunbookStore()
+  const {tasks:taskData, deleteStage, gates:gateData, users } = useRunbookStore()
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const handleCloseDrawer = () => setIsDrawerOpen(false);
   const [drawerContent, setDrawerContent] = useState<React.ReactNode>(null);
@@ -290,7 +290,8 @@ export const RunbookStage = ({
                         onClose={handleCloseDrawer}
                         stageId={stageId}
                         IsEdit={true}
-                        GateDetails={gate}        
+                        GateDetails={gate} 
+                        runbookStatus={runbookStatus}       
                       />
                     </Box>,
                   )
