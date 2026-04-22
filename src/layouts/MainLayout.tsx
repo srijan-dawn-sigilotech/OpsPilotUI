@@ -23,9 +23,13 @@ useEffect(() => {
       const newUser = res.data.user;
       setUser(newUser);
 
-      if(user){
+      // if(user){
+      //   const redirectPath = ROLE_REDIRECT[newUser.role as Role];
+      //   navigate(redirectPath);
+      // }
+       if (location.pathname === "/" || location.pathname === "/login") {
         const redirectPath = ROLE_REDIRECT[newUser.role as Role];
-        navigate(redirectPath);
+        navigate(redirectPath, { replace: true });
       }
 
     } catch (error) {
@@ -35,7 +39,7 @@ useEffect(() => {
   };
 
  fetchUser();
-}, [token]);
+}, [token,location.pathname,navigate]);
 
 
   return (

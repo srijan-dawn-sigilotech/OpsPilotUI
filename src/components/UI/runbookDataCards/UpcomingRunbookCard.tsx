@@ -5,6 +5,8 @@ import TrendingFlatIcon from '@mui/icons-material/TrendingFlat';
 import MobileActionMenu from "./MobileActionMenu";
 import { useNavigate } from "react-router-dom";
 import { ROUTES } from "../../../routes/Routes";
+import dayjs from "dayjs";
+
 
 // type UpcomingRunbookCardProp = {
 //   title: string,
@@ -13,7 +15,7 @@ import { ROUTES } from "../../../routes/Routes";
 // }
 const UpcomingRunbookCard = ({ item }: { item: any }) => {
   
-  const { runbookName, runbookDescription, createdAt } = item;
+  const { runbookName, runbookDescription, startDate } = item;
   const navigate = useNavigate();
   const { runbookId } = item;
 
@@ -55,10 +57,7 @@ const UpcomingRunbookCard = ({ item }: { item: any }) => {
 
         <Box sx={{ color: 'gray', marginBottom: 1 }}>
           <Box>{runbookDescription}</Box>
-          <Box>Upcoming: {new Date(createdAt).toLocaleDateString("en-In", {
-            day: "2-digit",
-            month: "short", year: "numeric", hour: "2-digit", minute: "2-digit",
-          })}
+          <Box>Upcoming: {dayjs(startDate).format("MM-DD-YYYY")}
           </Box>
           <Box>Manual Start</Box>
         </Box>
