@@ -3,6 +3,10 @@ import DataCardContainer from "../DataCardContainer"
 import { RunbookButton } from "./RunbookButton"
 import TrendingFlatIcon from '@mui/icons-material/TrendingFlat';
 import MobileActionMenu from "./MobileActionMenu";
+import { useRunbookStore } from "../../../store/runbookStore";
+import { useEffect } from "react";
+import { getRunbookDetailsById } from "../../../services/runbook";
+import dayjs from "dayjs";
 
 
 // type UpcomingRunbookCardProp = {
@@ -12,9 +16,7 @@ import MobileActionMenu from "./MobileActionMenu";
 // }
 const UpcomingRunbookCard = ({ item }: { item: any }) => {
   
-  const { runbookName, runbookDescription, createdAt } = item;
-
-
+  const { runbookName, runbookDescription,startDate } = item;
 
   const actions = [
     {
@@ -62,10 +64,7 @@ const UpcomingRunbookCard = ({ item }: { item: any }) => {
 
         <Box sx={{ color: 'gray', marginBottom: 1 }}>
           <Box>{runbookDescription}</Box>
-          <Box>Upcoming: {new Date(createdAt).toLocaleDateString("en-In", {
-            day: "2-digit",
-            month: "short", year: "numeric", hour: "2-digit", minute: "2-digit",
-          })}
+          <Box>Upcoming: {dayjs(startDate).format("MM-DD-YYYY")}
           </Box>
           <Box>Manual Start</Box>
         </Box>

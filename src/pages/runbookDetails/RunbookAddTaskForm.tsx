@@ -99,7 +99,7 @@ export default function RunbookAddTaskForm({
 
   TaskDetails,
 }: RunbookAddTaskFormProp) {
-  const { fetchTasks: onTaskAdded, users, deleteTask: onDeleteTask, createTask: onPostTasks, updateTask: onPutTasks, snack, closeSnack } = useRunbookStore()
+  const {fetchTasks:onTaskAdded,users,deleteTask:onDeleteTask,createTask:onPostTasks,updateTask:onPutTasks} = useRunbookStore()
   const params = useParams();
   const runbookIdFromRoute = Number((params as any)?.runbookId ?? (params as any)?.id);
   const { isStartSimulate } = useSimulationStore();
@@ -284,11 +284,12 @@ export default function RunbookAddTaskForm({
         }
         //console.log(editPayload);
 
-        const success = await onPutTasks?.(TaskDetails.taskId, editPayload);
-        if (success) { onClose(); }
+        const success=await onPutTasks?.(TaskDetails.taskId, editPayload);
+        if(success){onClose();}
+       
       } else {
-        const success = await onPostTasks?.(payload);
-        if (success) { onClose(); }
+        const success=await onPostTasks?.(payload);
+        if(success){onClose();}
       }
       onTaskAdded();
     } catch (error) {
@@ -299,9 +300,11 @@ export default function RunbookAddTaskForm({
   const handleDeleteConfirm = async () => {
     try {
       if (TaskDetails?.taskId) {
-        const success = await onDeleteTask?.(Number(TaskDetails.taskId));
+        const success=await onDeleteTask?.(Number(TaskDetails.taskId));
+       
         setIsDeleteModalOpen(false);
-        if (success) { onClose(); }
+        if(success){onClose();}
+       
       }
     } catch (error) {
       console.error("Failed to delete stage:", error);

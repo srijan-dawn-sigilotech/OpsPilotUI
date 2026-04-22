@@ -12,6 +12,7 @@ interface AuthStore {
   token: string | null;
   user: User | null;
   tokenExpiresAt: number | null;
+   _hasHydrated: boolean;
   // isAuthenticated:boolean;
 
   setToken: (token: string, expiresAt?: number | string | null) => void;
@@ -26,6 +27,7 @@ export const useAuthStore = create<AuthStore>()(
     (set, get) => ({
       token: null,
       user: null,
+       _hasHydrated: false, 
       tokenExpiresAt: null,
       // isAuthenticated:false,
 
@@ -76,6 +78,9 @@ export const useAuthStore = create<AuthStore>()(
     {
       name: "API_token",
       onRehydrateStorage: () => (state) => {
+        if(state){
+          state._hasHydrated = true
+        }
         if (!state?.token) {
           state?.logout();
           return;

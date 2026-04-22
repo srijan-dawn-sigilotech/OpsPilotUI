@@ -55,7 +55,7 @@ export const RunbookHeader = ({
 
   const { control, handleSubmit } = useForm({
   defaultValues: {
-    scheduleDate: dayjs(), // Default to today
+    scheduleDate: null, // Default to today
   }
 });
 
@@ -450,7 +450,7 @@ const handleStopSimulate = async (runbookId: number | string) => {
                 title="Schedule Runbook"
                 onClose={() => setOpen(false)}
                 okText="Confirm Schedule"
-                // Triggers the form's onSubmit
+                width='20vw'
                 onSubmit={ handleSubmit(onSchedule)}
               >
               
