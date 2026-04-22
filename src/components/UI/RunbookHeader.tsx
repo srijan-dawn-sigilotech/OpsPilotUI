@@ -395,7 +395,9 @@ const handleStopSimulate = async (runbookId: number | string) => {
                   />
                 </Tooltip>
               }
-               {<Tooltip title="Run" placement="bottom">
+            </>}
+              {(status === "READY" || status === "UPCOMING") && 
+                (<Tooltip title="Run" placement="bottom">
                 <FormButtonV2
                   variant="outlined"
                   startIcon={<PlayArrowIcon />}
@@ -419,9 +421,8 @@ const handleStopSimulate = async (runbookId: number | string) => {
                   }}
                   label={<Box component="span" sx={{ display: { xs: "none", lg: "inline" } }}>Run</Box>}
                 />
-              </Tooltip>
+              </Tooltip>)
               }
-            </>}
          
 
             {/* 2. PUBLISH BUTTON: Visible when DRAFT */}

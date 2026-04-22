@@ -240,6 +240,9 @@ export default function RunbookAddTaskForm({
     };
   }, [IsEdit, TaskDetails?.taskId, reset, dependencyTypeOptions]);
 
+  const disabledStatus = ["READY", "UPCOMING", "ACTIVE", "COMPLETED"];
+  const isDisabled = runbookStatus ? disabledStatus.includes(runbookStatus) : false;
+
   const onSubmitHandler = async (data: any) => {
 
     try {
@@ -338,7 +341,7 @@ export default function RunbookAddTaskForm({
               placeholder="Enter step name"
               rules={{ required: "Please enter step name" }}
               required
-              disabled={runbookStatus === "READY"}
+              disabled={isDisabled}
             />
             <InputTextArea
               control={control}
@@ -347,7 +350,7 @@ export default function RunbookAddTaskForm({
               placeholder="Enter step Description"
               rows={3}
               noColon
-              disabled={runbookStatus === "READY"}
+              disabled={isDisabled}
             />
             {/* <FormInputTextV2
               control={control}
@@ -368,7 +371,7 @@ export default function RunbookAddTaskForm({
               label="Role"
               noColon
               placeholder="Role"
-              disabled={runbookStatus === "READY"}
+              disabled={isDisabled}
             // rules={{ required: "Please enter step Department" }}
 
             />
@@ -388,7 +391,7 @@ export default function RunbookAddTaskForm({
               name="estimatedDuration"
               label="Estimated duration (min)"
               placeholder="0"
-              disabled={runbookStatus === "READY"}
+              disabled={isDisabled}
             // required
             // rules={{
             //   required: "Please enter duration",
@@ -403,7 +406,7 @@ export default function RunbookAddTaskForm({
               label="Dependency Type"
               menus={dependencyTypeOptions}
               noColon
-              disabled={runbookStatus === "READY"}
+              disabled={isDisabled}
             />
 
             {dependencyType && normalizeDependencyType(dependencyType) !== "NO DEPENDENCY" ? (
@@ -428,7 +431,7 @@ export default function RunbookAddTaskForm({
                         label="Dependent Task *"
                         value={field.value || ""}
                         onChange={(e) => field.onChange(e.target.value)}
-                        disabled={runbookStatus === "READY"}
+                        disabled={isDisabled}
                       >
                         <MenuItem value="" disabled>
                           {dependencyTasks.acyclic.length || dependencyTasks.cyclic.length
@@ -463,14 +466,14 @@ export default function RunbookAddTaskForm({
                 )}
               />
             ) : null}
-            {runbookStatus === "READY" ? (
+            {isDisabled ? (
               <FormInputSelectV2
                 control={control}
                 name="assignedTo"
                 label="Assigned To"
                 noColon
                 menus={assignedToMenu}
-                disabled={isStartSimulate}
+                disabled={isStartSimulate || (runbookStatus !== "READY")}
               />
             ) : null}
 

@@ -124,7 +124,7 @@ export const RunbookDetails = () => {
           <Typography variant="body2"
             sx={{ mb: 1, fontWeight: 600, color: "#262626" }}
           >
-            Simulation Progress : {" "}
+            Simulation Readiness : {" "}
             <Box component="span" sx={{ display: "inline-flex", ml: 1 }}>
               <RunbookProgressBar value={readiness} />
             </Box>
@@ -150,7 +150,9 @@ export const RunbookDetails = () => {
           );
         })}
 
+      {runbookStatus === "DRAFT" &&
         <RunbookAddStage IsEdit={false} IsmodelOpen={false} />
+      }
       </Box>
       <NotificationAppSnackbar
         openSnackbar={snack.open}
