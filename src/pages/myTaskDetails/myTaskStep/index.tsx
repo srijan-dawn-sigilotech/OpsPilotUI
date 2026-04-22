@@ -145,6 +145,7 @@ export const MyTaskStepDetails = () => {
       department: base.department ?? task?.department ?? "",
       duration: base.duration ?? task?.duration ?? 0,
       attachments: base.attachments ?? task?.attachments ?? "",
+      desiredOutput:base.desiredOutput ?? task?.desiredOutput ?? "",
       simStatus: base.simStatus,
       simFeedback: base.simFeedback,
       simCompletedAt: base.simCompletedAt,

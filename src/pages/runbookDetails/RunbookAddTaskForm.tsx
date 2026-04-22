@@ -88,6 +88,7 @@ type RunbookAddTaskFormProp = {
     attachments?: string;
     dependency?: string | null;
     dependencyTaskId?: number | null;
+    desiredOutput?:string
   };
 };
 
@@ -96,10 +97,10 @@ export default function RunbookAddTaskForm({
   onClose,
   stageId,
   IsEdit,
-
   TaskDetails,
 }: RunbookAddTaskFormProp) {
   const {fetchTasks:onTaskAdded,users,deleteTask:onDeleteTask,createTask:onPostTasks,updateTask:onPutTasks} = useRunbookStore()
+  console.log('first', TaskDetails?.desiredOutput)
   const params = useParams();
   const runbookIdFromRoute = Number((params as any)?.runbookId ?? (params as any)?.id);
   const { isStartSimulate } = useSimulationStore();
@@ -115,6 +116,7 @@ export default function RunbookAddTaskForm({
         TaskDetails?.assignedToId != null ? String(TaskDetails.assignedToId) : "",
       dependencyType: "",
       dependencyTaskId: "",
+      desiredOutput:TaskDetails?.desiredOutput
     },
   })
 
@@ -247,6 +249,7 @@ export default function RunbookAddTaskForm({
 
     try {
       const dependencyTypeNormalized = normalizeDependencyType(data.dependencyType);
+         console.log(data)
       const payload: any = {
         taskName: data.Name,
         description: data.Description || "",
@@ -255,6 +258,7 @@ export default function RunbookAddTaskForm({
         duration: Number(data.estimatedDuration),
         department: data.Department || "",
         assignedToId: data.assignedTo ? Number(data.assignedTo) : null,
+        desiredOutput:data.desiredOutput || ""
       };
 
       if (!dependencyTypeNormalized || dependencyTypeNormalized === "NO DEPENDENCY") {
@@ -275,6 +279,8 @@ export default function RunbookAddTaskForm({
           // priority: data.Priority || null,
           duration: Number(data.estimatedDuration) || null,
           department: data.Department,
+          desiredOutput:data.desiredOutput || ""
+          
 
         };
 
@@ -491,7 +497,16 @@ export default function RunbookAddTaskForm({
               <Typography sx={{ color: 'black' }}>Required Output</Typography>
               <Typography sx={{ fontSize: 10, color: "grey" }}>Define what the Operator must fill in to complete this step.</Typography>
             </Box>
-            <FormInputSelectV2
+             <InputTextArea
+              control={control}
+              name="desiredOutput"
+              label=""
+              placeholder="Enter required output"
+              rows={3}
+              noColon
+              disabled={isDisabled}
+            />
+            {/* <FormInputSelectV2
               control={control}
               name="type"
               label="Type"
@@ -507,7 +522,7 @@ export default function RunbookAddTaskForm({
               placeholder="Enter question"
             // rules={{ required: "Please enter step Description" }}
 
-            />
+            /> */}
             {/* </>
         )} */}
 

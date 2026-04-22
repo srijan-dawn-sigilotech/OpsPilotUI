@@ -51,6 +51,7 @@ const ToggleCard = ({ label, selected, onClick }: any) => (
 );
 
 export default function TaskDetailsPage({ task, refresh }: any) {
+  console.log(task);
   const [open, setOpen] = useState(false);
   const [step, setStep] = useState(0);
 
@@ -155,7 +156,7 @@ export default function TaskDetailsPage({ task, refresh }: any) {
           <Typography><b>Department:</b> {task.department || "-"}</Typography>
           <Typography><b>Duration:</b> {task.duration || "-"} min</Typography>
           <Typography><b>Attachments:</b> {task.attachments || "-"}</Typography>
-
+          <Typography><b>Required Output:</b> {task.desiredOutput || "-"}</Typography>
           <Box display="flex" gap={1} alignItems="center">
             <Typography><b>Simulation Status:</b></Typography>
             <Chip
