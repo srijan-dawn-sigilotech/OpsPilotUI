@@ -98,7 +98,6 @@ export default function RunbookAddGateForm({
     }
   };
 
-
   const handleDeleteConfirm = async () => {
     try {
       if (GateDetails?.gateId) {
@@ -111,6 +110,8 @@ export default function RunbookAddGateForm({
     }
   };
   
+    const disabledStatus = ["READY", "UPCOMING", "ACTIVE", "COMPLETED"];
+    const isDisabled = runbookStatus ? disabledStatus.includes(runbookStatus) : false;
 
   return (
     <Box sx={{ p: 0 }}>
@@ -135,7 +136,7 @@ export default function RunbookAddGateForm({
             placeholder="Enter step name"
             rules={{ required: "Please enter step name" }}
             required
-            disabled={runbookStatus === "READY"}
+            disabled={isDisabled}
           />
 
           <FormInputTextV2
@@ -145,18 +146,18 @@ export default function RunbookAddGateForm({
             label="Decision maker (role)"
             noColon
             placeholder="Enter decision maker"
-            disabled={runbookStatus === "READY"}
+            disabled={isDisabled}
             // rules={{ required: "Please enter step Description" }}
             
           />
-          {runbookStatus === "READY"  ? (
+          {isDisabled ? (
           <FormInputSelectV2
             control={control}
             name="assignedTo"
             label="Assigned To"
             noColon
             menus={assignedToMenu}
-           disabled={ isStartSimulate}
+            disabled={isStartSimulate || (runbookStatus !== "READY")}
           />):""}
 
          
