@@ -1,4 +1,4 @@
-import { Box, LinearProgress, Typography } from "@mui/material";
+import { Box, Typography } from "@mui/material";
 import { RunbookStage } from "./runbookStage/RunbookStage";
 import { useParams } from "react-router-dom";
 import { useEffect, useMemo, useState } from "react";
@@ -13,34 +13,13 @@ import RunbookProgressBar from "../../components/UI/RunbookProgressBar";
 import { useRunbookStore } from "../../store/runbookStore";
 import { useSimulationStore } from "../../store/simulateStore";
 
-interface Snack {
-  open: boolean;
-  message: string;
-  isSuccess: boolean;
-}
-
 export const RunbookDetails = () => {
   const [data, setData] = useState<any>(null);
   const [runbookStatus, setRunbookStatus] = useState()
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { resetStartSimulate } = useSimulationStore()
-  const scheduleRunbook = useRunbookStore((s) => s.scheduleRunbook);
-  //Snack handle
-  // const [snack, setSnack] = useState<Snack>({
-  //   open: false,
-  //   message: "",
-  //   isSuccess: false,
-  // });
-  // const handleSnackClose = () => setSnack((prev) => ({ ...prev, open: false }));
-
-  // 2. Helper to handle errors centrally
-  // const handleError = (error: any) => {
-  //   let msg = "An error occurred";
-  //   if (axios.isAxiosError(error)) msg = error.response?.data?.message || error.message;
-  //   setSnack({ open: true, message: msg, isSuccess: false });
-  // };
-
+  
   useEffect(() => {
     if (!id) return;
     setRunbookIds(Number(id));
@@ -73,11 +52,14 @@ export const RunbookDetails = () => {
         const response = await getRunbookDetailsById(id);
         setData(response.data);
         setRunbookStatus(response.data.runbookStatus.statusName)
-        fetchStages();
-        fetchTasks();
-        fetchGates();
-        fetchUsers();
-        fetchCommender();
+        Promise.all([
+          fetchStages(),
+          fetchTasks(),
+          fetchGates(),
+          fetchUsers(),
+          fetchCommender(),
+        ]);
+        
       } catch (error) {
         console.error("Failed to fetch runbook details:", error);
       }

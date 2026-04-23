@@ -1,11 +1,9 @@
 import { Box, Typography } from "@mui/material";
 import DataCardContainer from "../DataCardContainer";
 import { RunbookButton } from "./RunbookButton";
-import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
 import MobileActionMenu from "./MobileActionMenu";
 import { useNavigate } from "react-router-dom";
 import { ROUTES } from "../../../routes/Routes";
-import CreateRunbook from "../../../pages/myRunbook/CreateRunbookForm";
 
 const DraftRunbookCard = ({ item }: { item: any }) => {
   //console.log("Rendering DraftRunbookCard with item:", item);
@@ -83,7 +81,6 @@ const DraftRunbookCard = ({ item }: { item: any }) => {
               <RunbookButton
                 key={index}
                 title={action.label}
-                endicon={action.icon}
                 onClick={action.onClick}
               />
             ))}

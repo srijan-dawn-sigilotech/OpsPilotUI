@@ -1,6 +1,5 @@
 import {
   Box,
-  Button,
   Divider,
   FormControl,
   FormHelperText,
@@ -18,7 +17,7 @@ import { Controller, useForm, useWatch } from "react-hook-form";
 import { useEffect, useMemo, useState } from "react";
 import { useParams } from "react-router-dom";
 import {
-  getAllTaskInsideAStage,
+  getAllTasksInsideAStage,
   getTaskDetailsById,
 } from "../../../services/task";
 
@@ -94,7 +93,6 @@ type RunbookAddTaskFormProp = {
 
 export default function MyTaskStepDetails({
   users,
-  onClose,
   stageId,
   IsEdit,
   TaskDetails,
@@ -162,7 +160,7 @@ export default function MyTaskStepDetails({
       if (!Number.isFinite(runbookIdFromRoute)) return;
       if (!Number.isFinite(Number(stageId)) || Number(stageId) <= 0) return;
       try {
-        const res = await getAllTaskInsideAStage(runbookIdFromRoute, stageId);
+        const res = await getAllTasksInsideAStage(runbookIdFromRoute, stageId);
 
         const tasks = (res?.data ?? []) as Array<{
           taskId: number;

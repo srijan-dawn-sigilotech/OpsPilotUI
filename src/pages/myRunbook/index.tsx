@@ -36,7 +36,7 @@ const MyRunbook = () => {
     defaultValues,
   });
   const [openModal, setOpenModal] = React.useState(false);
-  const [loading, setLoading] = React.useState(false);
+  const [_loading, setLoading] = React.useState(false);
   const [runbooks, setRunbooks] = React.useState([]);
   const [selectedStatus, setSelectedStatus] = React.useState<string>(RUNBOOK_STATUS.ACTIVE);
   const [statusFilterRefreshToken, setStatusFilterRefreshToken] = React.useState(0);
@@ -88,44 +88,6 @@ const MyRunbook = () => {
     }
   };
 
-  const onUpdateRunbook = async (data: RunbookFormValues) => {
-    try {
-      console.log(data);
-      if (!data.runbookName ) return;
-      const payload = {
-        runbookName: data.runbookName,
-        description: data.runbookDescription,
-        startDate: data.startDate? dayjs(data.startDate).toISOString() : null,
-        //estimatedEndDate: data.estimatedEndDate?.toISOString(),
-      };
-      console.log(payload);
-      const res = await createRunbook(payload);
-      handleRunbookFetch(selectedStatus);
-      setStatusFilterRefreshToken((prev) => prev + 1);
-      setOpenModal(false);
-      reset(defaultValues);
-      console.log(res);
-      setSnack({
-        open: true,
-        message: res?.data?.message || "Runbook created successfully!",
-        isSuccess: true,
-      });
-    } catch (error) {
-      let errorMessage;
-      if (axios.isAxiosError(error)) {
-        errorMessage =
-          error.response?.data?.message || "An unexpected error occurred";
-      } else if (error instanceof Error) {
-        errorMessage = error.message;
-      }
-
-      setSnack({
-        open: true,
-        message: errorMessage, 
-        isSuccess: false,
-      });
-    }
-  };
 
   const handleRunbookFetch = async (status = selectedStatus) => {
     const requestId = ++runbookFetchIdRef.current;

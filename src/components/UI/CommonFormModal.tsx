@@ -7,6 +7,7 @@ import {
   Box,
   Button,
   Divider,
+  type BoxProps,
 } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
 import React from "react";
@@ -20,7 +21,7 @@ type CommonFormModalProps = {
 
   // optional
   isLoading?: boolean;
-  width?: number | string;
+  width?: BoxProps['width']
   hideFooter?: boolean;
 
   // form behavior

@@ -57,9 +57,9 @@ const UpcomingRunbookCard = ({ item }: { item: any }) => {
 
         <Box sx={{ color: 'gray', marginBottom: 1 }}>
           <Box>{runbookDescription}</Box>
-          <Box>Upcoming: {dayjs(startDate).format("MM-DD-YYYY")}
+          <Box>Upcoming Start Date: {dayjs(startDate).format("MM-DD-YYYY")}
           </Box>
-          <Box>Manual Start</Box>
+          {/* <Box>Manual Start</Box> */}
         </Box>
         <Box sx={{ display: { xs: "flex", sm: "flex", md: "none" }, alignItems: "center" }}>
           <Box>Status:  &nbsp;</Box>

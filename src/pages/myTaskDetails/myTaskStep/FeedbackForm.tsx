@@ -297,7 +297,7 @@ export default function TaskDetailsPage({ task, refresh }: any) {
                       label="Explain"
                       rows={2}
                       value={answers.durationNote}
-                      onChange={(e) =>
+                      onChange={(e:any) =>
                         setAnswers({ ...answers, durationNote: e.target.value })
                       }
                     />
@@ -313,7 +313,7 @@ export default function TaskDetailsPage({ task, refresh }: any) {
                   placeholder="Feedback"
                   rows={3}
                   value={feedback}
-                  onChange={(e) => setFeedback(e.target.value)}
+                  onChange={(e:any) => setFeedback(e.target.value)}
                 />
               </MotionBox>
             )}

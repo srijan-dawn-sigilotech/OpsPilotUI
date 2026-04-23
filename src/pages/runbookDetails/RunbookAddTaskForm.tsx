@@ -10,6 +10,7 @@ import {
   Typography,
 } from "@mui/material";
 import {
+  FormInputFile,
   FormInputNumberV2,
   FormInputSelectV2,
   FormInputTextV2,
@@ -38,8 +39,6 @@ export const PRIORITY = {
   CRITICAL: "CRITICAL",
 } as const;
 
-
-const typeMenu = ["confirm", "upload", "none"];
 
 export const DEPENDENCY_TYPES = {
   FINISH_TO_START: "FINISH TO START",
@@ -336,7 +335,7 @@ export default function RunbookAddTaskForm({
         <form onSubmit={handleSubmit((data: any) => onSubmitHandler(data))}>
           <Box sx={{
             paddingLeft: 2, paddingRight: 2,
-            maxHeight: "calc(100vh - 200px)",
+            maxHeight: isDisabled?"calc(100vh - 100px)": "calc(100vh - 200px)",
             overflowY: "auto",
             '&::-webkit-scrollbar': { width: '6px' },
             '&::-webkit-scrollbar-thumb': { backgroundColor: '#e0e0e0', borderRadius: '10px' }
@@ -485,7 +484,12 @@ export default function RunbookAddTaskForm({
                 disabled={isStartSimulate || (runbookStatus !== "READY")}
               />
             ) : null}
-
+                 <FormInputFile
+                    control={control}
+                    name="attachments"
+                    label="Attachments"
+                    multiple
+                  />
 
 
             {/* {isReady  && (
@@ -506,6 +510,7 @@ export default function RunbookAddTaskForm({
               noColon
               disabled={isDisabled}
             />
+            
             {/* <FormInputSelectV2
               control={control}
               name="type"
@@ -540,7 +545,7 @@ export default function RunbookAddTaskForm({
                   xs: '100vw',
                   sm: 400
                 },
-
+                visibility:isDisabled?"hidden":"visible",
                 p: 2,
                 //  p: IsEdit?2:3,
                 //  pl:IsEdit?8:0,
@@ -550,7 +555,7 @@ export default function RunbookAddTaskForm({
                 bgcolor: "white", // Ensures content doesn't show behind it
               }}
             >
-              {IsEdit ?
+              {IsEdit  ?
                 <Button
                   variant="outlined"
                   color="error"

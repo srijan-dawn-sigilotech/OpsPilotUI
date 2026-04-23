@@ -11,10 +11,6 @@ interface NotificationAppSnackbarProps{
 
 
  export default function NotificationAppSnackbar  ({openSnackbar,icon:IconComponent,onClose,backgroundcolor,messageSnackBar}:NotificationAppSnackbarProps) {
-  
-      function SlideTransition(props: SlideProps) {
-      return <Slide {...props} direction="right" />;
-    }
 
     return (
     <>

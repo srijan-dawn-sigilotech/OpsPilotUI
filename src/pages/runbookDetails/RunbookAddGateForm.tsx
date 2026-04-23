@@ -175,6 +175,7 @@ export default function RunbookAddGateForm({
                 xs: '100vw', 
                 sm: 400 
               },
+              visibility:isDisabled?"collapse":"visible",
               p:2,
               //  p: IsEdit?2:3,
               //  pl:IsEdit?8:0,

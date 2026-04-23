@@ -14,7 +14,7 @@ const token = useAuthStore((state) => state.token);
 useEffect(() => {
    
   const fetchUser = async () => {
-    const { user, token, setUser } = useAuthStore.getState();
+    const { token, setUser } = useAuthStore.getState();
 
     if (!token) return;
 

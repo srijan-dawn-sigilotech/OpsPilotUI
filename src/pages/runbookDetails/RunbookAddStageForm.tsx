@@ -23,7 +23,7 @@ const RunbookAddStage = ({
   IsmodelOpen,
   initialData,
 }: RunbookAddStageProp) => {
-  const {fetchStages,createStage,updateStage, runbookId,snack,closeSnack} = useRunbookStore()
+  const {fetchStages,createStage,updateStage, runbookId} = useRunbookStore()
   const [open, setOpen] = useState(IsmodelOpen);
   const [loading, setLoading] = useState(Boolean);
   

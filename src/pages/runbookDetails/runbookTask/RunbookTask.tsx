@@ -1,12 +1,10 @@
-import { Box, Stack, Typography, Chip, ButtonBase, Button } from "@mui/material";
+import { Box, Stack, Typography, Button } from "@mui/material";
 import DragIndicatorIcon from "@mui/icons-material/DragIndicator";
 import PersonOutlineIcon from "@mui/icons-material/PersonOutline";
 import AccessTimeIcon from "@mui/icons-material/AccessTime";
 import { useRunbookStore } from '../../../store/runbookStore';
-import SmsIcon from '@mui/icons-material/Sms';
 import CommonFormModal from "../../../components/UI/CommonFormModal";
-import { useEffect, useState } from "react";
-import { useSimulationStore } from "../../../store/simulateStore";
+import { useState } from "react";
 
 type FeedbackItem = {
   question: string;

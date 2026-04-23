@@ -14,7 +14,6 @@ import PlayArrowIcon from '@mui/icons-material/PlayArrow';
 import dayjs from "dayjs";
 import { useEffect, useState } from "react";
 import { startSimulation, stopSimulation } from "../../services/simulation";
-import { BorderColor } from "@mui/icons-material";
 import StopCircleIcon from '@mui/icons-material/StopCircle';
 import NotificationAppSnackbar from "./NotificationAppSnackbar";
 import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
@@ -451,7 +450,7 @@ const handleStopSimulate = async (runbookId: number | string) => {
                 title="Schedule Runbook"
                 onClose={() => setOpen(false)}
                 okText="Confirm Schedule"
-                width='20vw'
+                width={{ xs: '95vw', md: '25vw' }}
                 onSubmit={ handleSubmit(onSchedule)}
               >
               

@@ -636,6 +636,70 @@ export function FormInputNumberV2({
   );
 }
 
+export function FormInputFile({
+  id,
+  name,
+  control,
+  rules,
+  label,
+  required,
+  errorMsg = "",
+  noColon = false,
+  bold = false,
+  isHidden,
+  multiple = true,
+}: any) {
+  const fieldName = id ?? name ?? "file";
+
+  const {
+    field,
+    fieldState: { error, invalid },
+  } = useController({
+    name: fieldName,
+    control,
+    rules,
+  });
+
+  if (isHidden) return null;
+
+  return (
+    <FormInput
+      id={id}
+      name={field.name}
+      label={label}
+      error={invalid}
+      errorMsg={errorMsg || error?.message}
+      required={required}
+      noColon={noColon}
+      bold={bold}
+    >
+      <Button variant="outlined" component="label">
+        Upload File
+        <input
+          type="file"
+          hidden
+          multiple={multiple}
+          onChange={(e) => {
+            const files = e.target.files;
+            field.onChange(multiple ? files : files?.[0]);
+          }}
+        />
+      </Button>
+
+      {/* Show selected file names */}
+      {field.value && (
+        <Box mt={1}>
+          {multiple
+            ? Array.from(field.value).map((file: any, index: number) => (
+                <div key={index}>{file.name}</div>
+              ))
+            : <div>{field.value?.name}</div>}
+        </Box>
+      )}
+    </FormInput>
+  );
+}
+
 
 
 
