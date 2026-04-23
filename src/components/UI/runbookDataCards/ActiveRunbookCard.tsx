@@ -5,6 +5,7 @@ import TrendingFlatIcon from '@mui/icons-material/TrendingFlat';
 import RunbookProgressBar from "../RunbookProgressBar";
 import MobileActionMenu from "./MobileActionMenu";
 import { useNavigate } from "react-router-dom";
+import { ROUTES } from "../../../routes/Routes";
 
 interface ActiveRunbookCardProps {
   item: any;
@@ -21,8 +22,7 @@ const ActiveRunbookCard = ({ item, isMyTaskView }: ActiveRunbookCardProps) => {
             label: "View run",
             icon: <TrendingFlatIcon />,
             onclick: (e: React.MouseEvent) => {
-            e.stopPropagation(); 
-            console.log("Action Button Clicked - Navigating to specific action...");
+            navigate(ROUTES.runbookDetails.replace(":id", String(runbookId)));
         }
         },
     ];

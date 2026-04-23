@@ -240,9 +240,8 @@ export default function RunbookAddTaskForm({
       isMounted = false;
     };
   }, [IsEdit, TaskDetails?.taskId, reset, dependencyTypeOptions]);
-
   const disabledStatus = ["READY", "UPCOMING", "ACTIVE", "COMPLETED"];
-  const isDisabled = runbookStatus ? disabledStatus.includes(runbookStatus) : false;
+  const isDisabled = runbookStatus ? disabledStatus.includes(runbookStatus)  : false;
 
   const onSubmitHandler = async (data: any) => {
 
@@ -335,7 +334,7 @@ export default function RunbookAddTaskForm({
         <form onSubmit={handleSubmit((data: any) => onSubmitHandler(data))}>
           <Box sx={{
             paddingLeft: 2, paddingRight: 2,
-            maxHeight: isDisabled?"calc(100vh - 100px)": "calc(100vh - 200px)",
+            maxHeight: isDisabled || isStartSimulate?"calc(100vh - 100px)": "calc(100vh - 200px)",
             overflowY: "auto",
             '&::-webkit-scrollbar': { width: '6px' },
             '&::-webkit-scrollbar-thumb': { backgroundColor: '#e0e0e0', borderRadius: '10px' }
@@ -545,7 +544,7 @@ export default function RunbookAddTaskForm({
                   xs: '100vw',
                   sm: 400
                 },
-                visibility:isDisabled?"hidden":"visible",
+                visibility:isDisabled && isStartSimulate===true?"hidden":"visible",
                 p: 2,
                 //  p: IsEdit?2:3,
                 //  pl:IsEdit?8:0,
