@@ -7,14 +7,22 @@ import ClickAwayListener from "@mui/material/ClickAwayListener";
 import MenuList from "@mui/material/MenuList";
 import MenuItem from "@mui/material/MenuItem";
 import MoreVertOutlinedIcon from '@mui/icons-material/MoreVertOutlined';
+import { Box, type SxProps } from "@mui/material";
+import type { Theme } from "@emotion/react";
 
 
 type MobileActionMenuProp = {
-  actions: { label: string }[];
+  actions: {
+    label: string;
+    onClick?: () => void;
+    icon?: React.ReactNode;
+    sx?: SxProps<Theme>;
+  }[];
+  threeDotbuttonSx?: SxProps<Theme>; 
 };
 
 
-export default function MobileActionMenu({ actions }: MobileActionMenuProp) {
+export default function MobileActionMenu({ actions,threeDotbuttonSx  }: MobileActionMenuProp) {
   const [open, setOpen] = React.useState(false);
   const anchorRef = React.useRef<HTMLButtonElement>(null);
 
@@ -43,12 +51,40 @@ export default function MobileActionMenu({ actions }: MobileActionMenuProp) {
       </Button> */}
 
       <Button ref={anchorRef} onClick={handleToggle}
-        sx={{ minWidth: 'auto', paddingRight: 1 }}>
+        sx={{ minWidth: 'auto', paddingRight: 1, ...threeDotbuttonSx, }}>
         <MoreVertOutlinedIcon sx={{ color: "grey.600" }} />
       </Button>
 
-
       <Popper open={open} anchorEl={anchorRef.current} placement="bottom-start" transition>
+        {({ TransitionProps }) => (
+          <Grow {...TransitionProps}>
+            <Paper>
+              <ClickAwayListener onClickAway={handleClose}>
+                <MenuList>
+                  {actions.map((action, index) => (
+                    <MenuItem
+                      key={index}
+                      onClick={(e) => handleActionClick(e, action.onClick!)}
+                      sx={{ display: "flex", alignItems: "center", gap: 1, ...action.sx }}
+                    >
+                      {/* ✅ Icon */}
+                      {action.icon && (
+                        <Box sx={{ display: "flex", alignItems: "center", width: 24 }}>
+                          {action.icon}
+                        </Box>
+                      )}
+
+                      {/* ✅ Label */}
+                      {action.label}
+                  </MenuItem>
+                  ))}
+                </MenuList>
+              </ClickAwayListener>
+            </Paper>
+          </Grow>
+        )}
+      </Popper>
+      {/* <Popper open={open} anchorEl={anchorRef.current} placement="bottom-start" transition>
         {({ TransitionProps }) => (
           <Grow {...TransitionProps}>
             <Paper>
@@ -64,7 +100,7 @@ export default function MobileActionMenu({ actions }: MobileActionMenuProp) {
             </Paper>
           </Grow>
         )}
-      </Popper>
+      </Popper> */}
     </>
   );
 }

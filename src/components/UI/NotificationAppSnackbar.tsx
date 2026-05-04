@@ -1,4 +1,4 @@
-import { Box, Slide, Snackbar, type SlideProps } from '@mui/material'
+import { Box, Snackbar, type SlideProps } from '@mui/material'
 import React from 'react'
 
 interface NotificationAppSnackbarProps{
@@ -16,7 +16,7 @@ interface NotificationAppSnackbarProps{
     <>
     <Snackbar
         open={openSnackbar}
-        autoHideDuration={5000}
+        autoHideDuration={3000}
         onClose={onClose}
         sx={{color:'white'}}
         // slots={{

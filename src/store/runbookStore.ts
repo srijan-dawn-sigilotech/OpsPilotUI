@@ -26,6 +26,7 @@ import type { Role } from "../constants/roles";
 import { getRunbookDetailsById, scheduleUpcomingRunbook } from "../services/runbook";
 
 type RunbookStatus = "ACTIVE" | "COMPLETED" | "DRAFT" | "READY" | "UPCOMING";
+type TaskStatus = "IN_PROGRESS" | "BLOCKED" | "DONE" | "SKIPPED" | "FAILED";
 interface Users {
   userId: number;
   email: string;
@@ -42,6 +43,10 @@ interface Commander {
 interface StageStatusInterface {
   statusId: number;
   statusName: RunbookStatus;
+}
+interface TaskStatusInterface {
+  statusId: number;
+  statusName: TaskStatus;
 }
 interface Tasks {
   assignedToId: number;
@@ -64,7 +69,7 @@ interface Tasks {
   stageId: number;
   taskId: number;
   taskName: string;
-  taskStatusId: number;
+  taskStatus: TaskStatusInterface;
 }
 
 interface Gates {
@@ -76,6 +81,7 @@ interface Gates {
   deletedAt: null;
   gateId: number;
   gateName: string;
+  gateStatus: string
   isDeleted: boolean;
   modifiedAt: string;
   modifiedById: null;
@@ -129,7 +135,30 @@ interface CreateGatePayload {
 
 interface UpdateGatePayload extends CreateGatePayload {
   assignedToId: number;
-  approved: boolean;
+  gateStatus: "LOCKED" | "ACTIVE" | "APPROVED" | "REJECTED" | string;
+};
+
+interface RunbookDataStatus {
+  statusId: number;
+  statusName: RunbookStatus;
+}
+interface RunbookData {
+  createdAt: string;
+  createdById: number;
+  deletedAt: string | null;
+  endDate: string | null;
+  executionPaused:boolean;
+  isDeleted: boolean;
+  isSimulating: boolean;
+  modifiedAt: string;
+  modifiedById: number;
+  runbookDescription: string;
+  runbookId: number;
+  runbookName: string;
+  runbookStatus: RunbookDataStatus;
+  runbookStatusId: number;
+  stages: any[]; // You can replace 'any' with a Stage interface if needed
+  startDate: string;
 }
 
 // 1. Define specific types for your data (replace 'any' with your actual interfaces if available)
@@ -139,7 +168,7 @@ interface RunbookStore {
   stages: Stages[];
   tasks: Tasks[];
   gates: Gates[];
-  runbookData: any;
+  runbookData: RunbookData| null;
   snack: { open: boolean; message: string; isSuccess: boolean };
   setSnack: (message: string, isSuccess: boolean) => void;
   closeSnack: () => void;
@@ -184,7 +213,7 @@ export const useRunbookStore = create<RunbookStore>((set, get) => ({
   stages: [],
   tasks: [],
   gates: [],
-  runbookData:[],
+  runbookData:null,
 
   runbookId: null,
   setRunbookIds: (id: number) => set({ runbookId: id }),
@@ -216,13 +245,13 @@ export const useRunbookStore = create<RunbookStore>((set, get) => ({
       set({ runbookId: id });
       const response = await getRunbookDetailsById(id);
       set({ runbookData: response.data });
-      const { fetchStages, fetchTasks, fetchGates, fetchUsers } = get();
-      await Promise.all([
-        fetchStages(),
-        fetchTasks(),
-        fetchGates(),
-        fetchUsers()
-      ]);
+      // const { fetchStages, fetchTasks, fetchGates, fetchUsers } = get();
+      // await Promise.all([
+      //   fetchStages(),
+      //   fetchTasks(),
+      //   fetchGates(),
+      //   fetchUsers()
+      // ]);
     } catch (error) {
       console.error("Failed to fetch runbook details:", error);
     }
@@ -329,12 +358,8 @@ export const useRunbookStore = create<RunbookStore>((set, get) => ({
       await get().fetchGates();
       get().setSnack("Task created successfully!", true);
       return true;
-      get().setSnack("Task created successfully!", true);
-      return true;
     } catch (error) {
       console.error(error);
-      get().setSnack("Failed to create task", false); 
-      return false;
       get().setSnack("Failed to create task", false); 
       return false;
     }
@@ -346,12 +371,8 @@ export const useRunbookStore = create<RunbookStore>((set, get) => ({
       await get().fetchTasks();
       get().setSnack("Task updated successfully!", true);
       return true;
-      get().setSnack("Task updated successfully!", true);
-      return true;
     } catch (error) {
       console.error(error);
-      get().setSnack("Failed to update task", false);
-      return false;
       get().setSnack("Failed to update task", false);
       return false;
     }
@@ -367,12 +388,8 @@ export const useRunbookStore = create<RunbookStore>((set, get) => ({
       await get().fetchGates();
       get().setSnack("Task deleted successfully", true);
       return true;
-      get().setSnack("Task deleted successfully", true);
-      return true;
     } catch (error) {
       console.error(error);
-      get().setSnack("Failed to delete task", false);
-      return false;
       get().setSnack("Failed to delete task", false);
       return false;
     }
@@ -397,14 +414,12 @@ export const useRunbookStore = create<RunbookStore>((set, get) => ({
       await get().fetchGates();
       get().setSnack("Gate created successfully!", true);
       return true;
-      get().setSnack("Gate created successfully!", true);
-      return true;
+   
     } catch (error) {
       console.error(error);
       get().setSnack("Failed to create gate", false);
       return false;
-      get().setSnack("Failed to create gate", false);
-      return false;
+    
     }
   },
 
@@ -415,12 +430,9 @@ export const useRunbookStore = create<RunbookStore>((set, get) => ({
       await get().fetchGates();
       get().setSnack("Gate updated successfully!", true);
       return true;
-      get().setSnack("Gate updated successfully!", true);
-      return true;
+    
     } catch (error) {
       console.error(error);
-      get().setSnack("Failed to update gate!", false);
-      return false;
       get().setSnack("Failed to update gate!", false);
       return false;
     }
@@ -436,12 +448,8 @@ export const useRunbookStore = create<RunbookStore>((set, get) => ({
       await get().fetchGates();
       get().setSnack("Gate deleted successfully!", true);
       return true;
-      get().setSnack("Gate deleted successfully!", true);
-      return true;
     } catch (error) {
       console.error(error);
-      get().setSnack("Failed to delete gate", false);
-      return false
       get().setSnack("Failed to delete gate", false);
       return false
     }

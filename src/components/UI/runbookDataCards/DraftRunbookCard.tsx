@@ -6,7 +6,6 @@ import { useNavigate } from "react-router-dom";
 import { ROUTES } from "../../../routes/Routes";
 
 const DraftRunbookCard = ({ item }: { item: any }) => {
-  //console.log("Rendering DraftRunbookCard with item:", item);
   const { runbookId, runbookName, runbookDescription, createdAt, modifiedAt } =
     item;
   const navigate = useNavigate();
@@ -24,7 +23,6 @@ const DraftRunbookCard = ({ item }: { item: any }) => {
     //   label: "Publish",
     //   icon: <CheckCircleOutlineIcon />,
     //   onClick: () => {
-    //     console.log("Mark as Ready clicked");
     //   },
     // },
   ];

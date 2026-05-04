@@ -5,11 +5,13 @@ import { RunbookHeader } from "../../../components/UI/RunbookHeader";
 import { getAllAssignedTasks } from "../../../services/task";
 import { getAllGates, editGateById } from "../../../services/gate";
 import { completeGateSimulation } from "../../../services/simulation";
+import { RunbookStatus } from "../../../components/UI/runbookDataCards/RunbookStatus";
 
 type Runbook = {
   runbookId: number;
   runbookName: string;
   description?: string;
+  executionPaused?:boolean;
   runbookStatus: {
     statusName: string;
   };
@@ -25,11 +27,10 @@ export const MyTaskGateFeedback = () => {
   const [searchParams] = useSearchParams();
   const isSimulation = searchParams.get("simulate") === "true";
   const navigate = useNavigate();
-
   const [runbookData, setRunbookData] = useState<Runbook | null>(null);
   const [gate, setGate] = useState<any | null>(null);
   const [submitting, setSubmitting] = useState(false);
-
+  
   const refresh = async () => {
     if (!id || !gateId) return;
     try {
@@ -37,26 +38,37 @@ export const MyTaskGateFeedback = () => {
       const payload = response.data as Runbook | undefined;
       setRunbookData(payload ?? null);
 
-      const mapGate = (g: any) => ({ ...g, displayStatus:
-          g.simStatus === "APPROVE" ? "APPROVED"
-            : g.simStatus === "REJECT" ? "REJECTED"
-              : g.approved === true ? "APPROVED"
-                : g.approved === false ? "REJECTED" : "" });
+      const mapGate = (g: any) => ({
+        ...g,
+        displayStatus:
+          g.simStatus === "APPROVE"
+            ? "APPROVED"
+            : g.simStatus === "REJECT"
+              ? "REJECTED"
+              : g.approved === true
+                ? "APPROVED"
+                : g.approved === false
+                  ? "REJECTED"
+                  : "",
+      });
 
       const gateIdNum = Number(gateId);
       const stages = payload?.stages ?? [];
       for (const stage of stages) {
-        const found = stage?.gates?.find((g: any) => Number(g?.gateId) === gateIdNum);
+        const found = stage?.gates?.find(
+          (g: any) => Number(g?.gateId) === gateIdNum,
+        );
         if (found) {
           setGate(mapGate(found));
-          console.log(gate);
-           return;
+          return;
         }
       }
 
       // Fallback: gates might not be embedded under stages for this endpoint.
       const gatesRes = await getAllGates(Number(id));
-      const found = (gatesRes.data ?? []).find((g: any) => Number(g?.gateId) === gateIdNum);
+      const found = (gatesRes.data ?? []).find(
+        (g: any) => Number(g?.gateId) === gateIdNum,
+      );
       setGate(mapGate(found) ?? null);
     } catch (error) {
       console.error("Failed to fetch gate details:", error);
@@ -70,28 +82,11 @@ export const MyTaskGateFeedback = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id, gateId, isSimulation]);
 
-  const statusChipSx = (statusName: string) => {
-    const key = String(statusName || "").toUpperCase();
-    if (key === "ACTIVE" || key === "RUNNING") {
-      return { backgroundColor: "#DBFCE7", color: "#1B5E20", fontWeight: 700 };
-    }
-    if (key === "COMPLETED" || key === "DONE") {
-      return { backgroundColor: "#E8F0FF", color: "#0263a1", fontWeight: 700 };
-    }
-    if (key === "REJECTED" || key === "FAILED") {
-      return { backgroundColor: "#ffebee", color: "#c62828", fontWeight: 700 };
-    }
-    if (key === "APPROVED") {
-      return { backgroundColor: "#DBFCE7", color: "#1B5E20", fontWeight: 700 };
-    }
-    return { fontWeight: 700 };
-  };
-
   const currentStatus = useMemo(() => {
     if (!gate) return "";
     if (isSimulation) {
-      if (gate?.simStatus === "APPROVE" ) return "APPROVED";
-      if (gate?.simStatus === "REJECT"  ) return "REJECTED";
+      if (gate?.simStatus === "APPROVE") return "APPROVED";
+      if (gate?.simStatus === "REJECT") return "REJECTED";
       else return gate?.simStatus;
     }
     if (gate?.approved === true) return "APPROVED";
@@ -117,26 +112,26 @@ export const MyTaskGateFeedback = () => {
     if (!id || !gateId || !gate) return;
 
     setSubmitting(true);
-
     try {
       setGate((prev: any) => ({
         ...prev,
         approved: decision === "APPROVE",
         simStatus: isSimulation
           ? decision === "APPROVE"
-            ? "APPROVED" : "REJECTED"
-          : prev.simStatus
+            ? "APPROVED"
+            : "REJECTED"
+          : prev.simStatus,
       }));
 
       if (isSimulation) {
         await completeGateSimulation({
           gateId: Number(gateId),
-          status: decision
+          status: decision,
         });
       } else {
         await editGateById(Number(gateId), {
           assignedToId: gate?.assignedToId ?? null,
-          approved: decision === "APPROVE",
+          gateStatus: (decision === "APPROVE" ? "APPROVED" : "REJECTED") as any,
           gateName: gate?.gateName ?? null,
           decisionMaker: gate?.decisionMaker ?? null,
           stageId: gate?.stageId ?? null,
@@ -150,17 +145,18 @@ export const MyTaskGateFeedback = () => {
       setSubmitting(false);
     }
   };
-
   return (
     <>
       {runbookData && (
         <RunbookHeader
           runbookId={id}
+          runbookData={runbookData}
           title={runbookData.runbookName}
           status={isSimulation ? "READY" : runbookData.runbookStatus.statusName}
           description={runbookData.description}
           onBack={() => navigate(-1)}
           isSimulation={isSimulation}
+          isMyTaskView={true}
         />
       )}
 
@@ -171,7 +167,9 @@ export const MyTaskGateFeedback = () => {
           </Typography>
 
           <Typography color="text.secondary" mt={1}>
-            {gate?.decisionMaker ? `Decision maker: ${gate.decisionMaker}` : "Decision maker: -"}
+            {gate?.decisionMaker
+              ? `Decision maker: ${gate.decisionMaker}`
+              : "Decision maker: -"}
           </Typography>
 
           <Divider sx={{ my: 2 }} />
@@ -180,14 +178,15 @@ export const MyTaskGateFeedback = () => {
             <Typography>
               <b>Status:</b>
             </Typography>
-            {currentStatus ? (
-              <Chip label={currentStatus} sx={statusChipSx(currentStatus)} />
+            {currentStatus||gate?.gateStatus ? (
+              //<Chip label={currentStatus} sx={statusChipSx(currentStatus)} />
+              <RunbookStatus status={currentStatus||gate?.gateStatus} />
             ) : (
               <Chip label="-" />
             )}
           </Box>
 
-          {showDecisionButtons ? (
+          {showDecisionButtons && !runbookData?.executionPaused && gate?.gateStatus==="ACTIVE" ? (
             <Box display="flex" gap={1.5}>
               <Button
                 variant="contained"

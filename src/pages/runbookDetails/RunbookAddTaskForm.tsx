@@ -14,7 +14,7 @@ import {
   FormInputNumberV2,
   FormInputSelectV2,
   FormInputTextV2,
-  InputTextArea,
+  FormInputTextArea,
 } from "../../components/UI/InputFields";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
@@ -99,11 +99,9 @@ export default function RunbookAddTaskForm({
   TaskDetails,
 }: RunbookAddTaskFormProp) {
   const {fetchTasks:onTaskAdded,users,deleteTask:onDeleteTask,createTask:onPostTasks,updateTask:onPutTasks} = useRunbookStore()
-  console.log('first', TaskDetails?.desiredOutput)
   const params = useParams();
   const runbookIdFromRoute = Number((params as any)?.runbookId ?? (params as any)?.id);
   const { isStartSimulate } = useSimulationStore();
-  console.log(isStartSimulate);
   const { handleSubmit, control, setValue, reset } = useForm<any>({
     defaultValues: {
       taskId: TaskDetails?.taskId,
@@ -247,7 +245,7 @@ export default function RunbookAddTaskForm({
 
     try {
       const dependencyTypeNormalized = normalizeDependencyType(data.dependencyType);
-         console.log(data)
+         
       const payload: any = {
         taskName: data.Name,
         description: data.Description || "",
@@ -289,7 +287,6 @@ export default function RunbookAddTaskForm({
           editPayload.dependency = dependencyTypeNormalized;
           editPayload.dependencyTaskId = Number(data.dependencyTaskId);
         }
-        //console.log(editPayload);
 
         const success=await onPutTasks?.(TaskDetails.taskId, editPayload);
         if(success){onClose();}
@@ -350,7 +347,7 @@ export default function RunbookAddTaskForm({
               required
               disabled={isDisabled}
             />
-            <InputTextArea
+            <FormInputTextArea
               control={control}
               name="Description"
               label="Description"
@@ -500,7 +497,7 @@ export default function RunbookAddTaskForm({
               <Typography sx={{ color: 'black' }}>Required Output</Typography>
               <Typography sx={{ fontSize: 10, color: "grey" }}>Define what the Operator must fill in to complete this step.</Typography>
             </Box>
-             <InputTextArea
+             <FormInputTextArea
               control={control}
               name="desiredOutput"
               label=""

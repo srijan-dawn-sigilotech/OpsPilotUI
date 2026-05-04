@@ -3,7 +3,7 @@ import { Box, Typography, Paper, Chip, Button, Modal, Stepper,
 import { useState, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { completeTaskSimulation } from "../../../services/simulation";
-import { InputTextArea } from "../../../components/UI/InputFields";
+import { FormInputTextArea } from "../../../components/UI/InputFields";
 
 const modalStyle = {
   position: "absolute",
@@ -50,8 +50,7 @@ const ToggleCard = ({ label, selected, onClick }: any) => (
   </Box>
 );
 
-export default function TaskDetailsPage({ task, refresh }: any) {
-  console.log(task);
+export default function FeedbackForm({ task, refresh }: any) {
   const [open, setOpen] = useState(false);
   const [step, setStep] = useState(0);
 
@@ -293,7 +292,7 @@ export default function TaskDetailsPage({ task, refresh }: any) {
                     )}
 
                   {answers.durationType === "DEPENDS" && (
-                    <InputTextArea
+                    <FormInputTextArea
                       label="Explain"
                       rows={2}
                       value={answers.durationNote}
@@ -309,7 +308,7 @@ export default function TaskDetailsPage({ task, refresh }: any) {
             {step === 3 && (
               <MotionBox key="s3">
                 <Typography mb={1}>Do you want to give any additional feedback ?</Typography>
-                <InputTextArea
+                <FormInputTextArea
                   placeholder="Feedback"
                   rows={3}
                   value={feedback}

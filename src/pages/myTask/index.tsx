@@ -3,7 +3,7 @@ import { getAssignedRunbooks } from "../../services/runbook";
 import RunbookDataCard from "../../components/UI/runbookDataCards";
 import { RUNBOOK_STATUS } from "../../constants/constants";
 import MyTaskStatusFilter from "./MyTaskStatusFilter";
-import { MyTaskStore } from "./myTaskStore/MyTaskStore";
+import { MyTaskStore } from "../../store/MyTaskStore";
 import { getSimulateRunbooks } from "../../services/simulation";
 
 const MyTask = () => {

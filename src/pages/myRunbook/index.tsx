@@ -51,7 +51,6 @@ const MyRunbook = () => {
 
   const onCreateRunbook = async (data: RunbookFormValues) => {
     try {
-      console.log(data);
       if (!data.runbookName ) return;
       const payload = {
         runbookName: data.runbookName,
@@ -59,13 +58,11 @@ const MyRunbook = () => {
         startDate: data.startDate? dayjs(data.startDate).toISOString() : null,
         //estimatedEndDate: data.estimatedEndDate?.toISOString(),
       };
-      console.log(payload);
       const res = await createRunbook(payload);
       handleRunbookFetch(selectedStatus);
       setStatusFilterRefreshToken((prev) => prev + 1);
       setOpenModal(false);
       reset(defaultValues);
-      console.log(res);
       setSnack({
         open: true,
         message: res?.data?.message || "Runbook created successfully!",

@@ -47,7 +47,7 @@ export const RunbookStage = ({
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [countLength, setCountLength] = useState({ taskDataLen: 0, gateDataLen: 0 })
-
+ 
 
   const handleOpenDrawer = (content: React.ReactNode) => {
     setDrawerContent(content);
@@ -118,9 +118,11 @@ export const RunbookStage = ({
         defaultExpanded
         elevation={0}
         sx={{
+          backgroundColor:"transparent",  ///Add this
           border: "1px solid #e0e0e0",
           borderRadius: "8px !important",
           "&:before": { display: "none" },
+          "&.Mui-expanded": {margin: "0 !important"},
         }}
       >
         {isEditing ? (
@@ -227,11 +229,12 @@ export const RunbookStage = ({
         <AccordionDetails sx={{ p: 0 }}>
           {taskData
             .filter((task) => task.stageId === stageId)
-            .map((task, index) => (
+            .map((task:any, index) => (
               <RunbookTask
                 key={index}
                 index={index}
                 task={task}
+                taskstatus={task?.taskStatus?.statusName}
                 simStatus={task?.simStatus}
                 runbookStatus={runbookStatus}
                 startIcon={<ViewCompactIcon sx={{ fontSize: 15, marginRight: 2 }} />}
@@ -268,6 +271,7 @@ export const RunbookStage = ({
                 key={index}
                 index={countLength.taskDataLen + index}
                 runbookStatus={runbookStatus}
+                taskstatus={gate?.gateStatus}
                 gate={gate}
                 isGate={true}
                 simStatus={gate?.simStatus}

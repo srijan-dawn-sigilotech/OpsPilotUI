@@ -87,7 +87,7 @@ export  function InputTextField  ({
   );
 };
 
-export function InputTextArea({
+export function FormInputTextArea({
   id,
   name,
   control,
@@ -339,7 +339,8 @@ export function FormInputSelectV2({
   noColon = false,
   bold = false,
   isHidden,
-  disabled
+  disabled,
+  sx
 }: any) {
   const fieldName = id ?? name ?? "field";
 
@@ -378,6 +379,7 @@ export function FormInputSelectV2({
         displayEmpty
         value={field.value || ""}
         disabled={disabled}
+        sx={sx}
       >
         <MenuItem value="" disabled>
           Select {label}

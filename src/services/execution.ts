@@ -1,0 +1,43 @@
+import { axiosClient } from "./axios";
+
+const executionApi = () =>
+  axiosClient().create({
+    baseURL: `${axiosClient().defaults.baseURL}/execution`,
+  });
+
+  type completeTaskProp = {
+  taskStatus:string,
+  taskId: number,
+  feedbackOutput: string,
+  attachmentOutput?: string
+}
+
+type completeGateProp = {
+  status: string,
+  gateId: number
+}
+
+export const executionStart = async (id: string | number) => {
+  return await executionApi().post(`/${id}/start`);
+};
+
+export const executionStop = async(id: string | number) => {
+  return await executionApi().post(`/${id}/stop`);
+}
+
+export const startTask = async(taskId: string| number) =>{
+    return await executionApi().post(`/start-task/${taskId}`)
+}
+
+export const completeTask = async (data:completeTaskProp) => {
+    return await executionApi().post('/complete-task',data)
+}
+
+export const completeGate = async (data:completeGateProp) => {
+    return await executionApi().post('/complete-gate',data)
+}
+
+export const pauseResumeRunbook = async (runbookId: string|number) => {
+    return await executionApi().post(`/${runbookId}/pause`);
+}
+

@@ -19,6 +19,7 @@ type MyTaskStageProp = {
   taskData: any[]; // already filtered tasks
   gateData?: any[];
   users: any[];
+  runbookData: any;
   isSimulation?: boolean;
 };
 
@@ -28,6 +29,7 @@ export const MyTaskStage = ({
   stageId: _stageId,
   runbookId,
   taskData,
+  runbookData,
   gateData = [],
   isSimulation = false,
 }: MyTaskStageProp) => {
@@ -76,23 +78,41 @@ export const MyTaskStage = ({
 
         {/* TASK LIST */}
         <AccordionDetails sx={{ p: 0 }}>
-          {taskData.map((task, index) => (
-            <MyTaskStep
-              key={task.taskId}
-              index={index}
-              title={task?.taskName}
-              department={task?.department}
-              priority={task?.priority}
-              assignedTo={task?.assignedToId}
-              duration={task?.duration}
-              status={isSimulation ? task?.simStatus : undefined}
-              isLast={index === totalItems - 1}
-              users={users||[]}
-              onClick={() =>
-                navigate(`/mytask/${runbookId}/task/${task?.taskId}${location.search}`)
-              }
-            />
-          ))}
+          {taskData.map((task, index) => {
+            // const isCompleted =
+            //   runbookData?.runbookStatus?.statusName === "COMPLETED";
+            // const isPaused = runbookData?.executionPaused;
+            return (
+              // <Box
+              //   key={task.taskId}
+              //   sx={{
+              //     cursor: isPaused ? "not-allowed" : "pointer",
+              //     opacity: isPaused ? 0.7 : 1,
+              //   }}
+              // >
+                <MyTaskStep
+                  index={index}
+                  title={task?.taskName}
+                  department={task?.department}
+                  priority={task?.priority}
+                  assignedTo={task?.assignedToId}
+                  duration={task?.duration}
+                  simStatus={isSimulation ? task?.simStatus : undefined}
+                  taskStatus={task?.taskStatus?.statusName}
+                  isLast={index === totalItems - 1}
+                  runbookData={runbookData}
+                  users={users || []}
+                  onClick={() => {
+                  runbookData?.runbookStatus?.statusName === "COMPLETED"
+                    ? null
+                    : navigate(
+                        `/mytask/${runbookId}/task/${task?.taskId}${location.search}`,
+                      );
+                }}
+                />
+              // </Box>
+            );
+          })}
 
           {gateData.map((gate, gateIndex) => {
             const index = (taskData?.length ?? 0) + gateIndex;
@@ -103,14 +123,20 @@ export const MyTaskStage = ({
                 title={gate?.gateName}
                 department={gate?.decisionMaker}
                 assignedTo={gate?.assignedToId}
+                taskStatus={gate?.gateStatus}
                 duration={undefined}
                 isGate
-                status={isSimulation ? gate?.simStatus : undefined}
+                simStatus={isSimulation ? gate?.simStatus : undefined}
+                runbookData={runbookData}
                 isLast={index === totalItems - 1}
                 users={users || []}
-                onClick={() =>
-                  navigate(`/mytask/${runbookId}/gate/${gate?.gateId}${location.search}`)
-                }
+                onClick={() => {
+                  runbookData?.runbookStatus?.statusName === "COMPLETED"
+                    ? null
+                    : navigate(
+                        `/mytask/${runbookId}/gate/${gate?.gateId}${location.search}`,
+                      );
+                }}
               />
             );
           })}
