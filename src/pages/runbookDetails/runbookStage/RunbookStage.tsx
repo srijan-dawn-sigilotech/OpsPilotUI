@@ -234,6 +234,7 @@ export const RunbookStage = ({
                 key={index}
                 index={index}
                 task={task}
+                isGate={false}
                 taskstatus={task?.taskStatus?.statusName}
                 simStatus={task?.simStatus}
                 runbookStatus={runbookStatus}

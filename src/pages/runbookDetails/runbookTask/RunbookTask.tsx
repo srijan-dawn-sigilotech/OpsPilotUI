@@ -41,25 +41,9 @@ export const RunbookTask = ({
         answer: rest.join(" — "),
       };
     });
-  //const displayGateName=gate?.assignedToId ? assignedGateUser?.username : gate?.decision
   const [openModel, setOpenModel] = useState(false);
-
-  // const statusChipSx = (statusName: string) => {
-  //   const key = String(statusName || "").toUpperCase();
-  //   if (key === "ACTIVE" || key === "RUNNING") {
-  //     return { backgroundColor: "#DBFCE7", color: "#1B5E20", fontWeight: 700 };
-  //   }
-  //   if (key === "COMPLETED" || key === "DONE") {
-  //     return { backgroundColor: "#E8F0FF", color: "#0263a1", fontWeight: 700 };
-  //   }
-  //   if (key === "REJECTED" || key === "FAILED") {
-  //     return { backgroundColor: "#ffebee", color: "#c62828", fontWeight: 700 };
-  //   }
-  //   if (key === "APPROVE") {
-  //     return { backgroundColor: "#DBFCE7", color: "#1B5E20", fontWeight: 700 };
-  //   }
-  //   return { fontWeight: 700 };
-  // };
+   console.log('simStatus',task?.taskName||gate?.gateName, simStatus, isGate)
+ 
 
   return (
     <Box
@@ -126,7 +110,7 @@ export const RunbookTask = ({
                     mr: 0.5,
                   }}
                 />
-                <Typography variant="caption">{task?.duration} min </Typography>
+                <Typography variant="caption">{task?.estimatedDuration} min </Typography>
               </Box>
             ) : null}
             {runbookStatus === "COMPLETED" ? (

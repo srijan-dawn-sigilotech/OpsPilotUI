@@ -97,7 +97,7 @@ export const RunbookHeader = ({
   const getActions = () => [
     {
       label: "Start Simulate",
-      show: status === "READY" && !startSimulate,
+      show: status === "READY" && !startSimulate && !isMyTaskView ,
       icon: <AutoFixNormalIcon sx={{ color: "#2E7D32" }} />,
       onClick: () => handleStartSimulate(Number(runbookId)),
       sx: {
@@ -110,7 +110,7 @@ export const RunbookHeader = ({
     },
     {
       label: "Stop Simulate",
-      show: status === "READY" && startSimulate,
+      show: status === "READY" && startSimulate && !isMyTaskView,
       icon: <StopCircleIcon sx={{ color: "#C62828" }} />,
       onClick: () => handleStopSimulate(Number(runbookId)),
       sx: {
@@ -123,7 +123,7 @@ export const RunbookHeader = ({
     },
     {
       label: "Back to Draft",
-      show: status === "READY",
+      show: status === "READY" && !isMyTaskView,
       icon: <KeyboardReturnIcon />,
       onClick: () =>
         startSimulate ? setShowConfirmStop(true) : handleStatus("DRAFT"),
@@ -138,7 +138,7 @@ export const RunbookHeader = ({
     },
     {
       label: "Schedule",
-      show: status === "READY",
+      show: status === "READY" && !isMyTaskView,
       icon: <CalendarMonthIcon sx={{ color: "#EF6C00" }} />,
       onClick: () => setOpen(true),
       sx: {
@@ -151,7 +151,7 @@ export const RunbookHeader = ({
     },
     {
       label: "Run",
-      show: status === "READY" || status === "UPCOMING",
+      show: (status === "READY" || status === "UPCOMING") && !isMyTaskView,
       icon: <PlayArrowIcon sx={{ color: "#1565C0" }} />,
       onClick: async () => {
         if (startSimulate) {
@@ -674,14 +674,14 @@ export const RunbookHeader = ({
           </CommonFormModal>
         </Box>
       </Box>
-      {/* <NotificationAppSnackbar
+      <NotificationAppSnackbar
         openSnackbar={snack.open}
         onClose={handleSnackClose}
         messageSnackBar={snack.message}
         backgroundcolor={snack.isSuccess ? "#2e7d32" : "#d32f2f"}
         icon={snack.isSuccess ? CheckCircleOutlineIcon : CancelIcon}
-      /> */}
-      <NotificationAppSnackbar
+      />
+      {/* <NotificationAppSnackbar
         openSnackbar={snack.open || executionSnack.open}
         onClose={handleSnackClose || closeExecutionSnack}
         messageSnackBar={snack.message || executionSnack.message}
@@ -693,7 +693,14 @@ export const RunbookHeader = ({
             ? CheckCircleOutlineIcon
             : CancelIcon
         }
-      />
+      /> */}
+      {/* <NotificationAppSnackbar
+        openSnackbar={executionSnack.open}
+        onClose={closeExecutionSnack}
+        messageSnackBar={executionSnack.message}
+        backgroundcolor={ executionSnack.isSuccess ? "#2e7d32" : "#d32f2f"}
+        icon={ executionSnack.isSuccess ? CheckCircleOutlineIcon : CancelIcon}
+      /> */}
     </Box>
   );
 };

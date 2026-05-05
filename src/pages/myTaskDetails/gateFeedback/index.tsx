@@ -122,11 +122,11 @@ export const MyTaskGateFeedback = () => {
             : "REJECTED"
           : prev.simStatus,
       }));
-
+      console.log('isSimulation', isSimulation)
       if (isSimulation) {
         await completeGateSimulation({
           gateId: Number(gateId),
-          status: decision,
+          status: decision ,
         });
       } else {
         await editGateById(Number(gateId), {
@@ -185,8 +185,28 @@ export const MyTaskGateFeedback = () => {
               <Chip label="-" />
             )}
           </Box>
-
-          {showDecisionButtons && !runbookData?.executionPaused && gate?.gateStatus==="ACTIVE" ? (
+            <Box display="flex" gap={1.5}>
+              <Button
+                variant="contained"
+                color="success"
+                //disabled={!canAct}
+                onClick={() => handleDecision("APPROVE")}
+              >
+                Approve
+              </Button>
+              <Button
+                variant="contained"
+                color="error"
+                //disabled={!canAct}
+                onClick={() => handleDecision("REJECT")}
+              >
+                Reject
+              </Button>
+            </Box>
+          {/* {showDecisionButtons 
+          && !runbookData?.executionPaused 
+          && gate?.gateStatus==="ACTIVE" 
+          ? (
             <Box display="flex" gap={1.5}>
               <Button
                 variant="contained"
@@ -205,7 +225,7 @@ export const MyTaskGateFeedback = () => {
                 Reject
               </Button>
             </Box>
-          ) : null}
+          ) : null} */}
         </Paper>
       </Box>
     </>
