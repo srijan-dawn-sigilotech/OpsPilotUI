@@ -21,9 +21,12 @@ const CompleteRunbookCard = ({
   const { runbookId, runbookName, runbookDescription, createdAt } = item;
   const navigate = useNavigate();
   const handleClick = (): void => {
-    {
-      isMyTaskView ? navigate(`/mytask/${runbookId}`) : "";
-    }
+     if (isMyTaskView) {
+    navigate(`/mytask/${runbookId}`);
+  }
+    // {
+    //   isMyTaskView ? navigate(`/mytask/${runbookId}`) : "";
+    // }
   };
   const actions = [
     {
@@ -113,7 +116,7 @@ const CompleteRunbookCard = ({
                       key={index}
                       title={action.label}
                       endicon={action.icon}
-                      onClick={(e: React.MouseEvent) => action.onClick(e)}
+                      onClick={() => action.onClick()}
                     />
                   ))}
                 </Box>

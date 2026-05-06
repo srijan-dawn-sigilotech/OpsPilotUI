@@ -11,6 +11,8 @@ import {
   postRunbookTask,
   editTaskById,
   deleteTaskById,
+  getSameDepartment,
+  multipleUserAssign,
 } from "../services/task";
 
 import {
@@ -194,7 +196,8 @@ interface RunbookStore {
   createTask: (payload: CreateTaskPayload) => Promise<boolean>;
   updateTask: (taskId: number, payload: UpdateTaskPayload) => Promise<boolean>;
   deleteTask: (taskId: number) => Promise<boolean>;
-
+  getSameDepartment: (taskId: number) => Promise<void>;
+  multipleUserAssign: (taskId: number) => Promise<boolean>;
 
   // Gate Actions
   fetchGates: () => Promise<void>;
@@ -393,6 +396,28 @@ export const useRunbookStore = create<RunbookStore>((set, get) => ({
       get().setSnack("Failed to delete task", false);
       return false;
     }
+  },
+
+  //----------------User Assign---------------
+  getSameDepartment: async (taskId: number) => {
+    if(!taskId) return false;
+    try {
+      await getSameDepartment(taskId);
+      return true;
+    } catch (error) {
+      return false;
+    }
+  },
+  multipleUserAssign: async (taskId: number) => {
+    if(!taskId) return false;
+      try {
+        await multipleUserAssign(taskId);
+        get().setSnack("Assigned user successfully", true);
+         return true;
+      } catch (error) {
+        get().setSnack("Failed to assign user", true);
+         return false;
+      }
   },
 
   // ---------------- GATES ----------------

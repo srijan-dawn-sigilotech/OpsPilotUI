@@ -21,13 +21,7 @@ export const useSimulationStore = create<SimulationStore>((set) => ({
     if (!gateId) return false;
 
     try {
-      const res= await completeGateSimulation()
-      // Replace this with your actual API call
-      // const response = await fetch(`/api/gate/${gateId}`, { 
-      //   method: 'POST', 
-      //   body: JSON.stringify({ status }) 
-      // });
-      
+      await completeGateSimulation({gateId,status})
       console.log(`Gate ${gateId} completed with status: ${status}`);
       return true; 
     } catch (error) {

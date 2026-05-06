@@ -1,4 +1,4 @@
-import { Box, Snackbar, type SlideProps } from '@mui/material'
+import { Box, Snackbar } from '@mui/material'
 import React from 'react'
 
 interface NotificationAppSnackbarProps{

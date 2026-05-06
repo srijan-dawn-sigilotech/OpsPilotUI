@@ -47,7 +47,6 @@ export const RunbookStage = ({
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [countLength, setCountLength] = useState({ taskDataLen: 0, gateDataLen: 0 })
- 
 
   const handleOpenDrawer = (content: React.ReactNode) => {
     setDrawerContent(content);

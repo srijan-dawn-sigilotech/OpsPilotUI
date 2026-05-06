@@ -15,7 +15,6 @@ import {
 import RunbookProgressBar from "../../components/UI/RunbookProgressBar";
 import { useRunbookStore } from "../../store/runbookStore";
 import { useSimulationStore } from "../../store/simulateStore";
-import { useExecutionStore } from "../../store/executionStore";
 
 export const RunbookDetails = () => {
   const [data, setData] = useState<any>(null);

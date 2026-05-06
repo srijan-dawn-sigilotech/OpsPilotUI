@@ -21,7 +21,7 @@ import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
 import CommonFormModal from "../../components/UI/CommonFormModal";
 import { useEffect, useMemo, useState } from "react";
 import { useParams } from "react-router-dom";
-import { getAllTasksInsideAStage, getDependencyOptions, getTaskDetailsById } from "../../services/task";
+import { getAllTasksInsideAStage, getDependencyOptions, getTaskDetailsById ,getSameDepartment} from "../../services/task";
 import { useRunbookStore } from '../../store/runbookStore';
 import { useSimulationStore } from "../../store/simulateStore";
 
@@ -98,10 +98,11 @@ export default function RunbookAddTaskForm({
   IsEdit,
   TaskDetails,
 }: RunbookAddTaskFormProp) {
-  const {fetchTasks:onTaskAdded,users,deleteTask:onDeleteTask,createTask:onPostTasks,updateTask:onPutTasks} = useRunbookStore()
+  const {fetchRunbookDetails,fetchTasks:onTaskAdded,users,deleteTask:onDeleteTask,createTask:onPostTasks,updateTask:onPutTasks,multipleUserAssign} = useRunbookStore()
   const params = useParams();
   const runbookIdFromRoute = Number((params as any)?.runbookId ?? (params as any)?.id);
   const { isStartSimulate } = useSimulationStore();
+  
   const { handleSubmit, control, setValue, reset } = useForm<any>({
     defaultValues: {
       taskId: TaskDetails?.taskId,
@@ -126,6 +127,8 @@ export default function RunbookAddTaskForm({
   );
 
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+  const [userAssignModalOpen, setUserAssignModalOpen] = useState(false)
+  const [assignUserDetails, setAssignUserDetails] = useState({userName:"",count:0,role:''})
   type Task = {
     taskId: number;
     taskName?: string;
@@ -289,7 +292,19 @@ export default function RunbookAddTaskForm({
         }
 
         const success=await onPutTasks?.(TaskDetails.taskId, editPayload);
-        if(success){onClose();}
+        const res=await getSameDepartment(TaskDetails.taskId)
+        console.log('res', res.data)
+        const assignedUser = users.find(
+          (u) => u.userId === Number(data.assignedTo || TaskDetails?.assignedToId)
+        );
+
+        setAssignUserDetails({
+          userName: assignedUser?.username || "Unknown",
+          count: res.data,
+          role:TaskDetails?.department || "other"
+        });
+        setUserAssignModalOpen(true)
+        //if(success){onClose();}
        
       } else {
         const success=await onPostTasks?.(payload);
@@ -298,6 +313,20 @@ export default function RunbookAddTaskForm({
       onTaskAdded();
     } catch (error) {
       console.error(error);
+    }
+  };
+
+  const handleAssignMultipleUser = async () =>{
+    try {
+       if (TaskDetails?.taskId) {
+        const res=await multipleUserAssign(Number(TaskDetails?.taskId));
+        await fetchRunbookDetails(runbookIdFromRoute);
+        await onTaskAdded();
+        setUserAssignModalOpen(false)
+        if(res){onClose()}
+       }
+    } catch (error) {
+      console.error(error)
     }
   };
 
@@ -606,6 +635,19 @@ export default function RunbookAddTaskForm({
             Are you sure you want to delete the step{" "}
             <strong>"{TaskDetails?.taskName}"</strong>?
 
+          </Typography>
+        </CommonFormModal>
+        {/* ----Same user assign----------- */}
+        <CommonFormModal
+          open={userAssignModalOpen}
+          title="User Details"
+          onClose={() => setUserAssignModalOpen(false)}
+          onSubmit={() => handleAssignMultipleUser()}
+          width={450}
+          okText="Yes, apply to all"
+        >
+          <Typography>
+              Apply <b>{assignUserDetails.userName}</b> to all <b>{assignUserDetails.role}</b> role? ({assignUserDetails.count} unassigned)
           </Typography>
         </CommonFormModal>
       </Box>

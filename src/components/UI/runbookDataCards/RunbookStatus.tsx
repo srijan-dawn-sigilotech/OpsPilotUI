@@ -36,6 +36,7 @@ export const RunbookStatus = ({ status, sx }: StageModalProp) => {
     case "DONE":
     case "COMPLETED":
     case "APPROVED":
+    case "APPROVE":
       return { bg: "#DBFCE7", text: "#1B5E20", border: "#b7eb8f" }; 
 
     case "FAILED":

@@ -37,3 +37,10 @@ export const deleteTaskById = async (id: number) => {
 export const getAllAssignedTasks = async (runbookId: number) => {
    return await taskApi().get("/my-tasks", { params: { runbookId } });
 }
+
+export const getSameDepartment = async (taskId: number) => {
+  return await taskApi().get(`/${taskId}/same-department`)
+}
+export const multipleUserAssign = async (taskId: number) => {
+  return await taskApi().patch(`/${taskId}/multiple-assign`)
+}

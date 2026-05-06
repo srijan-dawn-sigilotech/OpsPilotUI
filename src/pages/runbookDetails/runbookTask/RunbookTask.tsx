@@ -6,7 +6,6 @@ import { useRunbookStore } from "../../../store/runbookStore";
 import CommonFormModal from "../../../components/UI/CommonFormModal";
 import { useState } from "react";
 import { RunbookStatus } from "../../../components/UI/runbookDataCards/RunbookStatus";
-import { useParams } from "react-router-dom";
 
 type FeedbackItem = {
   question: string;
@@ -42,7 +41,6 @@ export const RunbookTask = ({
       };
     });
   const [openModel, setOpenModel] = useState(false);
-   console.log('simStatus',task?.taskName||gate?.gateName, simStatus, isGate)
  
 
   return (

@@ -1,12 +1,8 @@
-import { Box, Stack, Typography, Chip } from "@mui/material";
+import { Box, Stack, Typography } from "@mui/material";
 import DragIndicatorIcon from "@mui/icons-material/DragIndicator";
 import PersonOutlineIcon from "@mui/icons-material/PersonOutline";
 import AccessTimeIcon from "@mui/icons-material/AccessTime";
-import { useRunbookStore } from "../../../store/runbookStore";
-import { useEffect } from "react";
-import { useParams } from "react-router-dom";
 import { RunbookStatus } from "../../../components/UI/runbookDataCards/RunbookStatus";
-import { useLocation } from "react-router-dom";
 export const MyTaskStep = ({
   users,
   assignedTo,
@@ -36,9 +32,9 @@ export const MyTaskStep = ({
   //     }
   //     getRunbookById();
   //  },[])
-  const location = useLocation();
-  const params = new URLSearchParams(location.search);
-  const isPaused = params.get("isPaused") === "true";
+  //const location = useLocation();
+  //const params = new URLSearchParams(location.search);
+  //const isPaused = params.get("isPaused") === "true";
 
   return (
     <Box
@@ -67,8 +63,8 @@ export const MyTaskStep = ({
 
       {/* Main Content */}
       <Box sx={{ flexGrow: 1 }}>
-        <Typography variant="body2" sx={{ fontWeight: 600, color: "#262626" }}>
-          {title}
+        <Typography variant="body2" sx={{ fontWeight: 600, color: isGate ? "#3B82F6" : "#262626" }}>
+          {isGate?`Go/No-Go:${title}`:title}
         </Typography>
         <Stack direction="row" spacing={2} sx={{ mt: 0.5 }}>
           <Box sx={{ display: "flex", alignItems: "center", color: "#1890ff" }}>

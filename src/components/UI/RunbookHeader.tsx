@@ -23,7 +23,6 @@ import { useRunbookStore } from "../../store/runbookStore";
 import PauseIcon from "@mui/icons-material/Pause";
 import MobileActionMenu from "./runbookDataCards/MobileActionMenu";
 import { useExecutionStore } from "../../store/executionStore";
-import { RunbookDetails } from "../../pages/runbookDetails";
 
 type RunbookHeaderProps = {
   runbookId: string | undefined;
@@ -46,18 +45,17 @@ export const RunbookHeader = ({
   description,
   onBack,
   isMyTaskView,
-  isSimulation,
   isSimulating,
 }: RunbookHeaderProps) => {
-  const responsiveButtonSx = {
-    textTransform: "none",
-    borderColor: "#e0e0e0",
-    color: "#1a1a1a",
-    height: "fit-content",
-    minWidth: { xs: "auto", lg: "auto" },
-    px: { xs: 1, lg: 2 },
-    "& .MuiButton-startIcon": { mr: { xs: 0, lg: 1 } },
-  };
+  // const responsiveButtonSx = {
+  //   textTransform: "none",
+  //   borderColor: "#e0e0e0",
+  //   color: "#1a1a1a",
+  //   height: "fit-content",
+  //   minWidth: { xs: "auto", lg: "auto" },
+  //   px: { xs: 1, lg: 2 },
+  //   "& .MuiButton-startIcon": { mr: { xs: 0, lg: 1 } },
+  // };
 
   const { control, handleSubmit } = useForm({
     defaultValues: {
@@ -73,12 +71,12 @@ export const RunbookHeader = ({
   const {
     executionStart,
     executionStop,
-    executionSnack,
     closeExecutionSnack,
     toggleRunbookPause,
     
   } = useExecutionStore();
   const scheduleRunbook = useRunbookStore((s) => s.scheduleRunbook);
+  const {fetchRunbookDetails,fetchGates,fetchTasks} = useRunbookStore();
   const [isPaused, setIsPaused] = useState(runbookData?.executionPaused);
   const [snack, setSnack] = useState({
     open: false,
@@ -88,11 +86,7 @@ export const RunbookHeader = ({
   useEffect(() => {
   closeExecutionSnack();
 }, []);
-  // useEffect(() => {
-  //   if (runbookData?.executionPaused !== undefined) {
-  //     setIsPaused(runbookData.executionPaused);
-  //   }
-  // }, [runbookData?.executionPaused]);
+ 
 
   const getActions = () => [
     {
@@ -246,7 +240,6 @@ export const RunbookHeader = ({
 
   const handleStatus = async (status: any) => {
     if (!runbookId) return;
-    console.log('status', status,runbookId)
     try {
       const data = {
         status: status,
@@ -264,6 +257,11 @@ export const RunbookHeader = ({
   const handleStartSimulate = async (runbookId: number | string) => {
     try {
       const res = await startSimulation(runbookId);
+      await Promise.all([
+        fetchRunbookDetails(Number(runbookId)),
+        fetchTasks(),
+        fetchGates()
+      ]);
       setStartSimulate(true);
       setIsStartSimulate(true);
       setSnack({
@@ -297,6 +295,11 @@ export const RunbookHeader = ({
 
   const handleStopSimulate = async (runbookId: number | string) => {
     await stopSimulation(runbookId);
+     await Promise.all([
+        fetchRunbookDetails(Number(runbookId)),
+        fetchTasks(),
+        fetchGates()
+      ]);
     setStartSimulate(false);
     resetStartSimulate();
     setSnack({
