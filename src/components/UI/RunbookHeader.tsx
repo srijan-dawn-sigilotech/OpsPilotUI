@@ -23,6 +23,8 @@ import { useRunbookStore } from "../../store/runbookStore";
 import PauseIcon from "@mui/icons-material/Pause";
 import MobileActionMenu from "./runbookDataCards/MobileActionMenu";
 import { useExecutionStore } from "../../store/executionStore";
+import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
+import CreateRunbook from "../../pages/myRunbook/CreateRunbookForm";
 
 type RunbookHeaderProps = {
   runbookId: string | undefined;
@@ -57,7 +59,7 @@ export const RunbookHeader = ({
   //   "& .MuiButton-startIcon": { mr: { xs: 0, lg: 1 } },
   // };
 
-  const { control, handleSubmit } = useForm({
+  const { control, handleSubmit,reset } = useForm({
     defaultValues: {
       scheduleDate: null, // Default to today
     },
@@ -73,10 +75,9 @@ export const RunbookHeader = ({
     executionStop,
     closeExecutionSnack,
     toggleRunbookPause,
-    
   } = useExecutionStore();
   const scheduleRunbook = useRunbookStore((s) => s.scheduleRunbook);
-  const {fetchRunbookDetails,fetchGates,fetchTasks} = useRunbookStore();
+  const { fetchRunbookDetails, fetchGates, fetchTasks } = useRunbookStore();
   const [isPaused, setIsPaused] = useState(runbookData?.executionPaused);
   const [snack, setSnack] = useState({
     open: false,
@@ -84,14 +85,13 @@ export const RunbookHeader = ({
     isSuccess: false,
   });
   useEffect(() => {
-  closeExecutionSnack();
-}, []);
- 
+    closeExecutionSnack();
+  }, []);
 
   const getActions = () => [
     {
       label: "Start Simulate",
-      show: status === "READY" && !startSimulate && !isMyTaskView ,
+      show: status === "READY" && !startSimulate && !isMyTaskView,
       icon: <AutoFixNormalIcon sx={{ color: "#2E7D32" }} />,
       onClick: () => handleStartSimulate(Number(runbookId)),
       sx: {
@@ -210,7 +210,7 @@ export const RunbookHeader = ({
   const actions = getActions();
 
   const handleSnackClose = () => setSnack((prev) => ({ ...prev, open: false }));
-
+  const [openCreateManualModal, setOpenCreateManualModal] = useState(false);
   useEffect(() => {
     setIsStartSimulate(Boolean(isSimulating));
   }, [runbookId]);
@@ -232,7 +232,7 @@ export const RunbookHeader = ({
     if (!runbookId) return;
     try {
       await toggleRunbookPause(runbookId, isPaused);
-      setIsPaused((prev:any) => !prev);
+      setIsPaused((prev: any) => !prev);
     } catch (error) {
       console.error(error);
     }
@@ -247,7 +247,9 @@ export const RunbookHeader = ({
       };
       await updateRunbookStatus(data);
       await stopSimulation(runbookId);
-      if(status==="ACTIVE"){await executionStart(Number(runbookId));}
+      if (status === "ACTIVE") {
+        await executionStart(Number(runbookId));
+      }
     } catch (error) {
       console.error("Failed to update status:", error);
     }
@@ -260,7 +262,7 @@ export const RunbookHeader = ({
       await Promise.all([
         fetchRunbookDetails(Number(runbookId)),
         fetchTasks(),
-        fetchGates()
+        fetchGates(),
       ]);
       setStartSimulate(true);
       setIsStartSimulate(true);
@@ -295,11 +297,11 @@ export const RunbookHeader = ({
 
   const handleStopSimulate = async (runbookId: number | string) => {
     await stopSimulation(runbookId);
-     await Promise.all([
-        fetchRunbookDetails(Number(runbookId)),
-        fetchTasks(),
-        fetchGates()
-      ]);
+    await Promise.all([
+      fetchRunbookDetails(Number(runbookId)),
+      fetchTasks(),
+      fetchGates(),
+    ]);
     setStartSimulate(false);
     resetStartSimulate();
     setSnack({
@@ -309,6 +311,23 @@ export const RunbookHeader = ({
     });
     //navigate(-1)
   };
+  const onUpdateRunbook = async (data: any) => {
+  try {
+    // You'll need the ID from your selectedRunbook state
+    const payload = {
+      ...data,
+      runbookId: runbookData?.runbookId 
+    };
+    
+    // Call your update API service here
+    // await updateRunbook(payload);
+    setOpenCreateManualModal(false);
+   // handleRunbookFetch(); // Refresh the list
+  } catch (error) {
+    console.error("Update failed", error);
+  }
+};
+
   return (
     <Box
       sx={{
@@ -319,11 +338,11 @@ export const RunbookHeader = ({
         borderBottom: "0px solid #e0e0e0",
       }}
     >
-      {isPaused && isMyTaskView? (
-        <Alert severity="warning" sx={{ mb: 2,border:1 }}>
+      {isPaused && isMyTaskView ? (
+        <Alert severity="warning" sx={{ mb: 2, border: 1 }}>
           Runbook is currently paused
         </Alert>
-      ):null}
+      ) : null}
 
       <FormButtonV2
         onClick={onBack}
@@ -366,6 +385,29 @@ export const RunbookHeader = ({
             </Typography>
 
             <RunbookStatus status={status} />
+            <Box
+              sx={{
+                border: 1,
+                borderColor: "#898f90f7",
+                borderRadius: 2,
+                padding: "5px",
+                display: "flex",
+                justifyContent: "center",
+                alignItems: "center",
+                cursor: "pointer",
+                transition: "all 0.3s ease",
+                "&:hover": {
+                  borderColor: "#1976d2",
+                  backgroundColor: "#f0f7ff",
+                  "& .MuiSvgIcon-root": {
+                    color: "#1976d2",
+                  },
+                },
+              }}
+              onClick={() => setOpenCreateManualModal(true)}
+            >
+              <EditOutlinedIcon sx={{ fontSize: 18, color: "#898f90f7" }} />
+            </Box>
           </Stack>
 
           <Stack direction="row" spacing={3} alignItems="center">
@@ -408,219 +450,6 @@ export const RunbookHeader = ({
                 ))}
             </Box>
           </Box>
-          
-
-          {/* {isSimulation?"": (<>
-          {status === "READY" && 
-          <>
-            {!startSimulate?
-              (<>
-              {<Tooltip title="Start Simulate" placement="bottom">
-                <FormButtonV2
-                  variant="outlined"
-                  startIcon={<AutoFixNormalIcon sx={{ color: "green" }}/>}
-                  onClick={() => handleStartSimulate(Number(runbookId))}
-                  sx={{
-                    ...responsiveButtonSx,
-                    bgcolor: "#52c24763",
-                    color: "green",
-                    border: "1px solid #e0e0e0",
-                    boxShadow: "0px 1px 1px 0px #c5c8dd57",
-                    fontWeight: "bold",
-                    "&:hover": {
-                      bgcolor: "#52c247a3",
-                      BorderColor:"#c5c8dd61",
-                      //bgcolor:"white",
-                      //boxShadow: "2px 2px 2px 2px #c5c8ddab",
-                      transition: "box-shadow 0.3s ease-in-out, background-color 0.3s ease", 
-                    },
-                  }}
-                  label={<Box component="span" sx={{ display: { xs: "none", lg: "inline" } }}>Start Simulate</Box>}
-                />
-              </Tooltip>}
-              </>):
-              (<>
-              {
-              <Tooltip title="Stop Simulate" placement="bottom">
-                <FormButtonV2
-                  variant="outlined"
-                  startIcon={<StopCircleIcon sx={{ color: "#8b1c09f5" }}/>}
-                  onClick={() => handleStopSimulate(Number(runbookId))}
-                  sx={{
-                    ...responsiveButtonSx,
-                    bgcolor: "#d22c0f7d",
-                    color: "#8b1c09f5",
-                    border: "1px solid #8b1c09f5",
-                    boxShadow: "0px 1px 1px 0px #c5c8dd57",
-                    fontWeight: "bold",
-                    "&:hover": {
-                      bgcolor: "#c1260ba1",
-                      BorderColor:"#c5c8dd61",
-                      //bgcolor:"white",
-                      //boxShadow: "2px 2px 2px 2px #c5c8ddab",
-                      transition: "box-shadow 0.3s ease-in-out, background-color 0.3s ease", 
-                    },
-                  }}
-                  label={<Box component="span" sx={{ display: { xs: "none", lg: "inline" } }}>Stop Simulate</Box>}
-                />
-              </Tooltip>}
-              </>)}
-
-              {<Tooltip title="Back to Draft" placement="bottom">
-                <FormButtonV2
-                  variant="outlined"
-                  startIcon={<KeyboardReturnIcon />}
-                  onClick={() => startSimulate?setShowConfirmStop(true):handleStatus("DRAFT")} // Move back to DRAFT
-                  sx={{
-                    ...responsiveButtonSx,
-                     bgcolor: "white",
-                    color: "black",
-                    border: "1px solid #e0e0e0",
-                    boxShadow: "0px 1px 1px 0px #c5c8dd57",
-                    fontWeight: "bold",
-                    
-                    "&:hover": {
-                      //bgcolor: "#c5c8ddab",
-                      bgcolor:"#c5c8dd57",
-                      //boxShadow: "2px 2px 2px 2px #c5c8ddab",
-                      transition: "box-shadow 0.3s ease-in-out, background-color 0.3s ease", 
-                    },
-                  }}
-                  label={<Box component="span" sx={{ display: { xs: "none", lg: "inline" } }}>Back to Draft</Box>}
-                />
-              </Tooltip>
-              }
-              {
-                <Tooltip title="Schedule" placement="bottom">
-                  <FormButtonV2
-                    variant="outlined"
-                    startIcon={<CalendarMonthIcon sx={{color:"#af7808fc"}} />} // Updated icon here
-                    onClick={() => setOpen(true)}
-                    sx={{
-                      ...responsiveButtonSx,
-                      bgcolor: "#f4a50642",
-                      color: "#af7808fc",
-                      height:"auto",
-                      //boxShadow: "0px 1px 1px 0px #c5c8dd57",
-                      fontWeight: "bold",
-                      "&:hover": {
-                        bgcolor: "#f4a50694",
-                        //boxShadow: "2px 2px 2px 2px #c5c8dd57",
-                        transition: "box-shadow 0.3s ease-in-out, background-color 0.3s ease",
-                      },
-                    }}
-                    label={<Box component="span" sx={{ display: { xs: "none", lg: "inline" } }}>Schedule</Box>}
-                  />
-                </Tooltip>
-              }
-            </>}
-              {(status === "READY" || status === "UPCOMING") && 
-                (<Tooltip title="Run" placement="bottom">
-                <FormButtonV2
-                  variant="outlined"
-                  startIcon={<PlayArrowIcon />}
-                  onClick={() => {startSimulate?setActiveRunbook(true):handleStatus("ACTIVE")}} // Move back to DRAFT
-                  sx={{
-                    ...responsiveButtonSx,
-                     bgcolor: "#91cede2b",
-                    color: "#0a85a4f5",
-                    border:"1px solid #09657ba8",
-                    //boxShadow: "0px 1px 1px 0px #c5c8dd57",
-                    BorderColor:"#09657ba8 !important",
-                    fontWeight: "bold",
-                    "&:hover": {
-                      //bgcolor: "#c5c8ddab",
-                      bgcolor:"#91cedea8",
-                      //boxShadow: "2px 2px 2px 2px #c5c8ddab",
-                      color:"#0a85a4f5",
-                     
-                      transition: "box-shadow 0.3s ease-in-out, background-color 0.3s ease", 
-                    },
-                  }}
-                  label={<Box component="span" sx={{ display: { xs: "none", lg: "inline" } }}>Run</Box>}
-                />
-              </Tooltip>)
-              }
-         
-
-           
-            {status === "DRAFT" && (
-              <Tooltip title="Publish" placement="bottom">
-                <FormButtonV2
-                  variant="contained"
-                  startIcon={<RocketLaunchIcon />}
-                  onClick={() => handleStatus("READY")} // Move to READY
-                  sx={{
-                    ...responsiveButtonSx,
-                    bgcolor: "#007bff",
-                    color: "white",
-                    boxShadow: "none",
-                    "&:hover": { bgcolor: "#0069d9" },
-                  }}
-                  label={<Box component="span" sx={{ display: { xs: "none", lg: "inline" } }}>Publish</Box>}
-                />
-              </Tooltip>
-            )}
-             </>)
-          }
-          {
-            status === "ACTIVE" && !isMyTaskView &&
-            <>
-                <Tooltip title={isPaused ? "Resume Run" : "Pause Run"} placement="bottom">
-                  <FormButtonV2
-                    variant="outlined"
-                    startIcon={
-                      isPaused ? (
-                        <PlayArrowIcon sx={{ color: "#2E7D32" }} /> // Resume icon
-                      ) : (
-                        <PauseIcon sx={{ color: "#1565C0" }} /> // Pause icon
-                      )
-                    }
-                    onClick={() => setIsPaused((prev) => !prev)}
-                    sx={{
-                      ...responsiveButtonSx,
-                      bgcolor: isPaused ? "#E8F5E9" : "#E3F2FD",
-                      color: isPaused ? "#2E7D32" : "#1565C0",
-                      height: "auto",
-                      fontWeight: "bold",
-                      "&:hover": {
-                        bgcolor: isPaused ? "#C8E6C9" : "#BBDEFB",
-                        transition: "all 0.3s ease",
-                      },
-                    }}
-                    label={
-                      <Box component="span" sx={{ display: { xs: "none", lg: "inline" } }}>
-                        {isPaused ? "Resume" : "Pause"}
-                      </Box>
-                    }
-                  />
-                </Tooltip>
-              
-              <Tooltip title="Abort Run" placement="bottom">
-                <FormButtonV2
-                  variant="outlined"
-                  startIcon={<CancelIcon sx={{ color: "#C62828" }} />}
-                  onClick={() => {}}
-                  sx={{
-                    ...responsiveButtonSx,
-                    bgcolor: "#FFEBEE",
-                    color: "#C62828",
-                    height: "auto",
-                    fontWeight: "bold",
-                    "&:hover": {
-                      bgcolor: "#FFCDD2",
-                      transition: "all 0.3s ease",
-                    },
-                  }}
-                  label={
-                    <Box component="span" sx={{ display: { xs: "none", lg: "inline" } }}>
-                      Abort
-                    </Box>
-                  }
-                />
-              </Tooltip>
-            </>
-          } */}
 
           <CommonFormModal
             open={open}
@@ -675,6 +504,19 @@ export const RunbookHeader = ({
               Do you want to <b>stop</b> it?
             </Typography>
           </CommonFormModal>
+          <CreateRunbook
+            open={openCreateManualModal}
+            title="Edit Runbook"
+            onClose={() => {
+              setOpenCreateManualModal(false);
+            }}
+            onSubmit={handleSubmit(onUpdateRunbook)}
+            control={control}
+            // These are the new props you added to the component:
+            reset={reset}
+            isEdit={true}
+            defaultData={runbookData}
+          />
         </Box>
       </Box>
       <NotificationAppSnackbar

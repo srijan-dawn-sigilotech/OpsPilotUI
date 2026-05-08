@@ -122,7 +122,7 @@ export const MyTaskGateFeedback = () => {
             : "REJECTED"
           : prev.simStatus,
       }));
-      console.log('isSimulation', isSimulation)
+   
       if (isSimulation) {
         await completeGateSimulation({
           gateId: Number(gateId),

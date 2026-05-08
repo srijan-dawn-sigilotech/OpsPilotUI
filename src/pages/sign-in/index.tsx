@@ -80,7 +80,7 @@ export default function LoginForm() {
       setOpenSnackbar(true);
       setIsSuccess(false);
       if(axios.isAxiosError(error)){
-        console.log(error.response?.data)
+      
         setSnackBarMessage(error.response?.data?.message);
       }
       if(error instanceof Error){

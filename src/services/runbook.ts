@@ -50,3 +50,9 @@ export const getAssignedRunbooks = async (status?: string) =>{
     params: status ? { status: status.toLowerCase() } : {} });
 }
 
+export const useRunbookTemplate = async (runbookId:number) => {
+  return await runbookApi().patch(`/${runbookId}/use-template`);
+}
+
+
+
