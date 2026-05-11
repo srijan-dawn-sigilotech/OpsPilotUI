@@ -2,7 +2,7 @@ import { Box, Typography } from "@mui/material";
 import { RunbookStage } from "./runbookStage/RunbookStage";
 import { useParams } from "react-router-dom";
 import { useEffect, useMemo, useState } from "react";
-import { RunbookHeader } from "../../components/UI/RunbookHeader";
+import { RunbookHeader } from "../../components/UI/RunbookHeader/RunbookHeader";
 import { useNavigate } from "react-router-dom";
 import RunbookAddStage from "./RunbookAddStageForm";
 import NotificationAppSnackbar from "../../components/UI/NotificationAppSnackbar";

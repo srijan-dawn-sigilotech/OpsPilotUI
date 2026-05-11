@@ -130,17 +130,14 @@ const MyRunbook = () => {
     try {
       const res = await getAllRunbooks(statusCom);
       setCompleteRunbook(res.data);
-      console.log("data", statusCom);
     } catch (error) {
       console.error(error);
     }
   };
 
-  console.log("setOpenCreateManualModal", setOpenCreateManualModal);
-
   useEffect(() => {
     handleRunbookFetch(selectedStatus);
-  }, [selectedStatus,completeRunbook]);
+  }, [selectedStatus, completeRunbook]);
 
   return (
     <>
@@ -208,8 +205,8 @@ const MyRunbook = () => {
               textTransform: "none",
               borderRadius: "10px",
               "&:hover": {
-                backgroundColor: "#cee1e3cc", // Change this to your preferred hover color
-                boxShadow: "0px 4px 10px rgba(0,0,0,0.05)", // Optional: adds a slight lift
+                backgroundColor: "#cee1e3cc",
+                boxShadow: "0px 4px 10px rgba(0,0,0,0.05)",
               },
             }}
             onClick={() => {
@@ -232,15 +229,14 @@ const MyRunbook = () => {
               textTransform: "none",
               borderRadius: "10px",
               "&:hover": {
-                backgroundColor: "#cee1e3cc", // Change this to your preferred hover color
-                boxShadow: "0px 4px 10px rgba(0,0,0,0.05)", // Optional: adds a slight lift
+                backgroundColor: "#cee1e3cc",
+                boxShadow: "0px 4px 10px rgba(0,0,0,0.05)",
               },
             }}
             onClick={() => {
               setOpenTemplateModal(true);
               setOpenModal(false);
               handleGetCompleteTemplate("COMPLETED");
-              console.log("done", "done");
             }}
           >
             <HeroCards
@@ -258,9 +254,10 @@ const MyRunbook = () => {
       <CreateRunbook
         open={openCreateManualModal}
         title="Create Runbook"
+        cancelText="Back"
         onClose={() => {
           setOpenCreateManualModal(false);
-
+          setOpenModal(true);
           reset();
         }}
         onSubmit={handleSubmit(async (data) => {
@@ -273,9 +270,12 @@ const MyRunbook = () => {
 
       <CommonFormModal
         open={openTemplateModal}
-        title="Create Runbook"
-        onClose={() => setOpenTemplateModal(false)}
+        title="Create Runbook from template"
+        onClose={() => {
+          (setOpenTemplateModal(false), setOpenModal(true));
+        }}
         okText="Create"
+        cancelText="Back"
         width={{ xs: "95vw", md: "60vw", lg: "50vw" }}
       >
         <Box
@@ -284,7 +284,7 @@ const MyRunbook = () => {
             gridTemplateColumns: "repeat(auto-fill, minmax(300px, 1fr))",
             gap: 2,
             p: 2,
-            maxHeight: "70vh",
+            //maxHeight: "80vh",
             overflowY: "auto",
           }}
         >
@@ -308,14 +308,24 @@ const MyRunbook = () => {
                     // setOpenTemplateModal(false);
                   }}
                 >
+                  {/* <HeroCards
+                    icon={ViewQuiltIcon}
+                    bgColorIcon="#F2F4F7"
+                    colorIcon="#57a0db"
+                    title={item.runbookName}
+                    
+                    //iconPosition="right"
+                    iconSize="30px"
+                    description={item.runbookDescription}
+                  /> */}
                   <HeroCards
                     icon={ViewQuiltIcon}
                     bgColorIcon="#F2F4F7"
                     colorIcon="#57a0db"
                     title={item.runbookName}
-                    iconPosition="top"
-                    iconSize="30px"
                     description={item.runbookDescription}
+                    height="180px"          // Optional: Give it a consistent height
+                    
                   />
                 </Button>
               </>

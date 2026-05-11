@@ -11,9 +11,10 @@ type Props = {
   onSubmit: () => void;
   control: Control<any>;
   isLoading?: boolean;
-  reset: (data: any) => void; 
+  reset?: (data: any) => void; 
   defaultData?: any;
   isEdit?:boolean;
+  cancelText?:string
 };
 
 export default function CreateRunbook({
@@ -25,10 +26,11 @@ export default function CreateRunbook({
   isLoading,
   isEdit,
   reset,
+  cancelText,
   defaultData
 }: Props) {
    useEffect(() => {
-  if (!open) return; // Exit if reset is undefined
+  if (!open||!reset) return; // Exit if reset is undefined
 
   if (isEdit && defaultData) {
     reset(defaultData);
@@ -41,6 +43,7 @@ export default function CreateRunbook({
     <CommonFormModal
       open={open}
       title={title}
+      cancelText={cancelText}
       onClose={onClose}
       onSubmit={onSubmit}
       isLoading={isLoading}

@@ -1,8 +1,8 @@
-import { Box, Card, CardContent, Icon, Stack, Typography } from "@mui/material";
+import { Box, Card, CardContent, Typography } from "@mui/material";
 import React from "react";
 
 interface HeroCardsProp {
-  icon: React.ElementType;
+  icon?: React.ElementType;
   title: string;
   colorIcon: string;
   bgColorIcon: string;
@@ -25,7 +25,7 @@ const HeroCards = ({
   height,
 }: HeroCardsProp) => {
   const isTop = iconPosition === "top";
-  
+
   return (
     <Card
       sx={{
@@ -34,7 +34,7 @@ const HeroCards = ({
         p: 1,
         transition: "0.2s",
         height: height || "150px",
-        width: { xs: "100%", md: isTop ? "100%" : "33%" },
+        width: { xs: "100%", md: isTop ? "100%" : "100%" },
       }}
     >
       <CardContent>
@@ -69,20 +69,36 @@ const HeroCards = ({
           {/* TEXT SECTION */}
 
           <Box sx={{ order: isTop ? 2 : 1 }}>
-            <Typography sx={{fontSize:'18px'}} color="text.secondary">
+            <Typography sx={{ fontSize: "18px" }} color="text.secondary">
               <Box> {title}</Box>
             </Typography>
-            {description!==null?
-              <Typography
-                variant="body1" color="text.secondary"
-                sx={{ fontWeight: "", paddingTop: 2 }}
+            {description !== null ? (
+              <Box
+                sx={{
+                  fontSize: "13px",
+                  paddingRight: 2,
+                  paddingLeft: 1,
+                  paddingTop: 2,
+                  maxHeight: "100px", 
+                  overflowY: "auto",
+                  textAlign: 'justify',
+                  "&::-webkit-scrollbar": { width: "4px" },
+                  "&::-webkit-scrollbar-thumb": {
+                    backgroundColor: "#ccc",
+                    borderRadius: "10px",
+                  },
+                }}
               >
                 {description}
-              </Typography>:null
-            }
-            {count === null ? (
-              null
-            ) : (
+              </Box>
+            ) : // <Typography
+            //   variant="body1" color="text.secondary"
+            //   sx={{ fontWeight: "", paddingTop: 2 }}
+            // >
+            //   {description}
+            // </Typography>
+            null}
+            {count === null ? null : (
               <Typography
                 variant="h4"
                 sx={{ fontWeight: "bold", paddingTop: 2 }}
@@ -93,21 +109,29 @@ const HeroCards = ({
           </Box>
 
           {/* ICON / IMAGE SECTION */}
-          <Box
-            sx={{
-              border: 0,
-              order: isTop ? 1 : 2, // Moves to top if isTop is true
-              display: "flex",
-              justifyContent: "center",
-              alignItems: "center",
-              backgroundColor:bgColorIcon,
-              borderRadius:"20px",
-              height:35,
-              width:35
-            }}
-          >
-            <IconComponent sx={{ fontSize: iconSize, color: colorIcon,backgroundColor:{bgColorIcon} }} />
-          </Box>
+          {IconComponent && (
+            <Box
+              sx={{
+                border: 0,
+                order: isTop ? 1 : 2, 
+                display: "flex",
+                justifyContent: "center",
+                alignItems: "center",
+                backgroundColor: bgColorIcon,
+                borderRadius: "20px",
+                height: 35,
+                width: 35,
+              }}
+            >
+              <IconComponent
+                sx={{
+                  fontSize: iconSize,
+                  color: colorIcon,
+                  backgroundColor: { bgColorIcon },
+                }}
+              />
+            </Box>
+          )}
         </Box>
       </CardContent>
     </Card>

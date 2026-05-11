@@ -27,6 +27,7 @@ import { meService } from "../services/login";
 import type { Role } from "../constants/roles";
 import {
   countRunbooksByStatus,
+  editRunbookById,
   getRunbookDetailsById,
   scheduleUpcomingRunbook,
   useRunbookTemplate as useRunbookTemplateAPI,
@@ -174,6 +175,11 @@ type RunbookCounts = {
   READY?: number;
   UPCOMING?: number;
 };
+interface UpdateRunbookPayload {
+  runbookStatus:RunbookStatus,
+  runbookName: string,
+  description: string
+}
 
 // 1. Define specific types for your data (replace 'any' with your actual interfaces if available)
 interface RunbookStore {
@@ -196,6 +202,12 @@ interface RunbookStore {
   fetchCommender: () => Promise<void>;
   //Runbook fetch
   fetchRunbookDetails: (id: number) => Promise<void>;
+
+  //runbook Actions
+  updateRunbook: (
+    runbookId:number,
+    payload:UpdateRunbookPayload,
+  ) => Promise<boolean>,
 
   // Stage Actions
   fetchStages: () => Promise<void>;
@@ -308,6 +320,18 @@ export const useRunbookStore = create<RunbookStore>((set, get) => ({
     } catch (error) {
       console.error(error);
       get().setSnack("Failed to Create Runbook", false);
+    }
+  },
+
+  updateRunbook: async (runbookId: number, payload:UpdateRunbookPayload) => {
+    try {
+      await editRunbookById(runbookId,payload)
+      get().setSnack("Runbook edited successfully!", true);
+      return true;
+    } catch (error) {
+      console.error(error)
+      get().setSnack("Runbook edited failed!", false);
+      return false;
     }
   },
 

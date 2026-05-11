@@ -1,7 +1,7 @@
 import { Box, Divider, Paper, Tooltip, Typography } from "@mui/material";
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { RunbookHeader } from "../../../components/UI/RunbookHeader";
+import { RunbookHeader } from "../../../components/UI/RunbookHeader/RunbookHeader";
 import {
   getAllAssignedTasks,
   getTaskDetailsById,
