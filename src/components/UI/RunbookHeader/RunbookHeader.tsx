@@ -21,6 +21,8 @@ import { useRunbookActions } from "./useRunbookActions";
 import { ScheduleRunbookModal } from "./modals/ScheduleRunbookModal";
 import { StopSimulationModal } from "./modals/StopSimulationModal";
 import { BackToDraftModal } from "./modals/BackToDraftModal";
+import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
+import { DeleteRunbookModal } from "./modals/DeleteRunbookModal";
 
 type RunbookHeaderProps = {
   runbookId: string | undefined;
@@ -68,6 +70,7 @@ export const RunbookHeader = ({
   const [showConfirmStop, setShowConfirmStop] = useState(false);
   const [activeRunbook, setActiveRunbook] = useState(false);
   const { setIsStartSimulate, resetStartSimulate } = useSimulationStore();
+  const [openRunbookDeleteModal,setOpenRunbookDeleteModal] = useState(false)
   const {
     executionStart,
     executionStop,
@@ -77,7 +80,7 @@ export const RunbookHeader = ({
 
   const scheduleRunbook = useRunbookStore((s) => s.scheduleRunbook);
   const runbookDataStore = useRunbookStore((s) => s.runbookData);
-  const { fetchRunbookDetails, fetchGates, fetchTasks, updateRunbook } =
+  const { fetchRunbookDetails, fetchGates, fetchTasks, updateRunbook,deleteRunbook } =
     useRunbookStore();
   //const [isPaused, setIsPaused] = useState(runbookData?.executionPaused);
   const [isPaused, setIsPaused] = useState(
@@ -218,6 +221,14 @@ export const RunbookHeader = ({
     }
   };
 
+  const handleDeleteRunbook = async (runbookId: number) =>{
+    try {
+      await deleteRunbook(Number(runbookId));
+    } catch (error) {
+      console.error("Delete failed", error);
+    }
+  }
+
   const actions = useRunbookActions({
     status,
     startSimulate: Boolean(startSimulate),
@@ -319,6 +330,32 @@ export const RunbookHeader = ({
                 <EditOutlinedIcon sx={{ fontSize: 18, color: "#898f90f7" }} />
               </Box>
             ) : null}
+           
+            {status === "DRAFT" ? (
+              <Box
+                sx={{
+                  border: 1,
+                  borderColor: "#898f90f7",
+                  borderRadius: 2,
+                  padding: "5px",
+                  display: "flex",
+                  justifyContent: "center",
+                  alignItems: "center",
+                  cursor: "pointer",
+                  transition: "all 0.3s ease",
+                  "&:hover": {
+                    borderColor: "#1976d2",
+                    backgroundColor: "#f0f7ff",
+                    "& .MuiSvgIcon-root": {
+                      color: "#1976d2",
+                    },
+                  },
+                }}
+                onClick={() => setOpenRunbookDeleteModal(true)}
+              >
+                <DeleteOutlineIcon sx={{ fontSize: 18, color: "#df5353" }} />
+              </Box>
+            ) : null}
           </Stack>
 
           <Stack direction="row" spacing={3} alignItems="center">
@@ -386,6 +423,16 @@ export const RunbookHeader = ({
               setShowConfirmStop(false);
             }}
           />
+          <DeleteRunbookModal
+            open={openRunbookDeleteModal}
+            onClose={() => setOpenRunbookDeleteModal(false)}
+            onConfirm={() => {
+              handleDeleteRunbook(Number(runbookId))
+              setOpenRunbookDeleteModal(false);
+              navigate(-1)
+            }}
+          />
+
 
           <CreateRunbook
             open={openCreateManualModal}

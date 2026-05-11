@@ -27,6 +27,7 @@ import { meService } from "../services/login";
 import type { Role } from "../constants/roles";
 import {
   countRunbooksByStatus,
+  deleteRunbookById,
   editRunbookById,
   getRunbookDetailsById,
   scheduleUpcomingRunbook,
@@ -208,6 +209,7 @@ interface RunbookStore {
     runbookId:number,
     payload:UpdateRunbookPayload,
   ) => Promise<boolean>,
+  deleteRunbook: (runbookId: number) => Promise<boolean>;
 
   // Stage Actions
   fetchStages: () => Promise<void>;
@@ -331,6 +333,17 @@ export const useRunbookStore = create<RunbookStore>((set, get) => ({
     } catch (error) {
       console.error(error)
       get().setSnack("Runbook edited failed!", false);
+      return false;
+    }
+  },
+  deleteRunbook: async (runbookId: number) => {
+    try {
+      await deleteRunbookById(runbookId);
+      get().setSnack("Runbook Deleted successfully!", true);
+      return true;
+    } catch (error) {
+       console.error(error)
+      get().setSnack("Runbook deleted failed!", false);
       return false;
     }
   },

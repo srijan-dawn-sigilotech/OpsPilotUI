@@ -63,5 +63,8 @@ export const editRunbookById = async (runbookId: number , data: editRunbookByIdT
   return await runbookApi().put(`/${runbookId}`, data);
 }
 
+export const deleteRunbookById = async (runbookId: number) => {
+  return await runbookApi().delete(`/${runbookId}`)
+}
 
 
