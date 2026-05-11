@@ -3,7 +3,7 @@ import { Box, Typography, Paper, Chip, Button, Modal, Stepper,
 import { useState, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { completeTaskSimulation } from "../../../services/simulation";
-import { InputTextArea } from "../../../components/UI/InputFields";
+import { FormInputTextArea } from "../../../components/UI/InputFields";
 
 const modalStyle = {
   position: "absolute",
@@ -50,14 +50,15 @@ const ToggleCard = ({ label, selected, onClick }: any) => (
   </Box>
 );
 
-export default function TaskDetailsPage({ task, refresh }: any) {
-  console.log(task);
+export default function FeedbackForm({ task, refresh }: any) {
   const [open, setOpen] = useState(false);
   const [step, setStep] = useState(0);
 
   const [answers, setAnswers] = useState({
     clarity: "",
+    clarityNote:"",
     ownership: "",
+    ownershipNote:"",
     durationType: "",
     durationValue: "",
     durationNote: ""
@@ -78,9 +79,16 @@ export default function TaskDetailsPage({ task, refresh }: any) {
   };
 
   const buildFeedbackString = () => {
-    const q1 = `Q1: The instructions are clear enough to execute — ${answers.clarity}`;
-
-    const q2 = `Q2: I am the right person for this step — ${answers.ownership}`;
+    const q1 = `Q1: The instructions are clear enough to execute — ${answers.clarity}${
+    answers.clarityNote?.trim()
+      ? ` (Note: ${answers.clarityNote})`
+      : ""
+  }`;
+    const q2 = `Q2: I am the right person for this step — ${answers.ownership}${
+    answers.ownershipNote?.trim()
+      ? ` (Note: ${answers.ownershipNote})`
+      : ""
+  }`;
 
     let q3 = `Q3: Can this step be executed in estimated time — `;
     if (answers.durationType === "YES") q3 += "YES";
@@ -109,7 +117,9 @@ export default function TaskDetailsPage({ task, refresh }: any) {
     setFeedback("");
     setAnswers({
       clarity: "",
+      clarityNote:"",
       ownership: "",
+      ownershipNote:"",
       durationType: "",
       durationValue: "",
       durationNote: ""
@@ -207,7 +217,7 @@ export default function TaskDetailsPage({ task, refresh }: any) {
             {step === 0 && (
               <MotionBox key="s0">
                 <Typography mb={2}>Instructions are clear enough to execute this task</Typography>
-
+                
                 <Box display="flex" gap={2}>
                   <ToggleCard
                     label="Yes"
@@ -224,6 +234,19 @@ export default function TaskDetailsPage({ task, refresh }: any) {
                     }
                   />
                 </Box>
+                <Box sx={{marginTop:2}}>
+                {answers.clarity==="NO"?
+                <FormInputTextArea
+                      label=""
+                      placeholder="Briefly state your concerns...(Optional)"
+                      rows={2}
+                      value={answers.clarityNote}
+                      onChange={(e:any) =>
+                        setAnswers({ ...answers, clarityNote: e.target.value })
+                      }
+                    />:null
+                }
+                </Box>
 
 
               </MotionBox>
@@ -232,7 +255,7 @@ export default function TaskDetailsPage({ task, refresh }: any) {
             {step === 1 && (
               <MotionBox key="s1">
                 <Typography mb={2}>I am the right person to execute this task</Typography>
-
+                
                 <Box display="flex" gap={2}>
                   <ToggleCard
                     label="Yes"
@@ -249,6 +272,18 @@ export default function TaskDetailsPage({ task, refresh }: any) {
                     }
                   />
                 </Box>
+                 <Box sx={{marginTop:2}}>
+                  {answers.ownership==="NO"?
+                 <FormInputTextArea
+                      label=""
+                      placeholder="Briefly state your concerns...(Optional)"
+                      rows={2}
+                      value={answers.ownershipNote}
+                      onChange={(e:any) =>
+                        setAnswers({ ...answers, ownershipNote: e.target.value })
+                      }
+                    />:null}
+                    </Box>
 
 
               </MotionBox>
@@ -293,7 +328,7 @@ export default function TaskDetailsPage({ task, refresh }: any) {
                     )}
 
                   {answers.durationType === "DEPENDS" && (
-                    <InputTextArea
+                    <FormInputTextArea
                       label="Explain"
                       rows={2}
                       value={answers.durationNote}
@@ -309,7 +344,7 @@ export default function TaskDetailsPage({ task, refresh }: any) {
             {step === 3 && (
               <MotionBox key="s3">
                 <Typography mb={1}>Do you want to give any additional feedback ?</Typography>
-                <InputTextArea
+                <FormInputTextArea
                   placeholder="Feedback"
                   rows={3}
                   value={feedback}

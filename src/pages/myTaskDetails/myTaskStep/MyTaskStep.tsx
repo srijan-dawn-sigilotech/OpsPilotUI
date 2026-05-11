@@ -1,10 +1,9 @@
-import { Box, Stack, Typography, Chip } from "@mui/material";
+import { Box, Stack, Typography } from "@mui/material";
 import DragIndicatorIcon from "@mui/icons-material/DragIndicator";
 import PersonOutlineIcon from "@mui/icons-material/PersonOutline";
 import AccessTimeIcon from "@mui/icons-material/AccessTime";
-
+import { RunbookStatus } from "../../../components/UI/runbookDataCards/RunbookStatus";
 export const MyTaskStep = ({
-//  priority,
   users,
   assignedTo,
   duration,
@@ -13,41 +12,31 @@ export const MyTaskStep = ({
   isLast,
   department,
   onClick,
-  status,
+  simStatus,
+  taskStatus,
+  runbookData,
   isGate,
 }: any) => {
-  // const isHigh = priority === "High";
-  // const priorityColorMap: Record<
-  //   string,
-  //   { color: string; backgroundColor: string }
-  // > = {
-  //   LOW: { color: "#f58a2a", backgroundColor: "#fff8e1" }, // Red
-  //   MEDIUM: { color: "#f58a2a", backgroundColor: "#fff8e1" }, // Orange
-  //   HIGH: { color: "#c83434", backgroundColor: "#ffebee" }, // Green
-  //   CRITICAL: { color: "#c83434", backgroundColor: "#ffebee" }, // Purple
-  // };
-   const assignedUser = users.find((u: any) => u.userId === assignedTo);
-   const displayName = assignedTo ? assignedUser?.username : department;
-
-  const statusChipSx = (statusName: string) => {
-    const key = String(statusName || "").toUpperCase();
-    if (key === "ACTIVE" || key === "RUNNING") {
-      return { backgroundColor: "#DBFCE7", color: "#1B5E20", fontWeight: 700 };
-    }
-    if (key === "COMPLETED" || key === "DONE") {
-      return { backgroundColor: "#E8F0FF", color: "#0263a1", fontWeight: 700 };
-    }
-    if (key === "REJECTED" || key === "FAILED") {
-      return { backgroundColor: "#ffebee", color: "#c62828", fontWeight: 700 };
-    }
-    if (key === "APPROVED") {
-      return { backgroundColor: "#DBFCE7", color: "#1B5E20", fontWeight: 700 };
-    }
-    return { fontWeight: 700 };
-  };
+  const assignedUser = users.find((u: any) => u.userId === assignedTo);
+  const displayName = assignedTo ? assignedUser?.username : department;
+  //  const { id } = useParams<{ id: string }>();
+  //  const {fetchRunbookDetails} = useRunbookStore();
+  //  useEffect(()=>{
+  //     if(!id) return;
+  //     const getRunbookById = async() =>{
+  //       try {
+  //          await fetchRunbookDetails(Number(id))
+  //       } catch (error) {
+  //         console.error(error)
+  //       }
+  //     }
+  //     getRunbookById();
+  //  },[])
+  //const location = useLocation();
+  //const params = new URLSearchParams(location.search);
+  //const isPaused = params.get("isPaused") === "true";
 
   return (
-    
     <Box
       onClick={onClick}
       sx={{
@@ -55,7 +44,8 @@ export const MyTaskStep = ({
         alignItems: "center",
         p: 2,
         borderBottom: isLast ? "none" : "1px solid #f0f0f0",
-        "&:hover": { backgroundColor: "#fcfcfc" }, cursor:"pointer"
+        "&:hover": { backgroundColor: "#fcfcfc" },
+        cursor: "pointer",
       }}
     >
       {/* Drag handle and Index */}
@@ -73,8 +63,8 @@ export const MyTaskStep = ({
 
       {/* Main Content */}
       <Box sx={{ flexGrow: 1 }}>
-        <Typography variant="body2" sx={{ fontWeight: 600, color: "#262626" }}>
-          {title}
+        <Typography variant="body2" sx={{ fontWeight: 600, color: isGate ? "#3B82F6" : "#262626" }}>
+          {isGate?`Go/No-Go:${title}`:title}
         </Typography>
         <Stack direction="row" spacing={2} sx={{ mt: 0.5 }}>
           <Box sx={{ display: "flex", alignItems: "center", color: "#1890ff" }}>
@@ -104,33 +94,28 @@ export const MyTaskStep = ({
         </Stack>
       </Box>
 
-      {/* Priority Tag */}
-      {/* <Chip
-        label={priority}
-        size="small"
-        sx={{
-          height: 22,
-          fontSize: "0.7rem",
-          fontWeight: 700,
-          backgroundColor:
-            priorityColorMap[priority]?.backgroundColor || "#fff7e6",
-          color: priorityColorMap[priority]?.color || "#faad14",
-          border: `1px solid ${priorityColorMap[priority]?.color || "#ffe58f"}`,
-          borderRadius: "12px",
-        }}
-      /> */}
-
-      {status ? (
-        <Chip
-          size="small"
-          label={status}
-          sx={{
-            height: 22,
-            fontSize: "0.72rem",
-            borderRadius: "12px",
-            ...statusChipSx(status),
-          }}
-        />
+      {/* {simStatus ? (
+        <RunbookStatus status={simStatus}/>
+       ) : null}
+      {taskStatus && !simStatus ? (
+        <RunbookStatus status={taskStatus}/>
+      ) : null} */}
+      {/* {simStatus && runbookDetails?.runbookStatus?.statusName==="READY" ? (
+        <RunbookStatus status={simStatus}/>
+       ) : null}
+      {taskStatus  && runbookDetails?.runbookStatus?.statusName==="ACTIVE"? (
+        <RunbookStatus status={taskStatus}/>
+      ) : null} */}
+      {simStatus && runbookData?.runbookStatus?.statusName === "READY" ? (
+        // <RunbookStatus status={simStatus}/>
+        <>
+          {runbookData?.runbookStatus?.statusName === "READY" ? (
+            <RunbookStatus status={simStatus} />
+          ) : null}
+        </>
+      ) : null}
+      {taskStatus && runbookData?.runbookStatus?.statusName === "ACTIVE" ? (
+        <RunbookStatus status={taskStatus} />
       ) : null}
     </Box>
   );

@@ -22,9 +22,9 @@ const HeroSection = ({primaryLabel,secondaryLabel,userName}:HeroSectionProp) => 
                 <Box sx={{display: {xs:'none', md:'flex'}, alignItems: 'center'}}>This Week</Box>
             </Box>
             <Box sx={{border:0,display:'flex',gap:3,justifyContent:'center',padding:3,flexDirection:{xs:'column', md:'row'}}}>
-                <HeroCards icon={ImportContactsTwoTone} bgColorIcon='#FEF9C2' colorIcon='#954535' title='Open Runbooks'/>
-                <HeroCards icon={MoreHorizTwoToneIcon}  bgColorIcon='#DBFCE7' colorIcon='#00FF00' title='Inprogress Runbook'/>
-                <HeroCards icon={ImportContactsTwoTone} bgColorIcon='#F2F4F7' colorIcon='#808080' title='Closed Runbooks'/>
+                <HeroCards icon={ImportContactsTwoTone} bgColorIcon='#FEF9C2' colorIcon='#954535' title='Open Runbooks' count={0}/>
+                <HeroCards icon={MoreHorizTwoToneIcon}  bgColorIcon='#DBFCE7' colorIcon='#00FF00' title='Inprogress Runbook'count={0}/>
+                <HeroCards icon={ImportContactsTwoTone} bgColorIcon='#F2F4F7' colorIcon='#808080' title='Closed Runbooks'count={0}/>
             </Box>
         </Box>  
     </>

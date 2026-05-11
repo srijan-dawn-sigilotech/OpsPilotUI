@@ -63,7 +63,6 @@ const RunbookAddStage = ({
       } else {
         //Add Stage
         const success= await createStage?.(payload);
-        //console.log("Success:", res);
         if(success){
           setOpen(false);
           reset();

@@ -49,7 +49,6 @@ export default function RunbookAddGateForm({
   });
   const {users,commander} = useRunbookStore()
   const { isStartSimulate } = useSimulationStore();
-  console.log('GateDetails')
   
  const assignedToMenu = useMemo(() => 
     commander?.map((user: any) => ({
@@ -61,7 +60,6 @@ export default function RunbookAddGateForm({
   
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const onSubmitHandler = async (data: any) => {
-    console.log(data.assignedTo);
     try {
       const payload : any = {
         gateName: data.Name,
@@ -76,11 +74,11 @@ export default function RunbookAddGateForm({
             decisionMaker: data.decisionMaker || "", 
             stageId: Number(stageId),
             assignedToId: data.assignedTo ?? null, 
-            approved: true,
+            // approved: true,
+            gateStatus:"LOCKED"
         
             
       };
-      console.log('assignedToId=',  data.assignedTo != null ?data.assignedTo:"")
         const success=await onPutGate?.(GateDetails.gateId,editPayload)
          if(success){
           onGateAdded();
@@ -175,7 +173,7 @@ export default function RunbookAddGateForm({
                 xs: '100vw', 
                 sm: 400 
               },
-              visibility:isDisabled?"collapse":"visible",
+              visibility:isDisabled && isStartSimulate===true?"hidden":"visible",
               p:2,
               //  p: IsEdit?2:3,
               //  pl:IsEdit?8:0,

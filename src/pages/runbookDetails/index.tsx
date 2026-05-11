@@ -2,24 +2,27 @@ import { Box, Typography } from "@mui/material";
 import { RunbookStage } from "./runbookStage/RunbookStage";
 import { useParams } from "react-router-dom";
 import { useEffect, useMemo, useState } from "react";
-import { RunbookHeader } from "../../components/UI/RunbookHeader";
+import { RunbookHeader } from "../../components/UI/RunbookHeader/RunbookHeader";
 import { useNavigate } from "react-router-dom";
 import RunbookAddStage from "./RunbookAddStageForm";
 import NotificationAppSnackbar from "../../components/UI/NotificationAppSnackbar";
 import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
 import CancelIcon from "@mui/icons-material/Cancel";
-import { getRunbookDetailsById, scheduleUpcomingRunbook } from "../../services/runbook";
+import {
+  getRunbookDetailsById,
+  scheduleUpcomingRunbook,
+} from "../../services/runbook";
 import RunbookProgressBar from "../../components/UI/RunbookProgressBar";
 import { useRunbookStore } from "../../store/runbookStore";
 import { useSimulationStore } from "../../store/simulateStore";
 
 export const RunbookDetails = () => {
   const [data, setData] = useState<any>(null);
-  const [runbookStatus, setRunbookStatus] = useState()
+  const [runbookStatus, setRunbookStatus] = useState();
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const { resetStartSimulate } = useSimulationStore()
-  
+  const { resetStartSimulate } = useSimulationStore();
+
   useEffect(() => {
     if (!id) return;
     setRunbookIds(Number(id));
@@ -33,8 +36,9 @@ export const RunbookDetails = () => {
     setRunbookIds,
     fetchTasks,
     fetchGates,
-    fetchCommender
+    fetchCommender,
   } = useRunbookStore();
+  // const { executionSnack, closeExecutionSnack } = useExecutionStore();
   //runbook Schedule
   const handleSchedule = async (payload: any) => {
     try {
@@ -44,14 +48,13 @@ export const RunbookDetails = () => {
       console.error("Failed to fetch users:", error);
     }
   };
-
   useEffect(() => {
     const runbookDetails = async () => {
       if (!id) return;
       try {
         const response = await getRunbookDetailsById(id);
         setData(response.data);
-        setRunbookStatus(response.data.runbookStatus.statusName)
+        setRunbookStatus(response.data.runbookStatus.statusName);
         Promise.all([
           fetchStages(),
           fetchTasks(),
@@ -59,7 +62,6 @@ export const RunbookDetails = () => {
           fetchUsers(),
           fetchCommender(),
         ]);
-        
       } catch (error) {
         console.error("Failed to fetch runbook details:", error);
       }
@@ -67,35 +69,39 @@ export const RunbookDetails = () => {
     runbookDetails();
   }, [id]);
 
-  const { tasks, setSnack, snack, closeSnack } = useRunbookStore();
+  const { tasks, snack, closeSnack, setSnack } = useRunbookStore();
 
   const readiness = useMemo(() => {
-  if (!tasks?.length) return 0;
-  const totalTasks = tasks.length;
+    if (!tasks?.length) return 0;
+    const totalTasks = tasks.length;
 
-  const completed = tasks.filter((t: any) => {
-    if (!t.simFeedback) return false;
-    const lines = t.simFeedback.split("\n").slice(0,3);
+    const completed = tasks.filter((t: any) => {
+      if (!t.simFeedback) return false;
+      const lines = t.simFeedback.split("\n").slice(0, 3);
 
-    return lines.every((line: string) => {
-      const parts = line.split(" — ");
-      const answer = parts.slice(1).join(" — ").trim();
-      return answer === "YES";
-    });
-  }).length;
+      return lines.every((line: string) => {
+        const parts = line.split(" — ");
+        const answer = parts.slice(1).join(" — ").trim();
+        return answer === "YES";
+      });
+    }).length;
 
-  return Math.round((completed / totalTasks) * 100);
-}, [tasks]);
+    return Math.round((completed / totalTasks) * 100);
+  }, [tasks]);
 
   return (
     <>
       {data && users && (
         <RunbookHeader
           runbookId={id}
+          runbookData={data}
           title={data.runbookName}
           status={data.runbookStatus.statusName}
           description={data.description}
-          onBack={() => {navigate(-1);resetStartSimulate()}}
+          onBack={() => {
+            navigate(-1);
+            resetStartSimulate();
+          }}
           scheduleRunbook={handleSchedule}
           isSimulating={data.isSimulating}
         />
@@ -103,10 +109,11 @@ export const RunbookDetails = () => {
 
       {runbookStatus === "READY" && (
         <Box sx={{ px: 2, pt: 2 }}>
-          <Typography variant="body2"
+          <Typography
+            variant="body2"
             sx={{ mb: 1, fontWeight: 600, color: "#262626" }}
           >
-            Simulation Readiness : {" "}
+            Simulation Readiness :{" "}
             <Box component="span" sx={{ display: "inline-flex", ml: 1 }}>
               <RunbookProgressBar value={readiness} />
             </Box>
@@ -132,17 +139,40 @@ export const RunbookDetails = () => {
           );
         })}
 
-      {runbookStatus === "DRAFT" &&
-        <RunbookAddStage IsEdit={false} IsmodelOpen={false} />
-      }
+        {runbookStatus === "DRAFT" && (
+          <RunbookAddStage IsEdit={false} IsmodelOpen={false} />
+        )}
       </Box>
+      {/* <NotificationAppSnackbar
+        openSnackbar={snack.open || executionSnack.open}
+        onClose={closeSnack || closeExecutionSnack}
+        messageSnackBar={snack.message || executionSnack.message}
+        backgroundcolor={
+          snack.open
+            ? snack.isSuccess
+              ? "#2e7d32"
+              : "#d32f2f"
+            : executionSnack.isSuccess
+              ? "#2e7d32"
+              : "#d32f2f"
+        }
+        icon={
+          snack.open
+            ? snack.isSuccess
+              ? CheckCircleOutlineIcon
+              : CancelIcon
+            : executionSnack.isSuccess
+              ? CheckCircleOutlineIcon
+              : CancelIcon
+        }
+      /> */}
       <NotificationAppSnackbar
-        openSnackbar={snack.open}
-        onClose={closeSnack}
-        messageSnackBar={snack.message}
-        backgroundcolor={snack.isSuccess ? "#2e7d32" : "#d32f2f"}
-        icon={snack.isSuccess ? CheckCircleOutlineIcon : CancelIcon}
-      />
+  openSnackbar={snack.open}
+  onClose={closeSnack}
+  messageSnackBar={snack.message}
+  backgroundcolor={snack.isSuccess ? "#2e7d32" : "#d32f2f"}
+  icon={snack.isSuccess ? CheckCircleOutlineIcon : CancelIcon}
+/>
     </>
   );
 };

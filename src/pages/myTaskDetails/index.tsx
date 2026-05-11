@@ -2,14 +2,12 @@ import { Box } from "@mui/material";
 import { MyTaskStage } from "./myTaskStage/MyTaskStage";
 import { useParams, useSearchParams } from "react-router-dom";
 import { useEffect, useState } from "react";
-import { RunbookHeader } from "../../components/UI/RunbookHeader";
+import { RunbookHeader } from "../../components/UI/RunbookHeader/RunbookHeader";
 import { useNavigate } from "react-router-dom";
 import { getAllAssignedTasks } from "../../services/task";
-import type { User } from "../UserOnbording";
 import { meService } from "../../services/login";
-import { getUsersByCompanyId } from "../../services/user";
 import { getAllGates } from "../../services/gate";
-
+import { useRunbookStore } from "../../store/runbookStore";
 interface Runbook {
   runbookId: number;
   runbookName: string;
@@ -22,25 +20,25 @@ interface Runbook {
 export const MyTaskDetails = () => {
   const { id } = useParams<{ id: string }>();
   const [data, setData] = useState<any[]>([]);
-  const [users, setUsers] = useState<User[]>([]);
+  // const [users, setUsers] = useState<User[]>([]);
   const [runbookData, setRunbookData] = useState<Runbook | null>(null);
   const [meUserId, setMeUserId] = useState<number | null>(null);
   // const [allTask, setAllTask] = useState<any[]>([]);
   const [searchParams] = useSearchParams();
   const isSimulation = searchParams.get("simulate") === "true";
   const navigate = useNavigate();
-
-  const fetchUsers = async () => {
-    try {
-      const meRes = await meService();
-      const companyId = meRes.data.user.company.companyId;
-      setMeUserId(meRes.data.user.userId);
-      const usersRes = await getUsersByCompanyId(companyId);
-      setUsers(usersRes.data);
-    } catch (error) {
-      console.error("Failed to fetch users:", error);
-    }
-  };
+  const {fetchUsers,users}=useRunbookStore()
+  // const fetchUsers = async () => {
+  //   try {
+  //     const meRes = await meService();
+  //     const companyId = meRes.data.user.company.companyId;
+  //     setMeUserId(meRes.data.user.userId);
+  //     const usersRes = await getUsersByCompanyId(companyId);
+  //     setUsers(usersRes.data);
+  //   } catch (error) {
+  //     console.error("Failed to fetch users:", error);
+  //   }
+  // };
 
   useEffect(() => {
     const runbookDetails = async () => {
@@ -89,11 +87,13 @@ export const MyTaskDetails = () => {
       {runbookData && (
         <RunbookHeader
           runbookId={id}
+          runbookData={runbookData}
           title={runbookData.runbookName}
           status={isSimulation ? "Ready" : runbookData.runbookStatus.statusName}
           description={runbookData.description}
           onBack={() => navigate(-1)}
           isSimulation={isSimulation}
+          isMyTaskView={true}
         />
       )}
       <Box>
@@ -110,6 +110,7 @@ export const MyTaskDetails = () => {
                     title: item.stageName,
                     description: item.stageDescription,
                   }}
+                  runbookData={runbookData}
                   runbookId={Number(id)}
                   stageId={item.stageId}
                   taskData={item.tasks || []}

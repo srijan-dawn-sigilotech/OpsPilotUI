@@ -12,7 +12,7 @@ type postRunbookGateType = {
 
 type editGateByIdType = { 
   assignedToId: number | null;
-  approved : boolean | null,
+  gateStatus : string | null,
   gateName : string | null,
   decisionMaker: string | null,
   stageId: number

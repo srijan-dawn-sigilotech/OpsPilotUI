@@ -19,6 +19,11 @@ type scheduleUpcomingRunbookType = {
   startDate: string | null,
   runbookId: number | null
 }
+type editRunbookByIdType = {
+  runbookStatus: string;
+  runbookName: string;
+  description: string;
+}
 
 export const createRunbook = async (data: createRunbookType) => {
   return await runbookApi().post("", data);
@@ -49,4 +54,17 @@ export const getAssignedRunbooks = async (status?: string) =>{
  return await runbookApi().get("/assigned-runbooks", {
     params: status ? { status: status.toLowerCase() } : {} });
 }
+
+export const useRunbookTemplate = async (runbookId:number) => {
+  return await runbookApi().patch(`/${runbookId}/use-template`);
+}
+
+export const editRunbookById = async (runbookId: number , data: editRunbookByIdType) => {
+  return await runbookApi().put(`/${runbookId}`, data);
+}
+
+export const deleteRunbookById = async (runbookId: number) => {
+  return await runbookApi().delete(`/${runbookId}`)
+}
+
 

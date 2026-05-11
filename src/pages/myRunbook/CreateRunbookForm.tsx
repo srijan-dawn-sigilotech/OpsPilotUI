@@ -2,6 +2,7 @@ import { FormInputTextV2 } from "../../components/UI/InputFields";
 import type { Control } from "react-hook-form";
 import CommonFormModal from "../../components/UI/CommonFormModal";
 import { Grid } from "@mui/material";
+import { useEffect } from "react";
 
 type Props = {
   open: boolean;
@@ -10,6 +11,10 @@ type Props = {
   onSubmit: () => void;
   control: Control<any>;
   isLoading?: boolean;
+  reset?: (data: any) => void; 
+  defaultData?: any;
+  isEdit?:boolean;
+  cancelText?:string
 };
 
 export default function CreateRunbook({
@@ -18,13 +23,27 @@ export default function CreateRunbook({
   onClose,
   onSubmit,
   control,
-  isLoading
+  isLoading,
+  isEdit,
+  reset,
+  cancelText,
+  defaultData
 }: Props) {
+   useEffect(() => {
+  if (!open||!reset) return; // Exit if reset is undefined
+
+  if (isEdit && defaultData) {
+    reset(defaultData);
+  } else if (open) {
+    reset({ runbookName: "", runbookDescription: "" });
+  }
+}, [open, defaultData, reset, isEdit])
 
   return (
     <CommonFormModal
       open={open}
       title={title}
+      cancelText={cancelText}
       onClose={onClose}
       onSubmit={onSubmit}
       isLoading={isLoading}

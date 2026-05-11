@@ -1,0 +1,480 @@
+import { Box, Typography, Stack, Tooltip, Alert } from "@mui/material";
+import ArrowBackIcon from "@mui/icons-material/ArrowBack";
+import { FormButtonV2 } from "../InputFields";
+import { RunbookStatus } from "../runbookDataCards/RunbookStatus";
+import { updateRunbookStatus } from "../../../services/runbook";
+import { useNavigate } from "react-router-dom";
+import { useForm } from "react-hook-form";
+import { useEffect, useState } from "react";
+import { startSimulation, stopSimulation } from "../../../services/simulation";
+import NotificationAppSnackbar from "../NotificationAppSnackbar";
+import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
+import CancelIcon from "@mui/icons-material/Cancel";
+import { useSimulationStore } from "../../../store/simulateStore";
+import { useRunbookStore } from "../../../store/runbookStore";
+import MobileActionMenu from "../runbookDataCards/MobileActionMenu";
+import { useExecutionStore } from "../../../store/executionStore";
+import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
+import CreateRunbook from "../../../pages/myRunbook/CreateRunbookForm";
+import { RUNBOOK_STATUS } from "../../../constants/constants";
+import { useRunbookActions } from "./useRunbookActions";
+import { ScheduleRunbookModal } from "./modals/ScheduleRunbookModal";
+import { StopSimulationModal } from "./modals/StopSimulationModal";
+import { BackToDraftModal } from "./modals/BackToDraftModal";
+import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
+import { DeleteRunbookModal } from "./modals/DeleteRunbookModal";
+
+type RunbookHeaderProps = {
+  runbookId: string | undefined;
+  runbookData?: any;
+  title: string;
+  status: string;
+  description?: string;
+  isSimulation?: boolean;
+  isSimulating?: boolean;
+  isMyTaskView?: boolean;
+  onBack: () => void;
+  scheduleRunbook?: (payload: any) => void;
+};
+
+export const RunbookHeader = ({
+  runbookId,
+  runbookData,
+  title,
+  status,
+  description,
+  onBack,
+  isMyTaskView,
+  isSimulating,
+}: RunbookHeaderProps) => {
+
+  const { control, handleSubmit } = useForm({
+    defaultValues: {
+      scheduleDate: null, // Default to today
+    },
+  });
+  const {
+    control: editControl,
+    handleSubmit: handleEditSubmit,
+    reset: resetEdit,
+  } = useForm({
+    defaultValues: {
+      runbookName: "",
+      runbookDescription: "",
+    },
+  });
+  const navigate = useNavigate();
+  const [open, setOpen] = useState(false);
+  //const [startSimulate, setStartSimulate] = useState(isSimulating);
+  const [startSimulate, setStartSimulate] = useState(Boolean(isSimulating));
+  const [showConfirmStop, setShowConfirmStop] = useState(false);
+  const [activeRunbook, setActiveRunbook] = useState(false);
+  const { setIsStartSimulate, resetStartSimulate } = useSimulationStore();
+  const [openRunbookDeleteModal,setOpenRunbookDeleteModal] = useState(false)
+  const {
+    executionStart,
+    executionStop,
+    closeExecutionSnack,
+    toggleRunbookPause,
+  } = useExecutionStore();
+
+  const scheduleRunbook = useRunbookStore((s) => s.scheduleRunbook);
+  const runbookDataStore = useRunbookStore((s) => s.runbookData);
+  const { fetchRunbookDetails, fetchGates, fetchTasks, updateRunbook,deleteRunbook } =
+    useRunbookStore();
+  //const [isPaused, setIsPaused] = useState(runbookData?.executionPaused);
+  const [isPaused, setIsPaused] = useState(
+    Boolean(runbookData?.executionPaused),
+  );
+  const [snack, setSnack] = useState({
+    open: false,
+    message: "",
+    isSuccess: false,
+  });
+
+  useEffect(() => {
+    if (runbookId) {
+      fetchRunbookDetails(Number(runbookId));
+    }
+    closeExecutionSnack();
+  }, []);
+
+
+  const handleSnackClose = () => setSnack((prev) => ({ ...prev, open: false }));
+  const [openCreateManualModal, setOpenCreateManualModal] = useState(false);
+  useEffect(() => {
+    setIsStartSimulate(Boolean(isSimulating));
+  }, [runbookId]);
+
+  const onSchedule = async (data: any) => {
+    const formattedDate = data.scheduleDate.format("YYYY-MM-DD");
+    const payload = {
+      runbookId: runbookId,
+      startDate: formattedDate,
+    };
+    const success = await scheduleRunbook?.(payload);
+    if (success) {
+      setOpen(false);
+      navigate(-1);
+    }
+  };
+
+  const handlePause = async (runbookId: number, isPaused: boolean) => {
+    if (!runbookId) return;
+    try {
+      await toggleRunbookPause(runbookId, isPaused);
+      setIsPaused((prev: any) => !prev);
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+  const handleStatus = async (status: any) => {
+    if (!runbookId) return;
+    try {
+      const data = {
+        status: status,
+        runbookId: Number(runbookId),
+      };
+      await updateRunbookStatus(data);
+      await stopSimulation(runbookId);
+      if (status === "ACTIVE") {
+        await executionStart(Number(runbookId));
+      }
+    } catch (error) {
+      console.error("Failed to update status:", error);
+    }
+    navigate(-1);
+  };
+
+  const handleStartSimulate = async (runbookId: number | string) => {
+    try {
+      const res = await startSimulation(runbookId);
+      await Promise.all([
+        fetchRunbookDetails(Number(runbookId)),
+        fetchTasks(),
+        fetchGates(),
+      ]);
+      setStartSimulate(true);
+      setIsStartSimulate(true);
+      setSnack({
+        open: true,
+        message: res?.data?.message || "Simulation started successfully!",
+        isSuccess: true,
+      });
+    } catch (error: any) {
+      console.error(error);
+      const errorMessage =
+        error?.response?.data?.message || 
+        error?.message || // fallback
+        "Failed to start simulation";
+
+      setSnack({
+        open: true,
+        message: errorMessage,
+        isSuccess: false,
+      });
+    }
+    //navigate(-1)
+  };
+  const handleExecutionStop = async (runbookId: number | string) => {
+    try {
+      await executionStop(Number(runbookId));
+      navigate(-1);
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+  const handleStopSimulate = async (runbookId: number | string) => {
+    await stopSimulation(runbookId);
+    await Promise.all([
+      fetchRunbookDetails(Number(runbookId)),
+      fetchTasks(),
+      fetchGates(),
+    ]);
+    setStartSimulate(false);
+    resetStartSimulate();
+    setSnack({
+      open: true,
+      message: "Simulation stopped successfully!",
+      isSuccess: true,
+    });
+    //navigate(-1)
+  };
+  const onUpdateRunbook = async (runbookId: number, data: any) => {
+    try {
+      if (!runbookId) return;
+      console.log("runbookId", runbookId);
+      const payload = {
+        runbookName: data.runbookName,
+        description: data.runbookDescription,
+        runbookStatus: RUNBOOK_STATUS.DRAFT,
+      };
+      const success = await updateRunbook(Number(runbookId), payload);
+      if (success) {
+        setOpenCreateManualModal(false);
+        await fetchRunbookDetails(Number(runbookId));
+      }
+    } catch (error) {
+      console.error("Update failed", error);
+    }
+  };
+
+  const handleDeleteRunbook = async (runbookId: number) =>{
+    try {
+      await deleteRunbook(Number(runbookId));
+    } catch (error) {
+      console.error("Delete failed", error);
+    }
+  }
+
+  const actions = useRunbookActions({
+    status,
+    startSimulate: Boolean(startSimulate),
+    isMyTaskView,
+    isPaused: Boolean(isPaused),
+    runbookId: Number(runbookId),
+
+    handleStartSimulate,
+    handleStopSimulate,
+    handleStatus,
+    handlePause,
+    handleExecutionStop,
+
+    setShowConfirmStop,
+    setOpen,
+    setActiveRunbook,
+  });
+
+  return (
+    <Box
+      sx={{
+        width: "100%",
+        px: 5,
+        py: 2,
+        bgcolor: "transparent",
+        borderBottom: "0px solid #e0e0e0",
+      }}
+    >
+      {isPaused && isMyTaskView ? (
+        <Alert severity="warning" sx={{ mb: 2, border: 1 }}>
+          Runbook is currently paused
+        </Alert>
+      ) : null}
+
+      <FormButtonV2
+        onClick={onBack}
+        label="Back to overview"
+        startIcon={<ArrowBackIcon fontSize="small" />}
+        sx={{
+          color: "text.secondary",
+          mb: 1,
+          p: 1,
+          minWidth: 0,
+          fontSize: "0.75rem",
+        }}
+      />
+
+      {/* Main Container for Side-by-Side layout */}
+      <Box
+        sx={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "flex-start",
+        }}
+      >
+        {/* LEFT BOX: Title, Version, Progress, Issues */}
+        <Box sx={{ width: "50%" }}>
+          <Stack
+            direction={{ xs: "column", md: "row" }}
+            alignItems={{ xs: "flex-start", md: "center" }}
+            spacing={{ xs: 0.5, md: 1.5 }}
+            sx={{ mb: 1.5, width: "50%" }}
+          >
+            <Typography
+              variant="h5"
+              sx={{
+                fontWeight: 700,
+                color: "#1a1a1a",
+                fontSize: { xs: "1.1rem", md: "1.5rem" },
+              }}
+            >
+              {runbookDataStore?.runbookName}
+              {/* {runbookData?.runbookName || title } */}
+            </Typography>
+
+            <RunbookStatus status={status} />
+            {status === "DRAFT" ? (
+              <Box
+                sx={{
+                  border: 1,
+                  borderColor: "#898f90f7",
+                  borderRadius: 2,
+                  padding: "5px",
+                  display: "flex",
+                  justifyContent: "center",
+                  alignItems: "center",
+                  cursor: "pointer",
+                  transition: "all 0.3s ease",
+                  "&:hover": {
+                    borderColor: "#1976d2",
+                    backgroundColor: "#f0f7ff",
+                    "& .MuiSvgIcon-root": {
+                      color: "#1976d2",
+                    },
+                  },
+                }}
+                onClick={() => setOpenCreateManualModal(true)}
+              >
+                <EditOutlinedIcon sx={{ fontSize: 18, color: "#898f90f7" }} />
+              </Box>
+            ) : null}
+           
+            {status === "DRAFT" ? (
+              <Box
+                sx={{
+                  border: 1,
+                  borderColor: "#898f90f7",
+                  borderRadius: 2,
+                  padding: "5px",
+                  display: "flex",
+                  justifyContent: "center",
+                  alignItems: "center",
+                  cursor: "pointer",
+                  transition: "all 0.3s ease",
+                  "&:hover": {
+                    borderColor: "#1976d2",
+                    backgroundColor: "#f0f7ff",
+                    "& .MuiSvgIcon-root": {
+                      color: "#1976d2",
+                    },
+                  },
+                }}
+                onClick={() => setOpenRunbookDeleteModal(true)}
+              >
+                <DeleteOutlineIcon sx={{ fontSize: 18, color: "#df5353" }} />
+              </Box>
+            ) : null}
+          </Stack>
+
+          <Stack direction="row" spacing={3} alignItems="center">
+            {/* <RunbookProgressBar /> */}
+            <Box>{description}</Box>
+          </Stack>
+        </Box>
+
+        <Box sx={{ display: "flex", gap: 1, border: 0 }}>
+          <Box sx={{ display: { xs: "flex", sm: "flex", lg: "none" } }}>
+            <Box>
+              {isMyTaskView ? null : (
+                <MobileActionMenu
+                  actions={actions
+                    .filter((action) => action.show)
+                    .map((action) => ({
+                      label: action.label,
+                      onClick: action.onClick,
+                      icon: action.icon,
+                      sx: action.sx,
+                    }))}
+                />
+              )}
+            </Box>
+          </Box>
+          <Box sx={{ display: { xs: "none", lg: "flex" } }}>
+            <Box sx={{ display: "flex", gap: 1 }}>
+              {actions
+                .filter((action) => action.show)
+                .map((action) => (
+                  <Tooltip key={action.label} title={action.label}>
+                    <FormButtonV2
+                      variant="outlined"
+                      startIcon={action.icon}
+                      onClick={action.onClick}
+                      label={action.label}
+                      sx={action.sx}
+                    />
+                  </Tooltip>
+                ))}
+            </Box>
+          </Box>
+
+          <ScheduleRunbookModal
+            open={open}
+            onClose={() => setOpen(false)}
+            runbookId={Number(runbookId)}
+            control={control}
+            handleSubmit={handleSubmit}
+            onSubmit={onSchedule}
+          />
+          <StopSimulationModal
+            open={activeRunbook}
+            onClose={() => setActiveRunbook(false)}
+            onConfirm={() => {
+              handleStatus("ACTIVE");
+              handleStopSimulate(Number(runbookId));
+            }}
+          />
+          <BackToDraftModal
+            open={showConfirmStop}
+            onClose={() => setShowConfirmStop(false)}
+            onConfirm={() => {
+              handleStatus("DRAFT");
+              setShowConfirmStop(false);
+            }}
+          />
+          <DeleteRunbookModal
+            open={openRunbookDeleteModal}
+            onClose={() => setOpenRunbookDeleteModal(false)}
+            onConfirm={() => {
+              handleDeleteRunbook(Number(runbookId))
+              setOpenRunbookDeleteModal(false);
+              navigate(-1)
+            }}
+          />
+
+
+          <CreateRunbook
+            open={openCreateManualModal}
+            title="Edit Runbook"
+            onClose={() => setOpenCreateManualModal(false)}
+            onSubmit={handleEditSubmit((data) =>
+              onUpdateRunbook(Number(runbookId), data),
+            )}
+            control={editControl}
+            reset={resetEdit}
+            isEdit={true}
+            defaultData={runbookDataStore}
+          />
+        </Box>
+      </Box>
+      <NotificationAppSnackbar
+        openSnackbar={snack.open}
+        onClose={handleSnackClose}
+        messageSnackBar={snack.message}
+        backgroundcolor={snack.isSuccess ? "#2e7d32" : "#d32f2f"}
+        icon={snack.isSuccess ? CheckCircleOutlineIcon : CancelIcon}
+      />
+      {/* <NotificationAppSnackbar
+        openSnackbar={snack.open || executionSnack.open}
+        onClose={handleSnackClose || closeExecutionSnack}
+        messageSnackBar={snack.message || executionSnack.message}
+        backgroundcolor={
+          snack.isSuccess || executionSnack.isSuccess ? "#2e7d32" : "#d32f2f"
+        }
+        icon={
+          snack.isSuccess || executionSnack.isSuccess
+            ? CheckCircleOutlineIcon
+            : CancelIcon
+        }
+      /> */}
+      {/* <NotificationAppSnackbar
+        openSnackbar={executionSnack.open}
+        onClose={closeExecutionSnack}
+        messageSnackBar={executionSnack.message}
+        backgroundcolor={ executionSnack.isSuccess ? "#2e7d32" : "#d32f2f"}
+        icon={ executionSnack.isSuccess ? CheckCircleOutlineIcon : CancelIcon}
+      /> */}
+    </Box>
+  );
+};

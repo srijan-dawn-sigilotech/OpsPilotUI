@@ -39,7 +39,7 @@ useEffect(() => {
   };
 
  fetchUser();
-}, [token,location.pathname,navigate]);
+}, [token]);
 
 
   return (

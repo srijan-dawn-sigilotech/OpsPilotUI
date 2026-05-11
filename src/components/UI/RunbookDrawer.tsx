@@ -21,7 +21,6 @@ export default function RunbookDrawer({
   //   ) {
   //     return;
   //   }
-  //   console.log(isOpen, onClose);
   //   // onClose();
   // };
 

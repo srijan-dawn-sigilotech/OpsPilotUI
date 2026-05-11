@@ -12,6 +12,11 @@ import NotificationAppSnackbar from "../../components/UI/NotificationAppSnackbar
 import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
 import CancelIcon from "@mui/icons-material/Cancel";
 import axios from "axios";
+import CommonFormModal from "../../components/UI/CommonFormModal";
+import HeroCards from "../../components/UI/HeroCards";
+import EditNoteIcon from "@mui/icons-material/EditNote";
+import ViewQuiltIcon from "@mui/icons-material/ViewQuilt";
+import { useRunbookStore } from "../../store/runbookStore";
 
 type RunbookFormValues = {
   runbookName: string;
@@ -25,6 +30,14 @@ const defaultValues: RunbookFormValues = {
   startDate: null,
   estimatedEndDate: null,
 };
+interface Runbook {
+  runbookId: number;
+  runbookName: string;
+  runbookStatus: { statusId: number; statusName: string };
+  runbookDescription: string;
+  // ... add other fields if you need them
+}
+type RunbookStatusKey = "ACTIVE" | "COMPLETED" | "DRAFT" | "READY" | "UPCOMING";
 
 const MyRunbook = () => {
   const {
@@ -37,9 +50,16 @@ const MyRunbook = () => {
   });
   const [openModal, setOpenModal] = React.useState(false);
   const [_loading, setLoading] = React.useState(false);
-  const [runbooks, setRunbooks] = React.useState([]);
-  const [selectedStatus, setSelectedStatus] = React.useState<string>(RUNBOOK_STATUS.ACTIVE);
-  const [statusFilterRefreshToken, setStatusFilterRefreshToken] = React.useState(0);
+  const [runbooks, setRunbooks] = React.useState<Runbook[]>([]);
+  const [completeRunbook, setCompleteRunbook] = React.useState<Runbook[]>([]);
+  const [openCreateManualModal, setOpenCreateManualModal] =
+    React.useState(false);
+  const [openTemplateModal, setOpenTemplateModal] = React.useState(false);
+  const [selectedStatus, setSelectedStatus] = React.useState<RunbookStatusKey>(
+    RUNBOOK_STATUS.ACTIVE,
+  );
+  const [statusFilterRefreshToken, setStatusFilterRefreshToken] =
+    React.useState(0);
   const runbookFetchIdRef = React.useRef(0);
   const isMobile = useMediaQuery(useTheme().breakpoints.down("sm"));
   const [snack, setSnack] = useState({
@@ -48,24 +68,21 @@ const MyRunbook = () => {
     isSuccess: true,
   });
   const handleClose = () => setSnack((prev) => ({ ...prev, open: false }));
-
+  const { useRunbookTemplate } = useRunbookStore();
   const onCreateRunbook = async (data: RunbookFormValues) => {
     try {
-      console.log(data);
-      if (!data.runbookName ) return;
+      if (!data.runbookName) return;
       const payload = {
         runbookName: data.runbookName,
         description: data.runbookDescription,
-        startDate: data.startDate? dayjs(data.startDate).toISOString() : null,
+        startDate: data.startDate ? dayjs(data.startDate).toISOString() : null,
         //estimatedEndDate: data.estimatedEndDate?.toISOString(),
       };
-      console.log(payload);
       const res = await createRunbook(payload);
       handleRunbookFetch(selectedStatus);
       setStatusFilterRefreshToken((prev) => prev + 1);
       setOpenModal(false);
       reset(defaultValues);
-      console.log(res);
       setSnack({
         open: true,
         message: res?.data?.message || "Runbook created successfully!",
@@ -82,12 +99,11 @@ const MyRunbook = () => {
 
       setSnack({
         open: true,
-        message: errorMessage, 
+        message: errorMessage,
         isSuccess: false,
       });
     }
   };
-
 
   const handleRunbookFetch = async (status = selectedStatus) => {
     const requestId = ++runbookFetchIdRef.current;
@@ -105,9 +121,23 @@ const MyRunbook = () => {
     }
   };
 
+  const handleCreateRunbookFromTemplate = async (runbookId: number) => {
+    await useRunbookTemplate(Number(runbookId));
+    setOpenTemplateModal(false);
+  };
+
+  const handleGetCompleteTemplate = async (statusCom: string) => {
+    try {
+      const res = await getAllRunbooks(statusCom);
+      setCompleteRunbook(res.data);
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
   useEffect(() => {
     handleRunbookFetch(selectedStatus);
-  }, [selectedStatus]);
+  }, [selectedStatus, completeRunbook]);
 
   return (
     <>
@@ -115,27 +145,12 @@ const MyRunbook = () => {
       {!isMobile && (
         <Box className="w-full flex">
           <div className="ml-auto mb-2">
-            <Button
-              variant="contained"
-              onClick={() => setOpenModal(true)}
-            >
+            <Button variant="contained" onClick={() => setOpenModal(true)}>
               New Runbook
             </Button>
           </div>
         </Box>
       )}
-
-      <CreateRunbook
-        open={openModal}
-        title="Create Runbook"
-        onClose={() => {
-          setOpenModal(false);
-          reset();
-        }}
-        onSubmit={handleSubmit(onCreateRunbook)}
-        control={control}
-        isLoading={isSubmitting}
-      />
 
       <NotificationAppSnackbar
         openSnackbar={snack.open}
@@ -150,7 +165,7 @@ const MyRunbook = () => {
         onStatusChange={setSelectedStatus}
         refreshToken={statusFilterRefreshToken}
       />
-      <RunbookDataCard data={runbooks} isMyTaskView={false}/>
+      <RunbookDataCard data={runbooks} isMyTaskView={false} />
 
       {/* Button */}
       {isMobile && (
@@ -159,14 +174,167 @@ const MyRunbook = () => {
           onClick={() => setOpenModal(true)}
           sx={{
             position: "fixed",
-            bottom: 16, right: 16,
+            bottom: 16,
+            right: 16,
             zIndex: 1000,
-          }}>
+          }}
+        >
           <AddIcon />
         </Fab>
       )}
+
+      <CommonFormModal
+        open={openModal}
+        title="Create Runbook"
+        onClose={() => setOpenModal(false)}
+        okText="Create"
+        width={{ xs: "95vw", md: "60vw", lg: "40vw" }}
+      >
+        <Box
+          sx={{
+            display: "grid",
+            gridTemplateColumns: "repeat(2, 1fr)", // Fixed width columns (adjust 200px as needed)
+            gap: 2, // Space between cards
+            justifyContent: "center", // Centers the whole grid in the modal
+            alignItems: "stretch",
+            p: 4,
+          }}
+        >
+          <Button
+            sx={{
+              textTransform: "none",
+              borderRadius: "10px",
+              "&:hover": {
+                backgroundColor: "#cee1e3cc",
+                boxShadow: "0px 4px 10px rgba(0,0,0,0.05)",
+              },
+            }}
+            onClick={() => {
+              setOpenCreateManualModal(true);
+              setOpenModal(false);
+            }}
+          >
+            <HeroCards
+              icon={EditNoteIcon}
+              bgColorIcon="#FEF9C2"
+              colorIcon="#954535"
+              title="Create Manually"
+              iconPosition="top"
+              iconSize="50px"
+            />
+          </Button>
+
+          <Button
+            sx={{
+              textTransform: "none",
+              borderRadius: "10px",
+              "&:hover": {
+                backgroundColor: "#cee1e3cc",
+                boxShadow: "0px 4px 10px rgba(0,0,0,0.05)",
+              },
+            }}
+            onClick={() => {
+              setOpenTemplateModal(true);
+              setOpenModal(false);
+              handleGetCompleteTemplate("COMPLETED");
+            }}
+          >
+            <HeroCards
+              icon={ViewQuiltIcon}
+              bgColorIcon="#F2F4F7"
+              colorIcon="#acc7dd"
+              title="Create Using Template"
+              iconPosition="top"
+              iconSize="50px"
+            />
+          </Button>
+        </Box>
+      </CommonFormModal>
+
+      <CreateRunbook
+        open={openCreateManualModal}
+        title="Create Runbook"
+        cancelText="Back"
+        onClose={() => {
+          setOpenCreateManualModal(false);
+          setOpenModal(true);
+          reset();
+        }}
+        onSubmit={handleSubmit(async (data) => {
+          await onCreateRunbook(data);
+          setOpenCreateManualModal(false);
+        })}
+        control={control}
+        isLoading={isSubmitting}
+      />
+
+      <CommonFormModal
+        open={openTemplateModal}
+        title="Create Runbook from template"
+        onClose={() => {
+          (setOpenTemplateModal(false), setOpenModal(true));
+        }}
+        okText="Create"
+        cancelText="Back"
+        width={{ xs: "95vw", md: "60vw", lg: "50vw" }}
+      >
+        <Box
+          sx={{
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fill, minmax(300px, 1fr))",
+            gap: 2,
+            p: 2,
+            //maxHeight: "80vh",
+            overflowY: "auto",
+          }}
+        >
+          {completeRunbook.map((item) => {
+            return (
+              <>
+                <Button
+                  key={item?.runbookId}
+                  sx={{
+                    textTransform: "none",
+                    borderRadius: "10px",
+                    "&:hover": {
+                      backgroundColor: "#cee1e3cc",
+                      boxShadow: "0px 4px 10px rgba(0,0,0,0.05)",
+                    },
+                  }}
+                  onClick={() => {
+                    handleCreateRunbookFromTemplate(Number(item?.runbookId));
+                    // useRunbookTemplate(Number(item?.runbookId));
+                    // fetchCounts();
+                    // setOpenTemplateModal(false);
+                  }}
+                >
+                  {/* <HeroCards
+                    icon={ViewQuiltIcon}
+                    bgColorIcon="#F2F4F7"
+                    colorIcon="#57a0db"
+                    title={item.runbookName}
+                    
+                    //iconPosition="right"
+                    iconSize="30px"
+                    description={item.runbookDescription}
+                  /> */}
+                  <HeroCards
+                    icon={ViewQuiltIcon}
+                    bgColorIcon="#F2F4F7"
+                    colorIcon="#57a0db"
+                    title={item.runbookName}
+                    description={item.runbookDescription}
+                    height="180px"          // Optional: Give it a consistent height
+                    
+                  />
+                </Button>
+              </>
+            );
+          })}
+        </Box>
+      </CommonFormModal>
     </>
-  )
-}
+  );
+};
 
 export default MyRunbook;

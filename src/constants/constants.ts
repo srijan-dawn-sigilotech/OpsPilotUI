@@ -5,5 +5,5 @@ export const RUNBOOK_STATUS = {
   COMPLETED: "COMPLETED",
   DRAFT: "DRAFT",
   READY: "READY",
-  UPCOMING: "UPCOMING"
-};
+  UPCOMING: "UPCOMING"  
+} as const;

@@ -50,7 +50,7 @@ export default function CompanyOnboardingSignIn() {
         adminPassword: companyDetails.cPass,
         description: ""
       });
-      console.log(company);
+     
       setOpenSnackbar(true);
       setIsSuccess(true);
       setSnackBarMessage("Login Successfull")

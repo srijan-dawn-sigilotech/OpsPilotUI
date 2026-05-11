@@ -12,7 +12,7 @@ import CompanyOnboardingSignIn from "../pages/LoginForms/CompanyOnboardingSignIN
 import UserOnboarding from "../pages/UserOnbording";
 import { RunbookDetails } from "../pages/runbookDetails";
 import { MyTaskDetails } from "../pages/myTaskDetails";
-import { MyTaskStepDetails } from "../pages/myTaskDetails/myTaskStep";
+import { MyTaskStepDetails } from "../pages/myTaskDetails/myTaskStepDetails";
 import { MyTaskGateFeedback } from "../pages/myTaskDetails/gateFeedback";
 
 
