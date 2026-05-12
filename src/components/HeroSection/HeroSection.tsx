@@ -2,6 +2,9 @@ import { Box, Typography } from '@mui/material'
 import HeroCards from '../UI/HeroCards'
 import { ImportContactsTwoTone } from '@mui/icons-material'
 import MoreHorizTwoToneIcon from '@mui/icons-material/MoreHorizTwoTone';
+import { useEffect } from 'react';
+import { useRunbookStore } from '../../store/runbookStore';
+import { statusOptions } from '../../pages/myRunbook/RunbookStatusFilter';
 
 interface HeroSectionProp{
     primaryLabel:string,
@@ -9,8 +12,21 @@ interface HeroSectionProp{
     userName:string|undefined
 }
 
-const HeroSection = ({primaryLabel,secondaryLabel,userName}:HeroSectionProp) => {
 
+const HeroSection = ({primaryLabel,secondaryLabel,userName}:HeroSectionProp) => {
+    const { fetchCounts,runbookCounts } = useRunbookStore();
+     useEffect(() => {
+        fetchCounts();
+    }, [fetchCounts]);
+
+    // Mapping counts safely, defaulting to 0 if the key doesn't exist yet
+    const openCount = (runbookCounts?.READY ?? 0) + (runbookCounts?.UPCOMING ?? 0);
+    const inProgressCount = runbookCounts?.ACTIVE ?? 0;
+    const closedCount = runbookCounts?.COMPLETED ?? 0;
+
+  useEffect(() => {
+    fetchCounts();
+  }, []);
   return (
     <>
        <Box sx={{border:0,padding:0}}>
@@ -19,16 +35,16 @@ const HeroSection = ({primaryLabel,secondaryLabel,userName}:HeroSectionProp) => 
                     <Typography sx={{fontWeight:'550',fontSize:25}}>{primaryLabel} <span className='capitalize'> {userName}</span></Typography>
                     <Typography sx={{fontSize:15,color:'grey'}}>{secondaryLabel}</Typography>
                 </Box>
-                <Box sx={{display: {xs:'none', md:'flex'}, alignItems: 'center'}}>This Week</Box>
+                <Box sx={{display: {xs:'none', md:'flex'}, alignItems: 'center'}}>-</Box>
             </Box>
             <Box sx={{border:0,display:'flex',gap:3,justifyContent:'center',padding:3,flexDirection:{xs:'column', md:'row'}}}>
-                <HeroCards icon={ImportContactsTwoTone} bgColorIcon='#FEF9C2' colorIcon='#954535' title='Open Runbooks' count={0}/>
-                <HeroCards icon={MoreHorizTwoToneIcon}  bgColorIcon='#DBFCE7' colorIcon='#00FF00' title='Inprogress Runbook'count={0}/>
-                <HeroCards icon={ImportContactsTwoTone} bgColorIcon='#F2F4F7' colorIcon='#808080' title='Closed Runbooks'count={0}/>
+                <HeroCards icon={ImportContactsTwoTone} bgColorIcon='#FEF9C2' colorIcon='#954535' title='Open Runbooks' count={openCount}/>
+                <HeroCards icon={MoreHorizTwoToneIcon}  bgColorIcon='#DBFCE7' colorIcon='#00FF00' title='Inprogress Runbook'count={inProgressCount}/>
+                <HeroCards icon={ImportContactsTwoTone} bgColorIcon='#F2F4F7' colorIcon='#808080' title='Closed Runbooks'count={closedCount}/>
             </Box>
         </Box>  
     </>
   )
 }
 
-export default HeroSection
+export default HeroSection;

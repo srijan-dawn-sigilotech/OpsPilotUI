@@ -216,7 +216,7 @@ type Props = {
 
 /* ---------------- STATUS OPTIONS ---------------- */
 
-const statusOptions: {
+export const statusOptions: {
   key: RunbookStatusKey;
   label: string;
   icon: React.ElementType;

@@ -276,7 +276,7 @@ const MyRunbook = () => {
         }}
         okText="Create"
         cancelText="Back"
-        width={{ xs: "95vw", md: "60vw", lg: "50vw" }}
+        width={{ xs: "95vw", md: "60vw", lg: "60vw" }}
       >
         <Box
           sx={{

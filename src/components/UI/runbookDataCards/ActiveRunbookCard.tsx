@@ -119,7 +119,7 @@ const ActiveRunbookCard = ({ item, isMyTaskView }: ActiveRunbookCardProps) => {
               })}
             </Box>
           </Box>
-          <RunbookProgressBar />
+          {/* <RunbookProgressBar /> */}
           <Box
             sx={{
               display: { xs: "flex", sm: "flex", md: "none" },

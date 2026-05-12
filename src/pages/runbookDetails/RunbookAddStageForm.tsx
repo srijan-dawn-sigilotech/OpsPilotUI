@@ -1,9 +1,13 @@
 import { useEffect, useState } from "react";
 import { Box, Paper, Typography, Stack, Button } from "@mui/material";
 import AddIcon from "@mui/icons-material/Add";
-import { FormButtonV2, FormInputTextV2 } from "../../components/UI/InputFields";
+import {
+  FormButtonV2,
+  FormInputFile,
+  FormInputTextV2,
+} from "../../components/UI/InputFields";
 import { useForm } from "react-hook-form";
-import {useRunbookStore } from '../../store/runbookStore';
+import { useRunbookStore } from "../../store/runbookStore";
 
 type RunbookAddStageProp = {
   IsEdit?: boolean;
@@ -23,10 +27,11 @@ const RunbookAddStage = ({
   IsmodelOpen,
   initialData,
 }: RunbookAddStageProp) => {
-  const {fetchStages,createStage,updateStage, runbookId} = useRunbookStore()
+  const { fetchStages, createStage, updateStage, runbookId } =
+    useRunbookStore();
   const [open, setOpen] = useState(IsmodelOpen);
   const [loading, setLoading] = useState(Boolean);
-  
+
   const { handleSubmit, control, reset } = useForm({
     defaultValues: {
       stageName: "",
@@ -56,19 +61,19 @@ const RunbookAddStage = ({
     try {
       if (IsEdit && stageId) {
         //Edit Stage
-        const success=await updateStage?.(stageId, payload);
-        if(success){
-        onClose?.();
-        setLoading(false);}
+        const success = await updateStage?.(stageId, payload);
+        if (success) {
+          onClose?.();
+          setLoading(false);
+        }
       } else {
         //Add Stage
-        const success= await createStage?.(payload);
-        if(success){
+        const success = await createStage?.(payload);
+        if (success) {
           setOpen(false);
           reset();
           setLoading(false);
         }
-        
       }
       fetchStages?.();
     } catch (error) {
@@ -137,8 +142,17 @@ const RunbookAddStage = ({
                 label="Description (Optional)"
                 noColon
               />
-
-              <Stack direction="row" spacing={2}>
+              <Stack>
+                <Box>
+                  <FormInputFile
+                    control={control}
+                    name="attachments"
+                    label="Attachments"
+                    multiple
+                  />
+                </Box>
+              </Stack>
+              {/* <Stack direction="row" spacing={2}>
                 <Box flex={1}>
                   <FormInputTextV2
                     control={control}
@@ -155,7 +169,7 @@ const RunbookAddStage = ({
                     noColon
                   />
                 </Box>
-              </Stack>
+              </Stack> */}
 
               {/* <Stack
                 direction="row"
@@ -210,7 +224,6 @@ const RunbookAddStage = ({
           </form>
         </Paper>
       )}
-      
     </Box>
   );
 };

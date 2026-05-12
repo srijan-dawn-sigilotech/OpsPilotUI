@@ -79,9 +79,13 @@ const HeroCards = ({
                   paddingRight: 2,
                   paddingLeft: 1,
                   paddingTop: 2,
-                  maxHeight: "100px", 
+                  maxHeight: "100px",
                   overflowY: "auto",
-                  textAlign: 'justify',
+                  textAlign: "justify",
+                  display: "-webkit-box",
+                  WebkitLineClamp: 3,
+                  WebkitBoxOrient: "vertical",
+                  overflow: "hidden",
                   "&::-webkit-scrollbar": { width: "4px" },
                   "&::-webkit-scrollbar-thumb": {
                     backgroundColor: "#ccc",
@@ -113,7 +117,7 @@ const HeroCards = ({
             <Box
               sx={{
                 border: 0,
-                order: isTop ? 1 : 2, 
+                order: isTop ? 1 : 2,
                 display: "flex",
                 justifyContent: "center",
                 alignItems: "center",

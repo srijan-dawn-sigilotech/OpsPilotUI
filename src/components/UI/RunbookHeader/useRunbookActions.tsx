@@ -7,6 +7,8 @@ import RocketLaunchIcon from "@mui/icons-material/RocketLaunch";
 import CalendarMonthIcon from "@mui/icons-material/CalendarMonth";
 import KeyboardReturnIcon from "@mui/icons-material/KeyboardReturn";
 import type { ReactNode } from "react";
+import ViewQuiltIcon from "@mui/icons-material/ViewQuilt";
+
 //import { SxProps, Theme } from "@mui/material";
 
 // Define the shape of a single action object
@@ -169,6 +171,21 @@ export const useRunbookActions = ({
         color: "#C62828",
         fontWeight: "bold",
         "&:hover": { bgcolor: "#FFCDD2" },
+      },
+    },
+    {
+      label: "Use as template",
+      show: (status === "COMPLETED") && !isMyTaskView,
+      icon: <ViewQuiltIcon sx={{ color: "#1565C0" }} />,
+      onClick: () => {
+        
+      },
+      sx: {
+        bgcolor: { xs: "transparent", lg: "#E3F2FD" },
+        color: "#1565C0",
+        border: { xs: "transparent", lg: "1px solid #1565C0" },
+        fontWeight: "bold",
+        "&:hover": { bgcolor: "#BBDEFB" },
       },
     },
   ];

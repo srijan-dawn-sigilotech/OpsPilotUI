@@ -1,7 +1,25 @@
-import { TextField, InputAdornment, IconButton, InputLabel, Select, MenuItem, FormControl, type SelectChangeEvent, Box, FormHelperText, OutlinedInput, Button } from "@mui/material";
+import {
+  TextField,
+  InputAdornment,
+  IconButton,
+  InputLabel,
+  Select,
+  MenuItem,
+  FormControl,
+  type SelectChangeEvent,
+  Box,
+  FormHelperText,
+  OutlinedInput,
+  Button,
+} from "@mui/material";
 import React from "react";
 import { useController } from "react-hook-form";
-import type { Control, FieldValues, RegisterOptions, Path } from "react-hook-form";
+import type {
+  Control,
+  FieldValues,
+  RegisterOptions,
+  Path,
+} from "react-hook-form";
 import dayjs, { Dayjs } from "dayjs";
 import { DatePicker } from "@mui/x-date-pickers";
 
@@ -16,12 +34,12 @@ interface InputTextFieldProps {
   onEndIconClick?: () => void;
 }
 
-interface InputSelectProps{
-  label:string,
-  value:string,
-  onChangevalue: (e: SelectChangeEvent) => void,
-  menus:string[],
-};
+interface InputSelectProps {
+  label: string;
+  value: string;
+  onChangevalue: (e: SelectChangeEvent) => void;
+  menus: string[];
+}
 
 type FormInputDateProps<T extends FieldValues> = {
   control: Control<T>;
@@ -39,11 +57,17 @@ type FormInputDateProps<T extends FieldValues> = {
   disabled?: boolean;
 } & Omit<any, "value" | "onChange">;
 
-type InputType = "text" | "numeric" | "int" | "tel" | "alpha" | "positivenumeric";
+type InputType =
+  | "text"
+  | "numeric"
+  | "int"
+  | "tel"
+  | "alpha"
+  | "positivenumeric";
 
 const errorMessage = "Please fill out this required field";
 
-export  function InputTextField  ({
+export function InputTextField({
   label,
   type = "text",
   value,
@@ -51,8 +75,8 @@ export  function InputTextField  ({
   onChange,
   startIcon: StartIcon,
   endIcon: EndIcon,
-  onEndIconClick
-}: InputTextFieldProps)  {
+  onEndIconClick,
+}: InputTextFieldProps) {
   return (
     <TextField
       fullWidth
@@ -75,17 +99,17 @@ export  function InputTextField  ({
                 <EndIcon color="primary" />
               </IconButton>
             </InputAdornment>
-          )
-        }
+          ),
+        },
       }}
       sx={{
         "& input::placeholder": {
-          fontSize: "13px"
-        }
+          fontSize: "13px",
+        },
       }}
     />
   );
-};
+}
 
 export function FormInputTextArea({
   id,
@@ -123,8 +147,7 @@ export function FormInputTextArea({
 
   if (isHidden) return null;
 
-  const isDisabled =
-    disabled || (disabledFn && disabledFn(fieldName));
+  const isDisabled = disabled || (disabledFn && disabledFn(fieldName));
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     field?.onChange?.(e);
@@ -148,7 +171,7 @@ export function FormInputTextArea({
         multiline
         rows={rows}
         placeholder={placeholder}
-        value={field ? field.value ?? "" : value ?? ""}
+        value={field ? (field.value ?? "") : (value ?? "")}
         onChange={handleChange}
         inputRef={field?.ref}
         disabled={isDisabled}
@@ -174,7 +197,7 @@ export function FormInput({
   noColon,
   bold,
   ...props
-}:any) {
+}: any) {
   return (
     <Box>
       {(label || required) && (
@@ -198,7 +221,7 @@ export function FormInput({
           )}
         </InputLabel>
       )}
-      <FormControl fullWidth sx={{ mb:2 }} {...props}>
+      <FormControl fullWidth sx={{ mb: 2 }} {...props}>
         {children}
         <FormHelperText>{errorMsg}</FormHelperText>
       </FormControl>
@@ -207,7 +230,7 @@ export function FormInput({
 }
 
 export function InputText({ type = "text", onChange, ...props }: any) {
-  const patterns : Record<Exclude<InputType, "text">, string> = {
+  const patterns: Record<Exclude<InputType, "text">, string> = {
     numeric: "^-?[0-9]\\d*\\.?\\d*$", // Allows positive and negative numbers
     int: "^-?[0-9]\\d*$", // Allows positive and negative integers
     tel: "^\\d{0,10}$", // Allows up to 10 digits
@@ -215,12 +238,16 @@ export function InputText({ type = "text", onChange, ...props }: any) {
     positivenumeric: "^[0-9]\\d*\\.?\\d*$", // Allows only positive numbers greater than 0
   };
 
-  let onChangeFinal = (e : React.ChangeEvent<HTMLInputElement>) => {
+  let onChangeFinal = (e: React.ChangeEvent<HTMLInputElement>) => {
     const changeVal = e.target.value;
 
     // Validate input based on type
     if (["numeric", "int", "tel", "alpha", "positivenumeric"].includes(type)) {
-      if (!e.target.validity.valid && changeVal !== "" && (type === "positivenumeric" || changeVal !== "-")) {
+      if (
+        !e.target.validity.valid &&
+        changeVal !== "" &&
+        (type === "positivenumeric" || changeVal !== "-")
+      ) {
         return; // Prevent invalid input
       }
     }
@@ -247,10 +274,10 @@ export function InputText({ type = "text", onChange, ...props }: any) {
       inputProps={{
         pattern: (patterns as Record<string, string>)[type], // Apply the pattern based on the type
         inputMode: type === "positivenumeric" ? "decimal" : undefined, // Set inputMode for iOS
-        form:{
-          autoComplete: 'off'
+        form: {
+          autoComplete: "off",
         },
-        autoComplete: 'off'
+        autoComplete: "off",
       }}
       onChange={onChangeFinal}
       disabled={props.disabled}
@@ -274,7 +301,7 @@ export function FormInputTextV2({
   isHidden,
   bold = false,
   ...props
-}:any) {
+}: any) {
   const fieldName = id ?? name ?? "field";
 
   const {
@@ -290,7 +317,7 @@ export function FormInputTextV2({
     error.message = errorMessage;
   }
 
-  let onChange = (e : React.ChangeEvent<HTMLInputElement>) => {
+  let onChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     field.onChange?.(e);
   };
 
@@ -313,16 +340,121 @@ export function FormInputTextV2({
       required={required}
       bold={bold}
     >
-      <InputText
-        {...props}
-        disabled={isDisabled}
-        readOnly={readonly}
-        value={field.value ?? ""}
-        name={field.name}
-        inputRef={field.ref}
-        onChange={onChange}
-      />
+      <Box
+        sx={{
+          display: "flex",
+          alignItems: "center",
+          // 1. Put the border on the wrapper Box
+          border: "1px solid #ced4da",
+          borderRadius: "6px",
+          width: "100%",
+          backgroundColor: isDisabled ? "#f8f9fa" : "#ffffff",
+          // 2. Add focus effect so the whole box glows when typing
+          // "&:focus-within": {
+          //   borderColor: "#3b82f6",
+          //   boxShadow: "0 0 0 0.2rem #bfdbfe",
+          // },
+        }}
+      >
+        <InputText
+          {...props}
+          disabled={isDisabled}
+          readOnly={readonly}
+          value={field.value ?? ""}
+          name={field.name}
+          inputRef={field.ref}
+          onChange={onChange}
+          // 3. Force PrimeReact to hide its internal border/shadow
+          className="w-full border-none shadow-none"
+          style={{
+            flex: 1,
+            border: "0px !important",
+            boxShadow: "none !important", // This usually kills that specific inner line
+            outline: "none !important",
+          }}
+        />
+
+        {props.icon && (
+          <Box
+            onClick={props.onIconClick}
+            sx={{
+              cursor: "pointer",
+              display: "flex",
+              alignItems: "center",
+              px: 1, // Space inside the border for the icon
+              color: "#6c757d",
+              //"&:hover": { color: "#343a40" },
+            }}
+          >
+            {props.icon}
+          </Box>
+        )}
+      </Box>
+
+      {/* <Box
+        sx={{
+          display: "flex",
+          alignItems: "center",
+          //border: "1px solid #ccc",
+          borderRadius: 1,
+          px: 1,
+        }}
+      >
+        <InputText
+          {...props}
+          disabled={isDisabled}
+          readOnly={readonly}
+          value={field.value ?? ""}
+          name={field.name}
+          inputRef={field.ref}
+          onChange={onChange}
+        
+          style={{
+          
+            flex: 1,
+            border: "none !important",
+            outline: "none",
+          }}
+        />
+
+       
+        {props.icon && (
+          <Box
+            onClick={props.onIconClick}
+            sx={{
+              cursor: "pointer",
+              display: "flex",
+              alignItems: "center",
+              ml: 1,
+            }}
+          >
+            {props.icon}
+          </Box>
+        )}
+      </Box> */}
     </FormInput>
+    // <FormInput
+    //   id={id}
+    //   name={field.name}
+    //   defaultLabel={defaultLabel}
+    //   label={label}
+    //   labelIcon={props.labelIcon}
+    //   error={invalid}
+    //   noColon={noColon}
+    //   errorMsg={errorMsg || error?.message}
+    //   required={required}
+    //   bold={bold}
+    // >
+    //   <InputText
+    //     {...props}
+    //     disabled={isDisabled}
+    //     readOnly={readonly}
+    //     value={field.value ?? ""}
+    //     name={field.name}
+    //     inputRef={field.ref}
+    //     onChange={onChange}
+    //   />
+    // </FormInput>
   );
 }
 
@@ -340,7 +472,7 @@ export function FormInputSelectV2({
   bold = false,
   isHidden,
   disabled,
-  sx
+  sx,
 }: any) {
   const fieldName = id ?? name ?? "field";
 
@@ -370,7 +502,6 @@ export function FormInputSelectV2({
       errorMsg={errorMsg || error?.message}
       required={required}
       bold={bold}
-      
     >
       <Select
         {...field}
@@ -396,46 +527,47 @@ export function FormInputSelectV2({
     </MenuItem>
         ))} */}
         {menus.map((item: any) => {
-            const val = typeof item === "object" ? item.value : item;
-            const lab = typeof item === "object" ? item.label : item;
+          const val = typeof item === "object" ? item.value : item;
+          const lab = typeof item === "object" ? item.label : item;
 
-            return (
-              <MenuItem key={val} value={val}>
-                {lab}
-              </MenuItem>
-            );
-          })}
+          return (
+            <MenuItem key={val} value={val}>
+              {lab}
+            </MenuItem>
+          );
+        })}
       </Select>
     </FormInput>
   );
 }
 
-export  function InputSelect  ({label,value,onChangevalue,menus}:InputSelectProps )  {
+export function InputSelect({
+  label,
+  value,
+  onChangevalue,
+  menus,
+}: InputSelectProps) {
   return (
     <>
-       <FormControl fullWidth sx={{marginTop:1}}>
-                        <InputLabel id="demo-simple-select-label">{label}</InputLabel>
-                        <Select
-                          value={value}
-                          label="Role"
-                          onChange={onChangevalue}
-                         sx={{
-                              fontSize: "14px",
-                              paddingLeft:2
-                            }}
-                          >
-                          {menus.map((item)=>{
-                              return(
-                                  <MenuItem value={item}>{item}</MenuItem>
-                              )
-                          })}
-                         
-                        
-                        </Select>
-                    </FormControl>
+      <FormControl fullWidth sx={{ marginTop: 1 }}>
+        <InputLabel id="demo-simple-select-label">{label}</InputLabel>
+        <Select
+          value={value}
+          label="Role"
+          onChange={onChangevalue}
+          sx={{
+            fontSize: "14px",
+            paddingLeft: 2,
+          }}
+        >
+          {menus.map((item) => {
+            return <MenuItem value={item}>{item}</MenuItem>;
+          })}
+        </Select>
+      </FormControl>
     </>
   );
-};
+}
 
 export function FormInputDate<T extends FieldValues>({
   control,
@@ -468,8 +600,7 @@ export function FormInputDate<T extends FieldValues>({
     field.onChange(value && dayjs(value).isValid() ? value : "");
   };
 
-  const isDisabled =
-    props.disabled || (disabledFn && disabledFn(props.id));
+  const isDisabled = props.disabled || (disabledFn && disabledFn(props.id));
 
   if (isHidden) {
     return null;
@@ -509,44 +640,43 @@ export function FormInputDate<T extends FieldValues>({
   );
 }
 
-
 export function FormButtonV2({
   id,
   name,
   label,
   width,
   height,
-  border,          // number (2) -> "2px solid", string ("1px dashed"), or boolean
+  border, // number (2) -> "2px solid", string ("1px dashed"), or boolean
   className = "",
   disabledFn,
   isHidden = false,
-  sx = {},         // sx handled as a prop
+  sx = {}, // sx handled as a prop
   startIcon,
   endIcon,
   onClick,
   ...props
 }: any) {
-  
   if (isHidden) return null;
 
   // Logic to handle the border thickness/style
-  const borderStyle = typeof border === 'number' 
-    ? `${border}px solid` 
-    : typeof border === 'string' 
-      ? border 
-      : border === true 
-        ? '1px solid' 
-        : undefined;
+  const borderStyle =
+    typeof border === "number"
+      ? `${border}px solid`
+      : typeof border === "string"
+        ? border
+        : border === true
+          ? "1px solid"
+          : undefined;
 
   const isDisabled = props.disabled || (disabledFn && disabledFn(id ?? name));
 
   // Merge everything into the sx object
   const combinedSx = {
-    width: width ?? 'auto',
-    height: height ?? 'auto',
-    textTransform: 'none',
+    width: width ?? "auto",
+    height: height ?? "auto",
+    textTransform: "none",
     border: borderStyle,
-    ...sx // User's sx prop handles the color and overrides
+    ...sx, // User's sx prop handles the color and overrides
   };
 
   return (
@@ -565,9 +695,7 @@ export function FormButtonV2({
       {label || props.children}
     </Button>
   );
-};
-
-
+}
 
 export function FormInputNumberV2({
   id,
@@ -589,7 +717,7 @@ export function FormInputNumberV2({
     control,
     rules,
   });
-   if (error?.type === "required") {
+  if (error?.type === "required") {
     error.message = "Please fill out this required field";
   }
 
@@ -618,20 +746,21 @@ export function FormInputNumberV2({
           htmlInput: {
             min: 0,
             step: 1,
-            style: { appearance: 'textfield' } // Helps with consistency
-          }
+            style: { appearance: "textfield" }, // Helps with consistency
+          },
         }}
         // 2. Styling the rounded container and arrows via sx
         sx={{
-          '& .MuiOutlinedInput-root': {
-            borderRadius: '8px', 
+          "& .MuiOutlinedInput-root": {
+            borderRadius: "8px",
           },
           // Ensures the up/down arrows from your image stay visible
-          '& input::-webkit-outer-spin-button, & input::-webkit-inner-spin-button': {
-            opacity: 1,
-            margin: 0,
-          },
-          ...props.sx
+          "& input::-webkit-outer-spin-button, & input::-webkit-inner-spin-button":
+            {
+              opacity: 1,
+              margin: 0,
+            },
+          ...props.sx,
         }}
       />
     </FormInput>
@@ -691,17 +820,15 @@ export function FormInputFile({
       {/* Show selected file names */}
       {field.value && (
         <Box mt={1}>
-          {multiple
-            ? Array.from(field.value).map((file: any, index: number) => (
-                <div key={index}>{file.name}</div>
-              ))
-            : <div>{field.value?.name}</div>}
+          {multiple ? (
+            Array.from(field.value).map((file: any, index: number) => (
+              <div key={index}>{file.name}</div>
+            ))
+          ) : (
+            <div>{field.value?.name}</div>
+          )}
         </Box>
       )}
     </FormInput>
   );
 }
-
-
-
-

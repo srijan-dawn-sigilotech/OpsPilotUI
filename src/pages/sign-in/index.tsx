@@ -1,13 +1,8 @@
-import {
-  Box,
-  Paper,
-  Typography,
-  Button,
-} from "@mui/material";
+import { Box, Paper, Typography, Button } from "@mui/material";
 import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
 import PersonIcon from "@mui/icons-material/Person";
 import CancelIcon from "@mui/icons-material/Cancel";
-import LockIcon from '@mui/icons-material/Lock';
+import LockIcon from "@mui/icons-material/Lock";
 import { useNavigate } from "react-router-dom";
 import { loginService } from "../../services/login";
 import NotificationAppSnackbar from "../../components/UI/NotificationAppSnackbar";
@@ -18,6 +13,9 @@ import { useAuthStore } from "../../store/AuthStore";
 import { FormInputTextV2 } from "../../components/UI/InputFields";
 import { useForm } from "react-hook-form";
 import { useState, useEffect } from "react";
+import VisibilityOffIcon from '@mui/icons-material/VisibilityOff';
+import VisibilityIcon from '@mui/icons-material/Visibility';
+
 
 export default function LoginForm() {
   const navigate = useNavigate();
@@ -35,16 +33,15 @@ export default function LoginForm() {
   const [showPassword, _setShowPassword] = useState(false);
   // const [email, setEmail] = useState("");
   // const [password, setPassword] = useState("");
+  const [eyeOpen,setEyeOpen] = useState(false)
   const [openSnackbar, setOpenSnackbar] = useState(false);
   const [isSuccess, setIsSuccess] = useState(true);
   const [snackBarMessage, setSnackBarMessage] = useState("");
   const [resetRequired, setResetRequired] = useState("");
- 
-  
 
-   useEffect(() => {
-    if (resetRequired ) {
-      navigate(ROUTES.setPassword)
+  useEffect(() => {
+    if (resetRequired) {
+      navigate(ROUTES.setPassword);
     }
     // if(!userRole) navigate(ROUTES.login);
     // else if (openSnackbar && isSuccess && !resetRequired) {
@@ -52,41 +49,40 @@ export default function LoginForm() {
     //       navigate(redirectPath);
     // }
     else if (openSnackbar && isSuccess && !resetRequired) {
-      navigate('/')
+      navigate("/");
     }
-
   }, [openSnackbar, isSuccess, resetRequired, navigate]);
 
   const handleForgetPassword = () => navigate(ROUTES.setPassword);
   const handleCompanyOnBoard = () => navigate(ROUTES.onBoarding);
-
 
   // const fetchMe=useAuthStore((state)=>state.fetchMe);
   const onSubmitHandler = async (data: any) => {
     // e.preventDefault();
 
     try {
-      const user = await loginService({email:data.email, password:data.password});
+      const user = await loginService({
+        email: data.email,
+        password: data.password,
+      });
       const accessToken = user.data.access_token;
-      setResetRequired(user.data.resetRequired)
+      setResetRequired(user.data.resetRequired);
       const expiresAt = user.data.expiresAt;
       setToken(accessToken, expiresAt);
       //--------SnackBar----------------------
-          setSnackBarMessage(user?.data?.message);
-          setOpenSnackbar(true);
-          setIsSuccess(true);
-    } 
-    catch (error: unknown ) {
+      setSnackBarMessage(user?.data?.message);
+      setOpenSnackbar(true);
+      setIsSuccess(true);
+    } catch (error: unknown) {
       setOpenSnackbar(true);
       setIsSuccess(false);
-      if(axios.isAxiosError(error)){
-      
+      if (axios.isAxiosError(error)) {
         setSnackBarMessage(error.response?.data?.message);
       }
-      if(error instanceof Error){
-        console.error("Error:", error.message)
-      }else {
-        console.error('Unexpected error:', error)
+      if (error instanceof Error) {
+        console.error("Error:", error.message);
+      } else {
+        console.error("Unexpected error:", error);
       }
     }
   };
@@ -117,7 +113,7 @@ export default function LoginForm() {
             labelIcon={<PersonIcon color="primary" />}
           />
 
-          <FormInputTextV2
+          {/* <FormInputTextV2
             control={control}
             name="password"
             type={showPassword ? "text" : "password"}
@@ -127,6 +123,22 @@ export default function LoginForm() {
             rules={{ required: "Please enter password" }}
             required
             labelIcon={<LockIcon color="primary" />}
+          /> */}
+          <FormInputTextV2
+            control={control}
+            name="password"
+            label="Password"
+            placeholder="Enter your password"
+            required
+            // Toggle the input type
+            type={showPassword ? "text" : "password"}
+            noColon
+            rules={{ required: "Please enter password" }}
+            labelIcon={<LockIcon color="primary" />}
+            // Dynamic icon and click handler
+            showPassword
+            icon={showPassword ? <VisibilityOffIcon /> : <VisibilityIcon />}
+            onIconClick={() => _setShowPassword(!showPassword)}
           />
 
           <Button
@@ -137,17 +149,18 @@ export default function LoginForm() {
           >
             Log In
           </Button>
-
-          <Button
+          
+          {/* <Button
             fullWidth
             sx={{ mt: 1, textTransform: "none" }}
             onClick={() => handleForgetPassword()}
           >
             Forgot password?
-          </Button>
+          </Button> */}
 
-          <Button fullWidth
-            sx={{textTransform: 'none'}}
+          <Button
+            fullWidth
+            sx={{ mt: 1,textTransform: "none" }}
             onClick={handleCompanyOnBoard}
           >
             <Box>Company Onboarding</Box>
@@ -156,7 +169,15 @@ export default function LoginForm() {
         </form>
       </Paper>
 
-      <NotificationAppSnackbar openSnackbar={openSnackbar} onClose={()=>setOpenSnackbar(false)} messageSnackBar={snackBarMessage} backgroundcolor={isSuccess?"rgba(46, 125, 50, 0.95)": "rgba(211, 47, 47, 0.95)"} icon={isSuccess?CheckCircleOutlineIcon:CancelIcon} />
+      <NotificationAppSnackbar
+        openSnackbar={openSnackbar}
+        onClose={() => setOpenSnackbar(false)}
+        messageSnackBar={snackBarMessage}
+        backgroundcolor={
+          isSuccess ? "rgba(46, 125, 50, 0.95)" : "rgba(211, 47, 47, 0.95)"
+        }
+        icon={isSuccess ? CheckCircleOutlineIcon : CancelIcon}
+      />
 
       {/* <Snackbar
         open={openSnackbar}

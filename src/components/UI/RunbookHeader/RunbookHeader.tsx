@@ -355,7 +355,7 @@ export const RunbookHeader = ({
               >
                 <DeleteOutlineIcon sx={{ fontSize: 18, color: "#df5353" }} />
               </Box>
-            ) : null}
+            ) : null} 
           </Stack>
 
           <Stack direction="row" spacing={3} alignItems="center">
