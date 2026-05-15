@@ -1,4 +1,3 @@
-import type { CreateTaskPayload, UpdateTaskPayload } from "../store/runbookStore";
 import { axiosClient } from "./axios";
 
 const taskApi = () => axiosClient().create({
@@ -6,9 +5,16 @@ const taskApi = () => axiosClient().create({
 });
 
 
-export const postRunbookTask = async (data: CreateTaskPayload) => {
-  return await taskApi().post("", data);
-}
+// export const postRunbookTask = async (data: CreateTaskPayload) => {
+//   return await taskApi().post("", data);
+// }
+export const postRunbookTask = async (data: FormData) => {
+  return await taskApi().post("", data, {
+    headers: {
+      "Content-Type": "multipart/form-data",
+    },
+  });
+};
 
 export const getAllTask = async (runbookId: number) => {
   return await taskApi().get("", { params: { runbookId } });
@@ -26,9 +32,16 @@ export const getTaskDetailsById = async (id: string | number) => {
   return await taskApi().get(String(id));
 }
 
-export const editTaskById = async (id: number , data: UpdateTaskPayload) => {
-  return await taskApi().put(String(id), data);
-}
+// export const editTaskById = async (id: number , data: UpdateTaskPayload) => {
+//   return await taskApi().put(String(id), data);
+// }
+export const editTaskById = async (id: number, data: FormData) => {
+  return await taskApi().put(String(id), data, {
+    headers: {
+      "Content-Type": "multipart/form-data",
+    },
+  });
+};
 
 export const deleteTaskById = async (id: number) => {
   return await taskApi().delete(String(id));

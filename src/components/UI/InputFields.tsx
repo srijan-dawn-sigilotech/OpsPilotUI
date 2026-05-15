@@ -11,8 +11,12 @@ import {
   FormHelperText,
   OutlinedInput,
   Button,
+  Typography,
+  List,
+  ListItem,
+  ListItemText,
 } from "@mui/material";
-import React from "react";
+import React, { useRef } from "react";
 import { useController } from "react-hook-form";
 import type {
   Control,
@@ -22,6 +26,9 @@ import type {
 } from "react-hook-form";
 import dayjs, { Dayjs } from "dayjs";
 import { DatePicker } from "@mui/x-date-pickers";
+import { styled } from "@mui/material/styles";
+import CloudUploadIcon from "@mui/icons-material/CloudUpload";
+import CloseIcon from "@mui/icons-material/Close";
 
 interface InputTextFieldProps {
   label: string;
@@ -767,7 +774,26 @@ export function FormInputNumberV2({
   );
 }
 
-export function FormInputFile({
+
+const UploadZoneContainer = styled(Box)(({ theme }) => ({
+  width: "100%",
+  padding: theme.spacing(6, 4),
+  display: "flex",
+  flexDirection: "column",
+  alignItems: "center",
+  justifyContent: "center",
+  backgroundColor: "#ffffff", 
+  border: "2px dashed #cbd5e1", 
+  borderRadius: Number(theme.shape.borderRadius) * 2,
+  cursor: "pointer",
+  transition: "all 0.2s ease-in-out",
+  "&:hover": {
+    borderColor: "#94a3b8", 
+    backgroundColor: "#f8fafc", 
+  },
+}));
+
+export function FormInputFileV2({
   id,
   name,
   control,
@@ -779,6 +805,9 @@ export function FormInputFile({
   bold = false,
   isHidden,
   multiple = true,
+  existingAttachmentLen = 0,
+  runbookStatus
+  
 }: any) {
   const fieldName = id ?? name ?? "file";
 
@@ -791,8 +820,46 @@ export function FormInputFile({
     rules,
   });
 
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
   if (isHidden) return null;
 
+  // Safely get file array length for structure handling
+  const filesArray = Array.isArray(field.value)
+    ? field.value
+    : field.value
+    ? [field.value]
+    : [];
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (!e.target.files) return;
+
+    const newFiles = Array.from(e.target.files);
+    const maxSize = 5 * 1024 * 1024;
+
+    const validFiles = newFiles.filter((file) => file.size <= maxSize);
+    const existingFiles = Array.isArray(field.value) ? field.value : [];
+
+    field.onChange(
+      multiple ? [...existingFiles, ...validFiles] : validFiles[0]
+    );
+    
+    // Reset input value so the same file can be re-uploaded if removed
+    e.target.value = ""; 
+  };
+
+  const removeFile = (indexToRemove: number) => {
+    if (multiple) {
+      const updated = filesArray.filter((_: any, i: number) => i !== indexToRemove);
+      field.onChange(updated);
+    } else {
+      field.onChange(null);
+    }
+  };
+
+  const onBoxClick = () => {
+    fileInputRef.current?.click();
+  };
   return (
     <FormInput
       id={id}
@@ -804,31 +871,77 @@ export function FormInputFile({
       noColon={noColon}
       bold={bold}
     >
-      <Button variant="outlined" component="label">
-        Upload File
-        <input
-          type="file"
-          hidden
-          multiple={multiple}
-          onChange={(e) => {
-            const files = e.target.files;
-            field.onChange(multiple ? files : files?.[0]);
-          }}
-        />
-      </Button>
+      {/* Hidden Native File Input */}
+      <input
+        type="file"
+        ref={fileInputRef}
+        onChange={handleFileChange}
+        style={{ display: "none" }}
+        multiple={multiple}
+      />
 
-      {/* Show selected file names */}
-      {field.value && (
-        <Box mt={1}>
-          {multiple ? (
-            Array.from(field.value).map((file: any, index: number) => (
-              <div key={index}>{file.name}</div>
-            ))
-          ) : (
-            <div>{field.value?.name}</div>
-          )}
+      {/* CASE 1: Field is BLANK -> Show large white Upload Zone Box */}
+      {(filesArray.length === 0 && existingAttachmentLen === 0 ) && (
+        <UploadZoneContainer onClick={onBoxClick}>
+          <CloudUploadIcon sx={{ fontSize: 40, color: "#64748b", mb: 2 }} />
+
+          <Typography sx={{ color: "#1e293b", fontWeight: 500 }}>
+            Choose files to upload
+          </Typography>
+
+          <Typography sx={{ color: "#64748b", mb: 2 }}>
+            Upload files up to 5MB each
+          </Typography>
+
+          <Button
+            variant="contained"
+            onClick={(e) => {
+              e.stopPropagation();
+              onBoxClick();
+            }}
+          >
+            Browse file
+          </Button>
+        </UploadZoneContainer>
+      )}
+
+      {/* CASE 2: Field has FILES -> Show dynamic List and inline action Button */}
+      {filesArray.length > 0 && (
+        <Box>
+          <List sx={{ mt: 2 }}>
+            {filesArray.map((file: File, index: number) => (
+              <ListItem
+                key={`${file.name}-${index}`}
+                secondaryAction={
+                  <IconButton onClick={() => removeFile(index)}>
+                    <CloseIcon />
+                  </IconButton>
+                }
+              >
+                <ListItemText
+                  primary={file.name}
+                  secondary={`${(file.size / (1024 * 1024)).toFixed(2)} MB`}
+                />
+              </ListItem>
+            ))}
+          </List>
+
+          {/* Inline standalone button displayed only when files exist */}
+          
+          
         </Box>
       )}
+      {(multiple && existingAttachmentLen > 0 && runbookStatus==="DRAFT")  && (
+            <Button
+              variant="outlined"
+              onClick={onBoxClick}
+              sx={{ mt: 1 }}
+            >
+              Add more files
+            </Button>
+          )}
     </FormInput>
   );
 }
+
+

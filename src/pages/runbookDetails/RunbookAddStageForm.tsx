@@ -3,7 +3,7 @@ import { Box, Paper, Typography, Stack, Button } from "@mui/material";
 import AddIcon from "@mui/icons-material/Add";
 import {
   FormButtonV2,
-  FormInputFile,
+  FormInputFileV2,
   FormInputTextV2,
 } from "../../components/UI/InputFields";
 import { useForm } from "react-hook-form";
@@ -144,11 +144,15 @@ const RunbookAddStage = ({
               />
               <Stack>
                 <Box>
-                  <FormInputFile
+                  <FormInputFileV2
                     control={control}
                     name="attachments"
                     label="Attachments"
                     multiple
+                    required
+                    rules={{
+                      required: "Please upload at least one file",
+                    }}
                   />
                 </Box>
               </Stack>

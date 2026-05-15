@@ -4,7 +4,7 @@ import { useForm } from "react-hook-form";
 import AddIcon from "@mui/icons-material/Add";
 import CreateRunbook from "./CreateRunbookForm";
 import dayjs, { Dayjs } from "dayjs";
-import { createRunbook, getAllRunbooks } from "../../services/runbook";
+import { createRunbook, getAllRunbooks, getRunbookTemplates } from "../../services/runbook";
 import RunbookDataCard from "../../components/UI/runbookDataCards";
 import { RUNBOOK_STATUS } from "../../constants/constants";
 import RunbookStatusFilter from "./RunbookStatusFilter";
@@ -68,7 +68,7 @@ const MyRunbook = () => {
     isSuccess: true,
   });
   const handleClose = () => setSnack((prev) => ({ ...prev, open: false }));
-  const { useRunbookTemplate } = useRunbookStore();
+  const { useRunbookTemplate,fetchRunbookTemplates,allTemplate } = useRunbookStore();
   const onCreateRunbook = async (data: RunbookFormValues) => {
     try {
       if (!data.runbookName) return;
@@ -126,9 +126,10 @@ const MyRunbook = () => {
     setOpenTemplateModal(false);
   };
 
-  const handleGetCompleteTemplate = async (statusCom: string) => {
+  const handleGetCompleteTemplate = async () => {
     try {
-      const res = await getAllRunbooks(statusCom);
+      //const res = await getAllRunbooks(statusCom);
+      const res = await getRunbookTemplates()
       setCompleteRunbook(res.data);
     } catch (error) {
       console.error(error);
@@ -236,7 +237,7 @@ const MyRunbook = () => {
             onClick={() => {
               setOpenTemplateModal(true);
               setOpenModal(false);
-              handleGetCompleteTemplate("COMPLETED");
+              handleGetCompleteTemplate();
             }}
           >
             <HeroCards

@@ -49,6 +49,13 @@ export const getAssignedRunbooks = async (status?: string) =>{
 export const publishRunbook = async (runbookId: number) => {
   return await runbookApi().patch(`${runbookId}/publish`);
 }
+export const getRunbookTemplates = async () => {
+  return await runbookApi().get("/get-templates");
+}
+export const createRunbookTemplate = async (runbookId:number) => {
+  return await runbookApi().patch(`/${runbookId}/create-template`);
+}
+
 
 export const useRunbookTemplate = async (runbookId:number) => {
   return await runbookApi().patch(`/${runbookId}/use-template`);
@@ -61,5 +68,6 @@ export const editRunbookById = async (runbookId: number , data: editRunbookByIdT
 export const deleteRunbookById = async (runbookId: number) => {
   return await runbookApi().delete(`/${runbookId}`)
 }
+
 
 

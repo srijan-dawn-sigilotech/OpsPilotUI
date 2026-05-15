@@ -22,7 +22,6 @@ export const useSimulationStore = create<SimulationStore>((set) => ({
 
     try {
       await completeGateSimulation({gateId,status})
-      //console.log(`Gate ${gateId} completed with status: ${status}`);
       return true; 
     } catch (error) {
       console.error("Failed to complete gate:", error);

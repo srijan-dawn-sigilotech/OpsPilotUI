@@ -8,8 +8,6 @@ import {
 
 import {
   getAllTask,
-  postRunbookTask,
-  editTaskById,
   deleteTaskById,
   getSameDepartment as getSameDepartmentAPI,
   multipleUserAssign,
@@ -27,9 +25,11 @@ import { meService } from "../services/login";
 import type { Role } from "../constants/roles";
 import {
   countRunbooksByStatus,
+  createRunbookTemplate as createRunbookTemplateAPI,
   deleteRunbookById,
   editRunbookById,
   getRunbookDetailsById,
+  getRunbookTemplates,
   scheduleUpcomingRunbook,
   useRunbookTemplate as useRunbookTemplateAPI,
 } from "../services/runbook";
@@ -132,6 +132,7 @@ export interface CreateTaskPayload {
   assignedToId: number | null;
   dependency: string | null;
   dependencyTaskId: number | null;
+  files:  null;
 }
 
 export interface UpdateTaskPayload extends CreateTaskPayload {}
@@ -189,6 +190,7 @@ interface RunbookStore {
   stages: Stages[];
   tasks: Tasks[];
   gates: Gates[];
+  
   runbookData: RunbookData | null;
   snack: { open: boolean; message: string; isSuccess: boolean };
   setSnack: (message: string, isSuccess: boolean) => void;
@@ -211,6 +213,8 @@ interface RunbookStore {
   ) => Promise<boolean>,
   deleteRunbook: (runbookId: number) => Promise<boolean>;
 
+  
+
   // Stage Actions
   fetchStages: () => Promise<void>;
   createStage: (payload: CreateStagePayload) => Promise<boolean>;
@@ -222,8 +226,8 @@ interface RunbookStore {
 
   // Task Actions
   fetchTasks: () => Promise<void>;
-  createTask: (payload: CreateTaskPayload) => Promise<boolean>;
-  updateTask: (taskId: number, payload: UpdateTaskPayload) => Promise<boolean>;
+  //createTask: (payload: CreateTaskPayload) => Promise<boolean>;
+  //updateTask: (taskId: number, payload: UpdateTaskPayload) => Promise<boolean>;
   deleteTask: (taskId: number) => Promise<boolean>;
   getSameDepartment: (taskId: number) => Promise<void>;
   multipleUserAssign: (taskId: number) => Promise<boolean>;
@@ -237,7 +241,9 @@ interface RunbookStore {
   //schedule runbook
   scheduleRunbook: (payload: any) => Promise<boolean>;
   useRunbookTemplate: (runbookId: number) => Promise<void>;
+  createRunbookTemplate:(runbookId: number) => Promise<void>;
   fetchCounts: () => Promise<void>;
+
 }
 
 // 2. Implementation
@@ -322,6 +328,15 @@ export const useRunbookStore = create<RunbookStore>((set, get) => ({
     } catch (error) {
       console.error(error);
       get().setSnack("Failed to Create Runbook", false);
+    }
+  },
+   createRunbookTemplate: async (runbookId: number) => {
+    try {
+      await createRunbookTemplateAPI(runbookId);
+      get().setSnack("Use as template successfully!", true);
+    } catch (error) {
+      console.error(error);
+      get().setSnack("Failed to use as template", false);
     }
   },
 
@@ -418,32 +433,32 @@ export const useRunbookStore = create<RunbookStore>((set, get) => ({
     }
   },
 
-  createTask: async (payload: CreateTaskPayload) => {
-    try {
-      await postRunbookTask(payload);
-      await get().fetchTasks();
-      await get().fetchGates();
-      get().setSnack("Task created successfully!", true);
-      return true;
-    } catch (error) {
-      console.error(error);
-      get().setSnack("Failed to create task", false);
-      return false;
-    }
-  },
+  // createTask: async (payload: CreateTaskPayload) => {
+  //   try {
+  //     await postRunbookTask(payload);
+  //     await get().fetchTasks();
+  //     await get().fetchGates();
+  //     get().setSnack("Task created successfully!", true);
+  //     return true;
+  //   } catch (error) {
+  //     console.error(error);
+  //     get().setSnack("Failed to create task", false);
+  //     return false;
+  //   }
+  // },
 
-  updateTask: async (taskId: number, payload: UpdateTaskPayload) => {
-    try {
-      await editTaskById(taskId, payload);
-      await get().fetchTasks();
-      get().setSnack("Task updated successfully!", true);
-      return true;
-    } catch (error) {
-      console.error(error);
-      get().setSnack("Failed to update task", false);
-      return false;
-    }
-  },
+  // updateTask: async (taskId: number, payload: UpdateTaskPayload) => {
+  //   try {
+  //     await editTaskById(taskId, payload);
+  //     await get().fetchTasks();
+  //     get().setSnack("Task updated successfully!", true);
+  //     return true;
+  //   } catch (error) {
+  //     console.error(error);
+  //     get().setSnack("Failed to update task", false);
+  //     return false;
+  //   }
+  // },
 
   deleteTask: async (taskId: number) => {
     const runbookId = get().runbookId;

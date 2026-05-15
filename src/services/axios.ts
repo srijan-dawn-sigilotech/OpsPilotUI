@@ -6,20 +6,34 @@ const defaultAxiosClient = axios.create({
     baseURL: import.meta.env.VITE_BACKEND_URI
 });
   
-export const axiosClient = (headers = {}) => {
+export const axiosClient = (headers = {},isFormData=false) => {
     defaultAxiosClient.defaults.headers.common = {
         ...defaultAxiosClient.defaults.headers.common,
         ...headers,
     };
-    defaultAxiosClient.defaults.headers.common['Content-Type'] = 'application/json';
+     if (isFormData) {
+    delete defaultAxiosClient.defaults.headers.common["Content-Type"];
+  } else {
+    defaultAxiosClient.defaults.headers.common["Content-Type"] = "application/json";
+  }
+
+  const token = useAuthStore.getState().token;
+
+  if (token) {
+    defaultAxiosClient.defaults.headers.common["Authorization"] = `Bearer ${token}`;
+  }
+
+  return defaultAxiosClient;
+};
+//     defaultAxiosClient.defaults.headers.common['Content-Type'] = 'application/json';
    
-    const token = useAuthStore.getState().token;
+//     const token = useAuthStore.getState().token;
     
-    if (token) {
-        defaultAxiosClient.defaults.headers.common['Authorization'] = `Bearer ${token}`
-    }
-    return defaultAxiosClient;
-}
+//     if (token) {
+//         defaultAxiosClient.defaults.headers.common['Authorization'] = `Bearer ${token}`
+//     }
+//     return defaultAxiosClient;
+// }
 
 export const axiosClientWithoutAuth = (headers = {}) => {
     defaultAxiosClient.defaults.headers.common = {
@@ -44,7 +58,6 @@ export const axiosClientWithoutAuth = (headers = {}) => {
 //   (response) => response,
 //   (error) => {
 //     if (error.response?.status === 401) {
-//       console.log("Unauthorized - maybe redirect to login");
 //     }
 
 //     return Promise.reject(error);

@@ -10,11 +10,11 @@ import {
   Typography,
 } from "@mui/material";
 import {
-  FormInputFile,
   FormInputNumberV2,
   FormInputSelectV2,
   FormInputTextV2,
   FormInputTextArea,
+  FormInputFileV2,
 } from "../../components/UI/InputFields";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
@@ -25,10 +25,16 @@ import {
   getAllTasksInsideAStage,
   getDependencyOptions,
   getTaskDetailsById,
-  getSameDepartment,
 } from "../../services/task";
 import { useRunbookStore } from "../../store/runbookStore";
 import { useSimulationStore } from "../../store/simulateStore";
+import DeleteIcon from "@mui/icons-material/Delete";
+import {
+  useCreateTask,
+  useUpdateTask,
+} from "../../hooks/tasks/useTaskMutation";
+import { PdfViewerModal } from "../../components/UI/PdfViewerModal";
+import { useAuthStore } from "../../store/AuthStore";
 
 export const ROLES = {
   ADMIN: "ADMIN",
@@ -107,17 +113,16 @@ export default function RunbookAddTaskForm({
     fetchTasks: onTaskAdded,
     users,
     deleteTask: onDeleteTask,
-    createTask: onPostTasks,
-    updateTask: onPutTasks,
     multipleUserAssign,
   } = useRunbookStore();
   const params = useParams();
   const runbookIdFromRoute = Number(
     (params as any)?.runbookId ?? (params as any)?.id,
   );
+  const { mutateAsync: createTask, isPending: isCreating } = useCreateTask();
+  const { mutateAsync: updateTask, isPending: isUpdating } = useUpdateTask();
   const { isStartSimulate } = useSimulationStore();
-
-  const { handleSubmit, control, setValue, reset } = useForm<any>({
+  const { handleSubmit, control, setValue, getValues, reset } = useForm<any>({
     defaultValues: {
       taskId: TaskDetails?.taskId,
       Name: TaskDetails?.taskName || "",
@@ -131,6 +136,8 @@ export default function RunbookAddTaskForm({
       dependencyType: "",
       dependencyTaskId: "",
       desiredOutput: TaskDetails?.desiredOutput,
+      attachments: [],
+      attachmentsToRemove: [],
     },
   });
 
@@ -144,12 +151,16 @@ export default function RunbookAddTaskForm({
   );
 
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+  const token = useAuthStore((state) => state.token);
   const [userAssignModalOpen, setUserAssignModalOpen] = useState(false);
-  const [assignUserDetails, setAssignUserDetails] = useState({
+  const [existingAttachments, setExistingAttachments] = useState<any[]>([]);
+  const [assignUserDetails, _setAssignUserDetails] = useState({
     userName: "",
     count: 0,
     role: "",
   });
+  const [pdfViewerModalOpen, setPdfViewerModalOpen] = useState(false);
+  const [pdfFileLink, setPdfFileLink] = useState();
   type Task = {
     taskId: number;
     taskName?: string;
@@ -242,7 +253,7 @@ export default function RunbookAddTaskForm({
           dependencyTypeOptions.find(
             (opt) => normalizeDependencyType(opt) === dependencyTypeFromDb,
           ) || "";
-
+        setExistingAttachments(task.attachments || []);
         reset({
           taskId: task.taskId ?? TaskDetails.taskId,
           Name: task.taskName ?? "",
@@ -272,87 +283,177 @@ export default function RunbookAddTaskForm({
     ? disabledStatus.includes(runbookStatus)
     : false;
 
-  const onSubmitHandler = async (data: any) => {
+  const handleDeleteAttachment = (attachmentId: number) => {
+    const current = getValues("attachmentsToRemove") || [];
+
+    if (!current.includes(attachmentId)) {
+      setValue("attachmentsToRemove", [...current, attachmentId], {
+        shouldDirty: true,
+        shouldValidate: true,
+      });
+    }
+    setExistingAttachments((prev) =>
+      prev.filter((file) => file.fileId !== attachmentId),
+    );
+  };
+
+  const handlePdfViewerModalOpen = (file: any) => {
+    if (!file?.previewUrl) return;
+    setPdfViewerModalOpen(true);
+    setPdfFileLink(file?.previewUrl);
+  };
+  // const onSubmitHandler = async (data: any) => {
+  //   try {
+  //     const dependencyTypeNormalized = normalizeDependencyType(
+  //       data.dependencyType,
+  //     );
+
+  //     const payload: any = {
+  //       taskName: data.Name,
+  //       description: data.Description || "",
+  //       stageId: Number(stageId),
+  //       //priority: data.Priority,
+  //       duration: Number(data.estimatedDuration),
+  //       department: data.Department || "",
+  //       assignedToId: data.assignedTo ? Number(data.assignedTo) : null,
+  //       desiredOutput: data.desiredOutput || "",
+  //       files:data.attachments,
+  //     };
+
+  //     if (
+  //       !dependencyTypeNormalized ||
+  //       dependencyTypeNormalized === "NO DEPENDENCY"
+  //     ) {
+  //       payload.dependency = null;
+  //       payload.dependencyTaskId = null;
+  //     } else {
+  //       payload.dependency = dependencyTypeNormalized;
+  //       payload.dependencyTaskId = Number(data.dependencyTaskId);
+  //     }
+
+  //     if (IsEdit && TaskDetails?.taskId) {
+  //       const editPayload: any = {
+  //         taskName: data.Name,
+  //         assignedToId: data.assignedTo ? Number(data.assignedTo) : null,
+  //         description: data.Description || "",
+  //         stageId: Number(stageId),
+  //         // priority: data.Priority || null,
+  //         duration: Number(data.estimatedDuration) || null,
+  //         department: data.Department,
+  //         desiredOutput: data.desiredOutput || "",
+  //       };
+
+  //       if (
+  //         !dependencyTypeNormalized ||
+  //         dependencyTypeNormalized === "NO DEPENDENCY"
+  //       ) {
+  //         editPayload.dependency = null;
+  //         editPayload.dependencyTaskId = null;
+  //       } else {
+  //         editPayload.dependency = dependencyTypeNormalized;
+  //         editPayload.dependencyTaskId = Number(data.dependencyTaskId);
+  //       }
+
+  //       const success = await onPutTasks?.(TaskDetails.taskId, editPayload);
+  //       const res = await getSameDepartment(TaskDetails.taskId);
+
+  //       const assignedUser = users.find(
+  //         (u) =>
+  //           u.userId === Number(data.assignedTo || TaskDetails?.assignedToId),
+  //       );
+
+  //       setAssignUserDetails({
+  //         userName: assignedUser?.username || "Unknown",
+  //         count: res.data,
+  //         role: TaskDetails?.department || "other",
+  //       });
+  //       if (res.data === 0) {
+  //         setUserAssignModalOpen(false);
+  //         onClose();
+  //       } else {
+  //         setUserAssignModalOpen(true);
+  //       }
+
+  //       //if(success){onClose();}
+  //     } else {
+  //       const success = await onPostTasks?.(payload);
+  //       if (success) {
+  //         onClose();
+  //       }
+  //     }
+  //     onTaskAdded();
+  //   } catch (error) {
+  //     console.error(error);
+  //   }
+  // };
+  // Path to your axiosClient file
+
+  const onSubmitHandler = async (data: any): Promise<boolean> => {
     try {
+      const formData = new FormData();
+
+      // 🔹 Common fields
+      formData.append("taskName", data.Name || "");
+      formData.append("description", data.Description || "");
+      formData.append("stageId", String(stageId));
+      formData.append("duration", String(data.estimatedDuration || 0));
+      formData.append("department", data.Department || "");
+      formData.append("desiredOutput", data.desiredOutput || "");
+
+      if (data.assignedTo) {
+        formData.append("assignedToId", String(data.assignedTo));
+      }
+
+      // 🔹 Dependency
       const dependencyTypeNormalized = normalizeDependencyType(
         data.dependencyType,
       );
 
-      const payload: any = {
-        taskName: data.Name,
-        description: data.Description || "",
-        stageId: Number(stageId),
-        //priority: data.Priority,
-        duration: Number(data.estimatedDuration),
-        department: data.Department || "",
-        assignedToId: data.assignedTo ? Number(data.assignedTo) : null,
-        desiredOutput: data.desiredOutput || "",
-      };
-
       if (
-        !dependencyTypeNormalized ||
-        dependencyTypeNormalized === "NO DEPENDENCY"
+        dependencyTypeNormalized &&
+        dependencyTypeNormalized !== "NO DEPENDENCY"
       ) {
-        payload.dependency = null;
-        payload.dependencyTaskId = null;
-      } else {
-        payload.dependency = dependencyTypeNormalized;
-        payload.dependencyTaskId = Number(data.dependencyTaskId);
+        formData.append("dependency", dependencyTypeNormalized);
+
+        if (data.dependencyTaskId) {
+          formData.append("dependencyTaskId", String(data.dependencyTaskId));
+        }
       }
 
-      if (IsEdit && TaskDetails?.taskId) {
-        const editPayload: any = {
-          taskName: data.Name,
-          assignedToId: data.assignedTo ? Number(data.assignedTo) : null,
-          description: data.Description || "",
-          stageId: Number(stageId),
-          // priority: data.Priority || null,
-          duration: Number(data.estimatedDuration) || null,
-          department: data.Department,
-          desiredOutput: data.desiredOutput || "",
-        };
-
-        if (
-          !dependencyTypeNormalized ||
-          dependencyTypeNormalized === "NO DEPENDENCY"
-        ) {
-          editPayload.dependency = null;
-          editPayload.dependencyTaskId = null;
-        } else {
-          editPayload.dependency = dependencyTypeNormalized;
-          editPayload.dependencyTaskId = Number(data.dependencyTaskId);
-        }
-
-        const success = await onPutTasks?.(TaskDetails.taskId, editPayload);
-        const res = await getSameDepartment(TaskDetails.taskId);
-       
-        const assignedUser = users.find(
-          (u) =>
-            u.userId === Number(data.assignedTo || TaskDetails?.assignedToId),
-        );
-
-        setAssignUserDetails({
-          userName: assignedUser?.username || "Unknown",
-          count: res.data,
-          role: TaskDetails?.department || "other",
+      // 🔹 Files
+      if (data.attachments?.length) {
+        Array.from(data.attachments).forEach((file: any) => {
+          formData.append("files", file);
         });
-        if (res.data === 0) {
-          setUserAssignModalOpen(false);
-          onClose();
-        } else {
-          setUserAssignModalOpen(true);
-        }
-
-        //if(success){onClose();}
-      } else {
-        const success = await onPostTasks?.(payload);
-        if (success) {
-          onClose();
-        }
       }
+
+      if (!IsEdit) {
+        await createTask(formData);
+
+        onClose();
+        onTaskAdded();
+        return true;
+      }
+      const taskId = TaskDetails?.taskId;
+
+      if (!taskId) {
+        throw new Error("Task ID missing for update");
+      }
+
+      if (data.attachmentsToRemove?.length) {
+        data.attachmentsToRemove.forEach((id: number) => {
+          formData.append("attachmentsToRemove", String(id));
+        });
+      }
+
+      await updateTask({ taskId, formData });
+
+      onClose();
       onTaskAdded();
-    } catch (error) {
-      console.error(error);
+      return true;
+    } catch (error: any) {
+      console.error("Request failed:", error?.response?.data || error.message);
+      return false;
     }
   };
 
@@ -386,7 +487,6 @@ export default function RunbookAddTaskForm({
       console.error("Failed to delete stage:", error);
     }
   };
-
   return (
     <Box sx={{ p: 0 }}>
       <Box sx={{ p: 0 }}>
@@ -569,13 +669,72 @@ export default function RunbookAddTaskForm({
                 disabled={isStartSimulate || runbookStatus !== "READY"}
               />
             ) : null}
-            <FormInputFile
+            {/* --------------Attachment part---------------- */}
+
+            <FormInputFileV2
               control={control}
               name="attachments"
               label="Attachments"
+              existingAttachmentLen={existingAttachments.length}
               multiple
+              runbookStatus={runbookStatus}
             />
 
+            {existingAttachments.length > 0 && (
+              <Box sx={{ }}>
+                <Typography variant="subtitle2">
+                  Existing Attachments
+                </Typography>
+
+                {existingAttachments.map((file) => (
+                  <Box
+                    sx={{
+                      display: "flex",
+                      border: "1px solid #eee",
+
+                      justifyContent: "space-between",
+                      alignItems: "center",
+
+                      p: 1,
+                      borderRadius: 1,
+                      mt: 1,
+                    }}
+                  >
+                    <Button
+                      key={file.fileId}
+                      sx={{
+                        display: "flex",
+                        justifyContent: "space-between",
+                        alignItems: "center",
+                        textAlign: "left",
+                        borderRadius: 1,
+                        mt: 0,
+                        width: "100%",
+                      }}
+                      onClick={() => handlePdfViewerModalOpen(file)}
+                    >
+                      {/* <a href={file.fileUrl} target="_blank" rel="noreferrer"> */}
+                      {file.fileName}
+                      {/* </a> */}
+                    </Button>
+                    {runbookStatus==="DRAFT" ?
+                    <Button
+                      color="error"
+                      size="small"
+                      sx={{ borderRadius: 20, width: 5 }}
+                      onClick={() => {
+                        handleDeleteAttachment(file.fileId);
+                      }}
+                    >
+                      
+                      <DeleteIcon sx={{ color: "#e76d40", fontSize: 20 }} />
+                    </Button>:null}
+                  </Box>
+                ))}
+              </Box>
+            )}
+
+            {/* --------------Attachment part---------------- */}
             {/* {isReady  && (
           <> */}
 
@@ -675,7 +834,7 @@ export default function RunbookAddTaskForm({
                   variant="contained"
                   sx={{ textTransform: "none", borderRadius: 2, p: 0.5 }}
                 >
-                  Save
+                  {isCreating || isUpdating ? "Saving..." : "Save"}
                 </Button>
               </Box>
             </Box>
@@ -712,6 +871,12 @@ export default function RunbookAddTaskForm({
             unassigned)
           </Typography>
         </CommonFormModal>
+        <PdfViewerModal
+          open={pdfViewerModalOpen}
+          onClose={() => setPdfViewerModalOpen(false)}
+          fileUrl={pdfFileLink}
+          token={token ?? undefined}
+        />
       </Box>
       {/* <NotificationAppSnackbar
         openSnackbar={snack.open}

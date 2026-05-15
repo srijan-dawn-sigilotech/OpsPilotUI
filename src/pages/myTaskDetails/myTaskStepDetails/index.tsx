@@ -27,7 +27,7 @@ type Runbook = {
   runbookName: string;
   runbookDescription: string;
   description?: string;
-  executionPaused?:boolean;
+  executionPaused?: boolean;
   runbookStatus: {
     statusName: string;
   };
@@ -201,13 +201,14 @@ export const MyTaskStepDetails = () => {
     return match?.username ?? "-";
   }, [task?.assignedTo, task?.assignedToId, users]);
 
-  const attachmentsLabel = useMemo(() => {
-    const raw = task?.attachments ?? simTask?.attachments;
-    if (raw == null) return "-";
-    if (Array.isArray(raw)) return raw.filter(Boolean).join(", ") || "-";
-    const s = String(raw).trim();
-    return s || "-";
-  }, [simTask?.attachments, task?.attachments]);
+  // const attachmentsLabel = useMemo(() => {
+  //   const raw = task?.attachments ?? simTask?.attachments;
+  //   if (raw == null) return "-";
+  //   if (Array.isArray(raw)) return raw.filter(Boolean).join(", ") || "-";
+  //   const s = String(raw).trim();
+  //   return s || "-";
+  // }, [simTask?.attachments, task?.attachments]);
+  const attachments = task?.attachments ?? simTask?.attachments ?? [];
 
   const mergedSimTask = useMemo(() => {
     if (!isSimulation) return null;
@@ -274,10 +275,13 @@ export const MyTaskStepDetails = () => {
                   {task?.description || "No description"}
                 </Typography>
               </Box>
-              
+
               <Box
                 visibility={
-                  task?.taskStatus.statusName === "READY" && !runbookData?.executionPaused ? "visible" : "hidden"
+                  task?.taskStatus.statusName === "READY" &&
+                  !runbookData?.executionPaused
+                    ? "visible"
+                    : "hidden"
                 }
                 sx={{
                   border: 0,
@@ -302,7 +306,10 @@ export const MyTaskStepDetails = () => {
                     label={
                       <Box
                         component="span"
-                        sx={{ display: { xs: "inline", lg: "inline" },fontSize: { xs: "10px", lg: "18px" } }}
+                        sx={{
+                          display: { xs: "inline", lg: "inline" },
+                          fontSize: { xs: "10px", lg: "18px" },
+                        }}
                       >
                         Start Task
                       </Box>
@@ -310,9 +317,7 @@ export const MyTaskStepDetails = () => {
                   />
                 </Tooltip>
               </Box>
-              <Box>
-              
-              </Box>
+              <Box></Box>
             </Box>
             <Divider sx={{ my: 2 }} />
 
@@ -383,14 +388,57 @@ export const MyTaskStepDetails = () => {
 
                 {/* Attachments */}
                 <Grid size={{ xs: 12 }}>
+                  <Typography mb={1}>
+                    <b>Attachments:</b>
+                  </Typography>
+
+                  {attachments.length === 0 ? (
+                    <Typography color="text.secondary">
+                      No attachments
+                    </Typography>
+                  ) : (
+                    <Box>
+                      {attachments.map((file: any) => (
+                        <Box
+                          key={file.fileId}
+                          sx={{
+                            display: "flex",
+                            justifyContent: "space-between",
+                            alignItems: "center",
+                            border: "1px solid #eee",
+                            p: 1,
+                            borderRadius: 1,
+                            mt: 1,
+                          }}
+                        >
+                          {/* Clickable file */}
+                          <a
+                            href={file.previewUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                            style={{ textDecoration: "none", color: "#1976d2" }}
+                          >
+                            {file.fileName}
+                          </a>
+
+                          {/* Optional size */}
+                          {/* <Typography variant="caption" color="text.secondary">
+                            {(Number(file.size) / (1024 * 1024)).toFixed(2)} MB
+                          </Typography> */}
+                        </Box>
+                      ))}
+                    </Box>
+                  )}
+                </Grid>
+                <Grid size={{ xs: 12 }}>
                   <Typography>
-                    <b>Attachments:</b> {attachmentsLabel}
+                    <b>Attachments:</b> {}
                   </Typography>
                 </Grid>
                 {/* Desired Output */}
                 <Grid size={{ xs: 12 }}>
                   <Typography>
-                    <b>Required Output:</b> {task?.desiredOutput||"-"}
+                    <b>Required Output:</b> {task?.desiredOutput || "-"}
                   </Typography>
                 </Grid>
 
@@ -413,7 +461,8 @@ export const MyTaskStepDetails = () => {
 
             <Box
               visibility={
-                task?.taskStatus.statusName === "IN PROGRESS" && !runbookData?.executionPaused
+                task?.taskStatus.statusName === "IN PROGRESS" &&
+                !runbookData?.executionPaused
                   ? "visible"
                   : "hidden"
               }

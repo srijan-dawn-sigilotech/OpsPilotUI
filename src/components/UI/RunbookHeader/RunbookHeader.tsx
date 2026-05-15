@@ -2,7 +2,7 @@ import { Box, Typography, Stack, Tooltip, Alert } from "@mui/material";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import { FormButtonV2 } from "../InputFields";
 import { RunbookStatus } from "../runbookDataCards/RunbookStatus";
-import { publishRunbook } from "../../../services/runbook";
+import { publishRunbook,getRunbookTemplates } from "../../../services/runbook";
 import { useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { useEffect, useState } from "react";
@@ -36,6 +36,22 @@ type RunbookHeaderProps = {
   onBack: () => void;
   scheduleRunbook?: (payload: any) => void;
 };
+export interface Runbook {
+  createdAt: string;        // ISO date string
+  createdById: number;
+  deletedAt: string | null;
+  endDate: string | null;
+  executionPaused: boolean;
+  isDeleted: boolean;
+  isSimulating: boolean;
+  modifiedAt: string;       // ISO date string
+  modifiedById: number;
+  runbookDescription: string;
+  runbookId: number;
+  runbookName: string;
+  runbookStatusId: number;
+  startDate: string | null;
+}
 
 export const RunbookHeader = ({
   runbookId,
@@ -79,7 +95,8 @@ export const RunbookHeader = ({
 
   const scheduleRunbook = useRunbookStore((s) => s.scheduleRunbook);
   const runbookDataStore = useRunbookStore((s) => s.runbookData);
-  const { fetchRunbookDetails, fetchGates, fetchTasks, updateRunbook,deleteRunbook } =
+  const [isRunbookTemplate,setIsRunbookTemplate] = useState(false);
+  const { fetchRunbookDetails, fetchGates, fetchTasks, updateRunbook,deleteRunbook,createRunbookTemplate } =
     useRunbookStore();
   //const [isPaused, setIsPaused] = useState(runbookData?.executionPaused);
   const [isPaused, setIsPaused] = useState(
@@ -95,6 +112,7 @@ export const RunbookHeader = ({
     if (runbookId) {
       fetchRunbookDetails(Number(runbookId));
     }
+    handleGetCompleteTemplate();
     closeExecutionSnack();
   }, []);
 
@@ -127,6 +145,17 @@ export const RunbookHeader = ({
       console.error(error);
     }
   };
+
+  const handleGetCompleteTemplate = async () => {
+      try {
+        //const res = await getAllRunbooks(statusCom);
+        const res = await getRunbookTemplates()
+        const targetRunbook = res.data.find((runbook:Runbook) => runbook.runbookId === Number(runbookId));
+        setIsRunbookTemplate(!!targetRunbook);
+      } catch (error) {
+        console.error(error);
+      }
+    };
 
   const handleStatus = async (status: any) => {
     if (!runbookId) return;
@@ -230,7 +259,6 @@ export const RunbookHeader = ({
   const onUpdateRunbook = async (runbookId: number, data: any) => {
     try {
       if (!runbookId) return;
-      console.log("runbookId", runbookId);
       const payload = {
         runbookName: data.runbookName,
         description: data.runbookDescription,
@@ -260,13 +288,13 @@ export const RunbookHeader = ({
     isMyTaskView,
     isPaused: Boolean(isPaused),
     runbookId: Number(runbookId),
-
+    isRunbookTemplate,
     handleStartSimulate,
     handleStopSimulate,
     handleStatus,
     handlePause,
     handleExecutionStop,
-
+    createRunbookTemplate,
     setShowConfirmStop,
     setOpen,
     setActiveRunbook,
