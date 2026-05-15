@@ -10,11 +10,6 @@ type createRunbookType = {
   description: string | null;
 }
 
-type updateRunbookStatusType = {
-  status: string | null,
-  runbookId: number | null
-}
-
 type scheduleUpcomingRunbookType = {
   startDate: string | null,
   runbookId: number | null
@@ -38,10 +33,6 @@ export const scheduleUpcomingRunbook = async (data: scheduleUpcomingRunbookType)
   return await runbookApi().post("/schedule", data);
 }
 
-export const updateRunbookStatus = async (data: updateRunbookStatusType) => {
-  return await runbookApi().patch("/status", data);
-}
-
 export const countRunbooksByStatus = async () => {
   return await runbookApi().get("/status-count");
 }
@@ -53,6 +44,10 @@ export const getRunbookDetailsById=async (id:string|number) => {
 export const getAssignedRunbooks = async (status?: string) =>{
  return await runbookApi().get("/assigned-runbooks", {
     params: status ? { status: status.toLowerCase() } : {} });
+}
+
+export const publishRunbook = async (runbookId: number) => {
+  return await runbookApi().patch(`${runbookId}/publish`);
 }
 
 export const useRunbookTemplate = async (runbookId:number) => {
