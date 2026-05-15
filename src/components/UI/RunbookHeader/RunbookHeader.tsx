@@ -2,7 +2,7 @@ import { Box, Typography, Stack, Tooltip, Alert } from "@mui/material";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import { FormButtonV2 } from "../InputFields";
 import { RunbookStatus } from "../runbookDataCards/RunbookStatus";
-import { updateRunbookStatus } from "../../../services/runbook";
+import { publishRunbook } from "../../../services/runbook";
 import { useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { useEffect, useState } from "react";
@@ -40,7 +40,6 @@ type RunbookHeaderProps = {
 export const RunbookHeader = ({
   runbookId,
   runbookData,
-  title,
   status,
   description,
   onBack,
@@ -132,14 +131,11 @@ export const RunbookHeader = ({
   const handleStatus = async (status: any) => {
     if (!runbookId) return;
     try {
-      const data = {
-        status: status,
-        runbookId: Number(runbookId),
-      };
-      await updateRunbookStatus(data);
-      await stopSimulation(runbookId);
+      if (status === "DRAFT" || status === "READY") {
+        await publishRunbook(Number(runbookId));
+      }
       if (status === "ACTIVE") {
-        await executionStart(Number(runbookId));
+        await handleExecutionStart(runbookId);
       }
     } catch (error) {
       console.error("Failed to update status:", error);
@@ -177,6 +173,30 @@ export const RunbookHeader = ({
     }
     //navigate(-1)
   };
+
+  const handleExecutionStart = async (runbookId: number | string) => {
+    try {
+      await stopSimulation(runbookId);
+      await executionStart(Number(runbookId));
+      setSnack({
+        open: true,
+        message: "Execution started successfully!",
+        isSuccess: true,
+      });
+    } catch (error: any) {
+      console.error(error);
+      const errorMessage =
+        error?.response?.data?.message || 
+        error?.message || // fallback
+        "Failed to start execution";
+
+      setSnack({
+        open: true,
+        message: errorMessage,
+        isSuccess: false,
+      });
+    }
+  }
   const handleExecutionStop = async (runbookId: number | string) => {
     try {
       await executionStop(Number(runbookId));
@@ -184,6 +204,11 @@ export const RunbookHeader = ({
     } catch (error) {
       console.error(error);
     }
+    setSnack({
+      open: true,
+      message: "Execution stopped successfully!",
+      isSuccess: true,
+    });
   };
 
   const handleStopSimulate = async (runbookId: number | string) => {
