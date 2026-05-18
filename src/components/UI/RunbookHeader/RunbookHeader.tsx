@@ -23,6 +23,7 @@ import { StopSimulationModal } from "./modals/StopSimulationModal";
 import { BackToDraftModal } from "./modals/BackToDraftModal";
 import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
 import { DeleteRunbookModal } from "./modals/DeleteRunbookModal";
+import { executionStart } from "../../../services/execution";
 
 type RunbookHeaderProps = {
   runbookId: string | undefined;
@@ -87,10 +88,11 @@ export const RunbookHeader = ({
   const { setIsStartSimulate, resetStartSimulate } = useSimulationStore();
   const [openRunbookDeleteModal,setOpenRunbookDeleteModal] = useState(false)
   const {
-    executionStart,
+    // executionStart,
     executionStop,
     closeExecutionSnack,
     toggleRunbookPause,
+   
   } = useExecutionStore();
 
   const scheduleRunbook = useRunbookStore((s) => s.scheduleRunbook);
@@ -107,6 +109,11 @@ export const RunbookHeader = ({
     message: "",
     isSuccess: false,
   });
+   const [executionSnack, setExecutionSnack] = useState({
+    open: false,
+    message: "",
+    isSuccess: false,
+  });
 
   useEffect(() => {
     if (runbookId) {
@@ -118,6 +125,7 @@ export const RunbookHeader = ({
 
 
   const handleSnackClose = () => setSnack((prev) => ({ ...prev, open: false }));
+  const handleExecutionSnackClose = () => setExecutionSnack((prev) => ({ ...prev, open: false }));
   const [openCreateManualModal, setOpenCreateManualModal] = useState(false);
   useEffect(() => {
     setIsStartSimulate(Boolean(isSimulating));
@@ -162,15 +170,18 @@ export const RunbookHeader = ({
     try {
       if (status === "DRAFT" || status === "READY") {
         await publishRunbook(Number(runbookId));
+        navigate(-1);
       }
       if (status === "ACTIVE") {
-        await handleExecutionStart(runbookId);
+         await handleExecutionStart(runbookId);
+       
       }
     } catch (error) {
       console.error("Failed to update status:", error);
     }
-    navigate(-1);
+    //navigate(-1);
   };
+  
 
   const handleStartSimulate = async (runbookId: number | string) => {
     try {
@@ -206,12 +217,13 @@ export const RunbookHeader = ({
   const handleExecutionStart = async (runbookId: number | string) => {
     try {
       await stopSimulation(runbookId);
-      await executionStart(Number(runbookId));
-      setSnack({
+      const res=await executionStart(Number(runbookId));
+      setExecutionSnack({
         open: true,
         message: "Execution started successfully!",
         isSuccess: true,
       });
+      navigate(-1)
     } catch (error: any) {
       console.error(error);
       const errorMessage =
@@ -219,7 +231,7 @@ export const RunbookHeader = ({
         error?.message || // fallback
         "Failed to start execution";
 
-      setSnack({
+      setExecutionSnack({
         open: true,
         message: errorMessage,
         isSuccess: false,
@@ -521,13 +533,13 @@ export const RunbookHeader = ({
             : CancelIcon
         }
       /> */}
-      {/* <NotificationAppSnackbar
+      <NotificationAppSnackbar
         openSnackbar={executionSnack.open}
-        onClose={closeExecutionSnack}
+        onClose={handleExecutionSnackClose}
         messageSnackBar={executionSnack.message}
         backgroundcolor={ executionSnack.isSuccess ? "#2e7d32" : "#d32f2f"}
         icon={ executionSnack.isSuccess ? CheckCircleOutlineIcon : CancelIcon}
-      /> */}
+      />
     </Box>
   );
 };

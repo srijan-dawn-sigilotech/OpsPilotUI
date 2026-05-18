@@ -149,10 +149,8 @@ const RunbookAddStage = ({
                     name="attachments"
                     label="Attachments"
                     multiple
-                    required
-                    rules={{
-                      required: "Please upload at least one file",
-                    }}
+                    
+                   
                   />
                 </Box>
               </Stack>
