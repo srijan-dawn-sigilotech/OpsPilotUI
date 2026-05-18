@@ -881,7 +881,7 @@ export function FormInputFileV2({
       />
 
       {/* CASE 1: Field is BLANK -> Show large white Upload Zone Box */}
-      {(filesArray.length === 0 && existingAttachmentLen === 0 ) && (
+      {(filesArray.length === 0 && existingAttachmentLen === 0 ) &&(
         <UploadZoneContainer onClick={onBoxClick}>
           <CloudUploadIcon sx={{ fontSize: 40, color: "#64748b", mb: 2 }} />
 

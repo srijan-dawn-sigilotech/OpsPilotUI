@@ -4,6 +4,10 @@ const taskApi = () => axiosClient().create({
   baseURL: `${axiosClient().defaults.baseURL}/tasks`
 });
 
+type assignUserType = {
+  taskId:number;
+  assigneeId:number
+}
 
 // export const postRunbookTask = async (data: CreateTaskPayload) => {
 //   return await taskApi().post("", data);
@@ -56,4 +60,8 @@ export const getSameDepartment = async (taskId: number) => {
 }
 export const multipleUserAssign = async (taskId: number) => {
   return await taskApi().patch(`/${taskId}/multiple-assign`)
+}
+
+export const assignUser = async (data:assignUserType ) =>{
+  return await taskApi().patch("/assign-user",data)
 }

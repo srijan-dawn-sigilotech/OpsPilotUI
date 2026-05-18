@@ -22,6 +22,7 @@ import CommonFormModal from "../../components/UI/CommonFormModal";
 import { useEffect, useMemo, useState } from "react";
 import { useParams } from "react-router-dom";
 import {
+  assignUser,
   getAllTasksInsideAStage,
   getDependencyOptions,
   getSameDepartment,
@@ -461,28 +462,39 @@ export default function RunbookAddTaskForm({
         });
       }
 
-      await updateTask({ taskId, formData });
+      if(runbookStatus === "DRAFT"){
+        await updateTask({ taskId, formData });
+      }
+
+     
+      if (runbookStatus === "READY" ) {
+        await assignUser({
+          taskId,
+          assigneeId: Number(data.assignedTo),
+        });
+      }
 
       const res = await getSameDepartment(taskId);
 
-    const assignedUser = users.find(
-      (u) =>
-        u.userId === Number(data.assignedTo || TaskDetails?.assignedToId)
-    );
+      const assignedUser = users.find(
+        (u) =>
+          u.userId === Number(data.assignedTo || TaskDetails?.assignedToId),
+      );
 
-    setAssignUserDetails({
-      userName: assignedUser?.username || "Unknown",
-      count: res.data,
-      role: TaskDetails?.department || "other",
-    });
+      setAssignUserDetails({
+        userName: assignedUser?.username || "Unknown",
+        count: res.data,
+        role: TaskDetails?.department || "other",
+      });
 
-    if (res.data === 0) {
-      setUserAssignModalOpen(false);
-      onClose();
-    } else {
-      setUserAssignModalOpen(true);
-    }
+      if (res.data === 0) {
+        setUserAssignModalOpen(false);
+        onClose();
+      } else {
+        setUserAssignModalOpen(true);
+      }
       onTaskAdded();
+
       return true;
     } catch (error: any) {
       console.error("Request failed:", error?.response?.data || error.message);
@@ -490,12 +502,11 @@ export default function RunbookAddTaskForm({
     }
   };
 
-
   const handleAssignMultipleUser = async () => {
     try {
       if (TaskDetails?.taskId) {
         const res = await multipleUserAssign(Number(TaskDetails?.taskId));
-        console.log('res', res)
+        console.log("res", res);
         await fetchRunbookDetails(runbookIdFromRoute);
         await onTaskAdded();
         setUserAssignModalOpen(false);
@@ -591,10 +602,7 @@ export default function RunbookAddTaskForm({
               noColon
               placeholder="Role"
               disabled={isDisabled}
-              
             />
-
-           
 
             <FormInputNumberV2
               control={control}
@@ -690,15 +698,17 @@ export default function RunbookAddTaskForm({
               />
             ) : null}
             {/* --------------Attachment part---------------- */}
-
-            <FormInputFileV2
+           {runbookStatus==="DRAFT"?
+           <FormInputFileV2
               control={control}
               name="attachments"
               label="Attachments"
               existingAttachmentLen={existingAttachments.length}
               multiple
               runbookStatus={runbookStatus}
-            />
+            />:null
+           }
+            
 
             {existingAttachments.length > 0 && (
               <Box sx={{}}>
@@ -775,19 +785,18 @@ export default function RunbookAddTaskForm({
               disabled={isDisabled}
             />
 
-
-              {dependencyFeedback && runbookStatus==="ACTIVE" &&(
-                <Box>
+            {dependencyFeedback && runbookStatus === "ACTIVE" && (
+              <Box>
                 <Divider sx={{ pt: 2 }} />
-                <Typography mt={1} mb={1}><b>OutPut from assigned user</b></Typography>
-                <Box>Output:{dependencyFeedback }</Box>
-                </Box>
-              )}
+                <Typography mt={1} mb={1}>
+                  <b>OutPut from assigned user</b>
+                </Typography>
+                <Box>Output:{dependencyFeedback}</Box>
+              </Box>
+            )}
 
-            {attachmentFromTask?.length > 0 && runbookStatus==="ACTIVE" && (
-              
+            {attachmentFromTask?.length > 0 && runbookStatus === "ACTIVE" && (
               <Box sx={{ mt: 2 }}>
-                
                 <Typography variant="subtitle2">
                   Attachments from assigned user <b>:</b>
                 </Typography>
@@ -821,7 +830,7 @@ export default function RunbookAddTaskForm({
                 bottom: 0,
                 borderTop: 0,
                 boxShadow: "inset 0px 10px 15px -10px rgba(0,0,0,0.1)",
-                height: "10%", 
+                height: "10%",
                 width: {
                   xs: "100vw",
                   sm: 400,
@@ -857,7 +866,6 @@ export default function RunbookAddTaskForm({
               <Box sx={{ display: "flex", gap: 1 }}>
                 <Button
                   onClick={(e) => {
-                   
                     (e.currentTarget as HTMLButtonElement).blur();
                     onClose();
                   }}
