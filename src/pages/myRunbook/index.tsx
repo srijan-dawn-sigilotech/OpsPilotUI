@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Box, Button, Fab, useMediaQuery, useTheme } from "@mui/material";
+import { Box, Button, Fab, Typography, useMediaQuery, useTheme } from "@mui/material";
 import { useForm } from "react-hook-form";
 import AddIcon from "@mui/icons-material/Add";
 import CreateRunbook from "./CreateRunbookForm";
@@ -68,7 +68,9 @@ const MyRunbook = () => {
     isSuccess: true,
   });
   const handleClose = () => setSnack((prev) => ({ ...prev, open: false }));
-  const { useRunbookTemplate,fetchRunbookTemplates,allTemplate } = useRunbookStore();
+  const { useRunbookTemplate } = useRunbookStore();
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [pendingTemplateId, setPendingTemplateId] = useState<number | null>(null);
   const onCreateRunbook = async (data: RunbookFormValues) => {
     try {
       if (!data.runbookName) return;
@@ -121,9 +123,34 @@ const MyRunbook = () => {
     }
   };
 
-  const handleCreateRunbookFromTemplate = async (runbookId: number) => {
-    await useRunbookTemplate(Number(runbookId));
-    setOpenTemplateModal(false);
+  const handleConfirmCreate = async () => {
+    if (!pendingTemplateId) return;
+
+    try {
+      await useRunbookTemplate(pendingTemplateId);
+
+      setSnack({
+        open: true,
+        message: "Runbook created successfully",
+        isSuccess: true,
+      });
+
+      setStatusFilterRefreshToken((prev) => prev + 1);
+    } catch (err) {
+      setSnack({
+        open: true,
+        message: "Failed to create runbook",
+        isSuccess: false,
+      });
+    } finally {
+      setConfirmOpen(false);
+      setPendingTemplateId(null);
+    }
+  };
+
+  const handleCancelConfirm = () => {
+    setConfirmOpen(false);
+    setOpenTemplateModal(true);
   };
 
   const handleGetCompleteTemplate = async () => {
@@ -303,36 +330,37 @@ const MyRunbook = () => {
                     },
                   }}
                   onClick={() => {
-                    handleCreateRunbookFromTemplate(Number(item?.runbookId));
-                    // useRunbookTemplate(Number(item?.runbookId));
-                    // fetchCounts();
-                    // setOpenTemplateModal(false);
+                    setPendingTemplateId(Number(item?.runbookId));
+                    setOpenTemplateModal(false);
+                    setConfirmOpen(true);
                   }}
                 >
-                  {/* <HeroCards
-                    icon={ViewQuiltIcon}
-                    bgColorIcon="#F2F4F7"
-                    colorIcon="#57a0db"
-                    title={item.runbookName}
-                    
-                    //iconPosition="right"
-                    iconSize="30px"
-                    description={item.runbookDescription}
-                  /> */}
                   <HeroCards
                     icon={ViewQuiltIcon}
                     bgColorIcon="#F2F4F7"
                     colorIcon="#57a0db"
                     title={item.runbookName}
                     description={item.runbookDescription}
-                    height="180px"          // Optional: Give it a consistent height
-                    
+                    height="180px"
                   />
                 </Button>
               </>
             );
           })}
         </Box>
+      </CommonFormModal>
+
+      <CommonFormModal
+        open={confirmOpen}
+        onClose={handleCancelConfirm}
+        title="Confirm Creation"
+        onSubmit={handleConfirmCreate}
+        okText="Yes"
+        cancelText="Cancel"
+      >
+        <Typography>
+          Are you sure you want to create a runbook using this template ?
+        </Typography>
       </CommonFormModal>
     </>
   );

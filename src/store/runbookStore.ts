@@ -29,7 +29,6 @@ import {
   deleteRunbookById,
   editRunbookById,
   getRunbookDetailsById,
-  getRunbookTemplates,
   scheduleUpcomingRunbook,
   useRunbookTemplate as useRunbookTemplateAPI,
 } from "../services/runbook";
