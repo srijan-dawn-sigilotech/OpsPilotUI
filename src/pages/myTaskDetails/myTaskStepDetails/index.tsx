@@ -254,7 +254,6 @@ export const MyTaskStepDetails = () => {
   const attachments = task?.attachments ?? simTask?.attachments ?? [];
   const previousAttachments = task?.dependency?.attachmentOutput ?? [];
   const attachmentOutput= task?.attachmentOutput ?? [];
-  console.log('attachmentOutput', attachmentOutput)
 
   const mergedSimTask = useMemo(() => {
     if (!isSimulation) return null;
@@ -270,7 +269,6 @@ export const MyTaskStepDetails = () => {
       simStatus: base.simStatus,
       simFeedback: base.simFeedback,
       simCompletedAt: base.simCompletedAt,
-      attachmentOutput:task?.attachmentOutput ?? []
     };
   }, [isSimulation, simTask, task, taskId]);
 
@@ -535,7 +533,7 @@ export const MyTaskStepDetails = () => {
                     <b>Attachments recently added:</b>
                   </Typography>
 
-                  {attachmentOutput.length === 0 ? (
+                  {attachments.length === 0 ? (
                     <Typography color="text.secondary">
                       No attachments
                     </Typography>
