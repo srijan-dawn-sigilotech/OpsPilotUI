@@ -38,7 +38,6 @@ interface Runbook {
   // ... add other fields if you need them
 }
 type RunbookStatusKey = "ACTIVE" | "COMPLETED" | "DRAFT" | "READY" | "UPCOMING";
-
 const MyRunbook = () => {
   const {
     control,
@@ -55,9 +54,9 @@ const MyRunbook = () => {
   const [openCreateManualModal, setOpenCreateManualModal] =
     React.useState(false);
   const [openTemplateModal, setOpenTemplateModal] = React.useState(false);
-  const [selectedStatus, setSelectedStatus] = React.useState<RunbookStatusKey>(
-    RUNBOOK_STATUS.ACTIVE,
-  );
+  // const [selectedStatus, setSelectedStatus] = React.useState<RunbookStatusKey>(
+  //   RUNBOOK_STATUS.ACTIVE,
+  // );
   const [statusFilterRefreshToken, setStatusFilterRefreshToken] =
     React.useState(0);
   const runbookFetchIdRef = React.useRef(0);
@@ -68,9 +67,9 @@ const MyRunbook = () => {
     isSuccess: true,
   });
   const handleClose = () => setSnack((prev) => ({ ...prev, open: false }));
-  const { useRunbookTemplate } = useRunbookStore();
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [pendingTemplateId, setPendingTemplateId] = useState<number | null>(null);
+  const { useRunbookTemplate,  selectedFilterStatus, setSelectedFilterStatus } = useRunbookStore();
   const onCreateRunbook = async (data: RunbookFormValues) => {
     try {
       if (!data.runbookName) return;
@@ -81,7 +80,8 @@ const MyRunbook = () => {
         //estimatedEndDate: data.estimatedEndDate?.toISOString(),
       };
       const res = await createRunbook(payload);
-      handleRunbookFetch(selectedStatus);
+      //handleRunbookFetch(selectedStatus);
+      handleRunbookFetch(selectedFilterStatus);
       setStatusFilterRefreshToken((prev) => prev + 1);
       setOpenModal(false);
       reset(defaultValues);
@@ -107,7 +107,7 @@ const MyRunbook = () => {
     }
   };
 
-  const handleRunbookFetch = async (status = selectedStatus) => {
+  const handleRunbookFetch = async (status = selectedFilterStatus) => {
     const requestId = ++runbookFetchIdRef.current;
     try {
       setLoading(true);
@@ -164,8 +164,8 @@ const MyRunbook = () => {
   };
 
   useEffect(() => {
-    handleRunbookFetch(selectedStatus);
-  }, [selectedStatus, completeRunbook]);
+    handleRunbookFetch(selectedFilterStatus);
+  }, [selectedFilterStatus, completeRunbook]);
 
   return (
     <>
@@ -189,8 +189,10 @@ const MyRunbook = () => {
       />
 
       <RunbookStatusFilter
-        selectedStatus={selectedStatus}
-        onStatusChange={setSelectedStatus}
+        // selectedStatus={selectedStatus}
+        // onStatusChange={setSelectedStatus}
+        selectedStatus={selectedFilterStatus}
+        onStatusChange={setSelectedFilterStatus}
         refreshToken={statusFilterRefreshToken}
       />
       <RunbookDataCard data={runbooks} isMyTaskView={false} />

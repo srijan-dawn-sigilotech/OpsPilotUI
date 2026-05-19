@@ -144,14 +144,14 @@ const RunbookAddStage = ({
               />
               <Stack>
                 <Box>
-                  <FormInputFileV2
+                  {/* <FormInputFileV2
                     control={control}
                     name="attachments"
                     label="Attachments"
                     multiple
                     
                    
-                  />
+                  /> */}
                 </Box>
               </Stack>
               {/* <Stack direction="row" spacing={2}>
