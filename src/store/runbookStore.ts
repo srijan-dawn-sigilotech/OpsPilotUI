@@ -132,7 +132,7 @@ export interface CreateTaskPayload {
   assignedToId: number | null;
   dependency: string | null;
   dependencyTaskId: number | null;
-  files:  null;
+  files: null;
 }
 
 export interface UpdateTaskPayload extends CreateTaskPayload {}
@@ -178,9 +178,9 @@ type RunbookCounts = {
   UPCOMING?: number;
 };
 interface UpdateRunbookPayload {
-  runbookStatus:RunbookStatus,
-  runbookName: string,
-  description: string
+  runbookStatus: RunbookStatus;
+  runbookName: string;
+  description: string;
 }
 
 // 1. Define specific types for your data (replace 'any' with your actual interfaces if available)
@@ -190,7 +190,7 @@ interface RunbookStore {
   stages: Stages[];
   tasks: Tasks[];
   gates: Gates[];
-  
+
   runbookData: RunbookData | null;
   snack: { open: boolean; message: string; isSuccess: boolean };
   setSnack: (message: string, isSuccess: boolean) => void;
@@ -199,6 +199,8 @@ interface RunbookStore {
   runbookId: number | null;
   setRunbookIds: (id: number) => void;
   runbookCounts: RunbookCounts;
+  selectedFilterStatus: RunbookStatus;
+  setSelectedFilterStatus: (status: RunbookStatus) => void;
 
   // User Actions
   fetchUsers: () => Promise<void>;
@@ -208,12 +210,10 @@ interface RunbookStore {
 
   //runbook Actions
   updateRunbook: (
-    runbookId:number,
-    payload:UpdateRunbookPayload,
-  ) => Promise<boolean>,
+    runbookId: number,
+    payload: UpdateRunbookPayload,
+  ) => Promise<boolean>;
   deleteRunbook: (runbookId: number) => Promise<boolean>;
-
-  
 
   // Stage Actions
   fetchStages: () => Promise<void>;
@@ -241,9 +241,8 @@ interface RunbookStore {
   //schedule runbook
   scheduleRunbook: (payload: any) => Promise<boolean>;
   useRunbookTemplate: (runbookId: number) => Promise<void>;
-  createRunbookTemplate:(runbookId: number) => Promise<void>;
+  createRunbookTemplate: (runbookId: number) => Promise<void>;
   fetchCounts: () => Promise<void>;
-
 }
 
 // 2. Implementation
@@ -305,6 +304,12 @@ export const useRunbookStore = create<RunbookStore>((set, get) => ({
       console.error("Failed to fetch runbook counts:", error);
     }
   },
+  selectedFilterStatus: "ACTIVE",
+
+  setSelectedFilterStatus: (status) =>
+    set(() => ({
+      selectedFilterStatus: status,
+    })),
   //-------------schedule Runbook-----------------
   scheduleRunbook: async (payload: any) => {
     try {
@@ -330,7 +335,7 @@ export const useRunbookStore = create<RunbookStore>((set, get) => ({
       get().setSnack("Failed to Create Runbook", false);
     }
   },
-   createRunbookTemplate: async (runbookId: number) => {
+  createRunbookTemplate: async (runbookId: number) => {
     try {
       await createRunbookTemplateAPI(runbookId);
       get().setSnack("Use as template successfully!", true);
@@ -340,13 +345,13 @@ export const useRunbookStore = create<RunbookStore>((set, get) => ({
     }
   },
 
-  updateRunbook: async (runbookId: number, payload:UpdateRunbookPayload) => {
+  updateRunbook: async (runbookId: number, payload: UpdateRunbookPayload) => {
     try {
-      await editRunbookById(runbookId,payload)
+      await editRunbookById(runbookId, payload);
       get().setSnack("Runbook edited successfully!", true);
       return true;
     } catch (error) {
-      console.error(error)
+      console.error(error);
       get().setSnack("Runbook edited failed!", false);
       return false;
     }
@@ -357,7 +362,7 @@ export const useRunbookStore = create<RunbookStore>((set, get) => ({
       get().setSnack("Runbook Deleted successfully!", true);
       return true;
     } catch (error) {
-       console.error(error)
+      console.error(error);
       get().setSnack("Runbook deleted failed!", false);
       return false;
     }
