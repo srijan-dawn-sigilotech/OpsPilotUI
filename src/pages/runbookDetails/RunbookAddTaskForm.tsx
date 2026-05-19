@@ -506,7 +506,6 @@ export default function RunbookAddTaskForm({
     try {
       if (TaskDetails?.taskId) {
         const res = await multipleUserAssign(Number(TaskDetails?.taskId));
-        console.log("res", res);
         await fetchRunbookDetails(runbookIdFromRoute);
         await onTaskAdded();
         setUserAssignModalOpen(false);
@@ -785,7 +784,7 @@ export default function RunbookAddTaskForm({
               disabled={isDisabled}
             />
 
-            {dependencyFeedback && runbookStatus === "ACTIVE" && (
+            {dependencyFeedback && (runbookStatus === "ACTIVE" || runbookStatus === "COMPLETED") && (
               <Box>
                 <Divider sx={{ pt: 2 }} />
                 <Typography mt={1} mb={1}>
@@ -795,7 +794,7 @@ export default function RunbookAddTaskForm({
               </Box>
             )}
 
-            {attachmentFromTask?.length > 0 && runbookStatus === "ACTIVE" && (
+            {attachmentFromTask?.length > 0 && (runbookStatus === "ACTIVE" || runbookStatus === "COMPLETED")&& (
               <Box sx={{ mt: 2 }}>
                 <Typography variant="subtitle2">
                   Attachments from assigned user <b>:</b>
