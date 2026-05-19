@@ -254,7 +254,7 @@ export const MyTaskStepDetails = () => {
   const attachments = task?.attachments ?? simTask?.attachments ?? [];
   const previousAttachments = task?.dependency?.attachmentOutput ?? [];
   const attachmentOutput= task?.attachmentOutput ?? [];
- 
+  console.log('attachmentOutput', attachmentOutput)
 
   const mergedSimTask = useMemo(() => {
     if (!isSimulation) return null;
