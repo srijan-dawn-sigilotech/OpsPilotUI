@@ -26,7 +26,7 @@ import { DeleteRunbookModal } from "./modals/DeleteRunbookModal";
 import { executionStart } from "../../../services/execution";
 import HistoryIcon from "@mui/icons-material/History";
 import RunbookDrawer from "../RunbookDrawer";
-import ActivitylogDrawer from "./modals/AcitivityLogDrawer";
+import ActivitylogDrawer from "./modals/ActivityLogDrawer";
 import { getActivitylog } from "../../../services/activitylog";
 
 type RunbookHeaderProps = {

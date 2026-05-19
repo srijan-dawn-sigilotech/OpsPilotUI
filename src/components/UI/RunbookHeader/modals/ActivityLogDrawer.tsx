@@ -29,9 +29,10 @@ export default function ActivitylogDrawer({ data, onClose }: Props) {
           <Typography sx={{ fontWeight: "bold", px: 3, pb: 1 }}>
             Activity log
           </Typography>
+          <Divider sx={{ mb: 2 }} />
         </Box>
         {/* Sticky Divider with no top margin */}
-        <Divider sx={{ mb: 2 }} />
+        
       </Box>
       <Box sx={{ p: 2 }}>
         {data.length === 0 ? (
