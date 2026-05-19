@@ -22,8 +22,10 @@ import CommonFormModal from "../../components/UI/CommonFormModal";
 import { useEffect, useMemo, useState } from "react";
 import { useParams } from "react-router-dom";
 import {
+  assignUser,
   getAllTasksInsideAStage,
   getDependencyOptions,
+  getSameDepartment,
   getTaskDetailsById,
 } from "../../services/task";
 import { useRunbookStore } from "../../store/runbookStore";
@@ -56,7 +58,12 @@ export const DEPENDENCY_TYPES = {
   START_TO_FINISH: "START TO FINISH",
   FINISH_TO_FINISH: "FINISH TO FINISH",
 } as const;
-
+const dependencyTypeMap: Record<number, string> = {
+  1: "FINISH TO START",
+  2: "START TO START",
+  3: "FINISH TO FINISH",
+  4: "START TO FINISH",
+};
 const normalizeDependencyType = (value: any) => {
   if (!value) return "";
 
@@ -91,7 +98,7 @@ type RunbookAddTaskFormProp = {
     taskName?: string;
     department?: string;
     priority?: string;
-    duration?: number | string;
+    estimatedDuration?: number | string;
     description?: string;
     assignedToId?: number;
     attachments?: string;
@@ -128,7 +135,7 @@ export default function RunbookAddTaskForm({
       Name: TaskDetails?.taskName || "",
       Description: TaskDetails?.description || "",
       Department: TaskDetails?.department || "",
-      estimatedDuration: TaskDetails?.duration || 0,
+      estimatedDuration: TaskDetails?.estimatedDuration || 0,
       assignedTo:
         TaskDetails?.assignedToId != null
           ? String(TaskDetails.assignedToId)
@@ -152,9 +159,11 @@ export default function RunbookAddTaskForm({
 
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const token = useAuthStore((state) => state.token);
+  const [dependencyFeedback, setDependencyFeedback] = useState("");
   const [userAssignModalOpen, setUserAssignModalOpen] = useState(false);
   const [existingAttachments, setExistingAttachments] = useState<any[]>([]);
-  const [assignUserDetails, _setAssignUserDetails] = useState({
+  const [attachmentFromTask, setAttachmentFromTask] = useState<any[]>([]);
+  const [assignUserDetails, setAssignUserDetails] = useState({
     userName: "",
     count: 0,
     role: "",
@@ -259,12 +268,20 @@ export default function RunbookAddTaskForm({
           Name: task.taskName ?? "",
           Description: task.description ?? "",
           Department: task.department ?? "",
-          estimatedDuration: task.duration ?? 0,
-          dependencyType: matchedDependencyType,
+          estimatedDuration: task.estimatedDuration ?? 0,
+
+          // ✅ FIXED: USE dependencyId (NOT dependency object)
+          dependencyType: task.dependencyId
+            ? dependencyTypeMap[task.dependencyId]
+            : "No dependency",
+
+          dependencyTaskId: task.dependencyTaskId
+            ? String(task.dependencyTaskId)
+            : "",
+
           assignedTo:
             task.assignedToId != null ? String(task.assignedToId) : "",
-          dependencyTaskId:
-            task.dependencyTaskId != null ? String(task.dependencyTaskId) : "",
+         
         });
       } catch (error) {
         // If the GET by id endpoint is unavailable, we still fall back to TaskDetails values.
@@ -387,7 +404,6 @@ export default function RunbookAddTaskForm({
   //   }
   // };
   // Path to your axiosClient file
-
   const onSubmitHandler = async (data: any): Promise<boolean> => {
     try {
       const formData = new FormData();
@@ -446,9 +462,39 @@ export default function RunbookAddTaskForm({
         });
       }
 
-      await updateTask({ taskId, formData });
+      if(runbookStatus === "DRAFT"){
+        await updateTask({ taskId, formData });
+        onClose();
+      }
 
-      onClose();
+     
+      if (runbookStatus === "READY" ) {
+        await assignUser({
+          taskId,
+          assigneeId: Number(data.assignedTo),
+        });
+           const res = await getSameDepartment(taskId);
+      const assignedUser = users.find(
+        (u) =>
+          u.userId === Number(data.assignedTo || TaskDetails?.assignedToId),
+      );
+
+      setAssignUserDetails({
+        userName: assignedUser?.username || "Unknown",
+        count: res.data,
+        role: TaskDetails?.department || "other",
+      });
+
+      if (res.data === 0) {
+        setUserAssignModalOpen(false);
+        onClose();
+      } else {
+        setUserAssignModalOpen(true);
+      }
+        
+      }
+      
+     
       onTaskAdded();
       return true;
     } catch (error: any) {
@@ -459,7 +505,7 @@ export default function RunbookAddTaskForm({
 
   const handleAssignMultipleUser = async () => {
     try {
-      if (TaskDetails?.taskId) {
+      if (TaskDetails?.taskId && runbookStatus==="READY") {
         const res = await multipleUserAssign(Number(TaskDetails?.taskId));
         await fetchRunbookDetails(runbookIdFromRoute);
         await onTaskAdded();
@@ -669,6 +715,7 @@ export default function RunbookAddTaskForm({
                 disabled={isStartSimulate || runbookStatus !== "READY"}
               />
             ) : null}
+           
             {/* --------------Attachment part---------------- */}
 
             <FormInputFileV2
@@ -755,25 +802,42 @@ export default function RunbookAddTaskForm({
               disabled={isDisabled}
             />
 
-            {/* <FormInputSelectV2
-              control={control}
-              name="type"
-              label="Type"
-              noColon
-              menus={typeMenu}
-            />
-            <FormInputTextV2
-              control={control}
-              name="question"
-              type="text"
-              label="Label/Question"
-              noColon
-              placeholder="Enter question"
-            // rules={{ required: "Please enter step Description" }}
+            {dependencyFeedback &&( runbookStatus === "ACTIVE"||runbookStatus === "COMPLETED") && (
+              <Box>
+                <Divider sx={{ pt: 2 }} />
+                <Typography mt={1} mb={1}>
+                  <b>OutPut from assigned user</b>
+                </Typography>
+                <Box>Output:{dependencyFeedback}</Box>
+              </Box>
+            )}
 
-            /> */}
-            {/* </>
-        )} */}
+            {attachmentFromTask?.length > 0 &&( runbookStatus === "ACTIVE"||runbookStatus === "COMPLETED") && (
+              <Box sx={{ mt: 2 }}>
+                <Typography variant="subtitle2">
+                  Attachments from assigned user <b>:</b>
+                </Typography>
+
+                {attachmentFromTask.map((file: any) => (
+                  <Button
+                    key={file.fileId}
+                    sx={{
+                      display: "flex",
+                      justifyContent: "space-between",
+                      alignItems: "center",
+                      border: "1px solid #eee",
+                      p: 1,
+                      borderRadius: 1,
+                      mt: 1,
+                      width: "100%",
+                    }}
+                    onClick={() => handlePdfViewerModalOpen(file)}
+                  >
+                    {file.fileName}
+                  </Button>
+                ))}
+              </Box>
+            )}
           </Box>
 
           <Box>

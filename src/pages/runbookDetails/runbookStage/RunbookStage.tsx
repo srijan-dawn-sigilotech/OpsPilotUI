@@ -74,6 +74,7 @@ export const RunbookStage = ({
             <Box sx={{ display: "flex", flexDirection: "column", gap: 2, p: 0 }}>
               <RunbookAddTaskForm
                 onClose={handleCloseDrawer}
+                runbookStatus={runbookStatus}
                 stageId={stageId}
                 IsEdit={false}
               />

@@ -44,7 +44,10 @@ export const useRunbookActions = (props: Props): RunbookAction[] => {
     return [
       {
         label: "Start Simulate",
-        show: props.status === "READY" && !props.startSimulate && !props.isMyTaskView,
+        show:
+          props.status === "READY" &&
+          !props.startSimulate &&
+          !props.isMyTaskView,
         icon: <AutoFixNormalIcon sx={{ color: "#2E7D32" }} />,
         onClick: () => props.handleStartSimulate(props.runbookId),
         sx: {
@@ -57,7 +60,10 @@ export const useRunbookActions = (props: Props): RunbookAction[] => {
       },
       {
         label: "Stop Simulate",
-        show: props.status === "READY" && props.startSimulate && !props.isMyTaskView,
+        show:
+          props.status === "READY" &&
+          props.startSimulate &&
+          !props.isMyTaskView,
         icon: <StopCircleIcon sx={{ color: "#C62828" }} />,
         onClick: () => props.handleStopSimulate(props.runbookId),
         sx: {
@@ -186,9 +192,7 @@ export const useRunbookActions = (props: Props): RunbookAction[] => {
           color: props.isRunbookTemplate ? "#328f6c" : "#1565C0",
           border: {
             xs: "transparent",
-            lg: props.isRunbookTemplate
-              ? "#99dbc2"
-              : "1px solid #1565C0",
+            lg: props.isRunbookTemplate ? "#99dbc2" : "1px solid #1565C0",
           },
           fontWeight: "bold",
           "&:hover": {

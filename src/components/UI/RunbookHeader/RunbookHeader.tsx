@@ -472,7 +472,7 @@ export const RunbookHeader = ({
             open={showConfirmStop}
             onClose={() => setShowConfirmStop(false)}
             onConfirm={() => {
-              handleStatus("DRAFT");
+              handleStatus("DRAFT");stopSimulation(Number(runbookId));
               setShowConfirmStop(false);
             }}
           />

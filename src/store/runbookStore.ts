@@ -57,7 +57,7 @@ interface TaskStatusInterface {
   statusId: number;
   statusName: TaskStatus;
 }
-interface Tasks {
+export interface Tasks {
   assignedToId: number;
   attachments: null;
   createdAt: string;

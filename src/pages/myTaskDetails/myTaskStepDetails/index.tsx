@@ -1,4 +1,11 @@
-import { Box, Divider, Paper, Tooltip, Typography } from "@mui/material";
+import {
+  Box,
+  Button,
+  Divider,
+  Paper,
+  Tooltip,
+  Typography,
+} from "@mui/material";
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { RunbookHeader } from "../../../components/UI/RunbookHeader/RunbookHeader";
@@ -10,6 +17,7 @@ import {
 import FeedbackForm from "./FeedbackForm";
 import {
   FormButtonV2,
+  FormInputFileV2,
   FormInputTextArea,
 } from "../../../components/UI/InputFields";
 import { useForm } from "react-hook-form";
@@ -21,6 +29,9 @@ import SkipNextIcon from "@mui/icons-material/SkipNext"; // Or use FastForward
 import ErrorIcon from "@mui/icons-material/Error";
 import { useExecutionStore } from "../../../store/executionStore";
 import { useRunbookStore } from "../../../store/runbookStore";
+import { PdfViewerModal } from "../../../components/UI/PdfViewerModal";
+import { useAuthStore } from "../../../store/AuthStore";
+import { completeTask } from "../../../services/execution";
 
 type Runbook = {
   runbookId: number;
@@ -77,6 +88,9 @@ export const MyTaskStepDetails = () => {
   const { id, taskId } = useParams<{ id: string; taskId: string }>();
   const [searchParams] = useSearchParams();
   const isSimulation = searchParams.get("simulate") === "true";
+  const [pdfViewerModalOpen, setPdfViewerModalOpen] = useState(false);
+  const [pdfFileLink, setPdfFileLink] = useState();
+  const token = useAuthStore((state) => state.token);
   // const [isStartTask, setIsStartTask] = useState(false);
   // const [isCompleteTask, setIsCompleteTask] = useState(false);
   const navigate = useNavigate();
@@ -84,7 +98,7 @@ export const MyTaskStepDetails = () => {
   const [task, setTask] = useState<any | null>(null);
   const [simTask, setSimTask] = useState<any | null>(null);
   // const [users, setUsers] = useState<User[]>([]);
-  const { startTask, completeTask } = useExecutionStore();
+  const { startTask } = useExecutionStore();
   const { fetchUsers, users } = useRunbookStore();
   const { control, getValues } = useForm({
     // defaultValues: {
@@ -92,26 +106,55 @@ export const MyTaskStepDetails = () => {
     // },
   });
 
+  // const handleCompleteTask = async (label: any) => {
+  //   if (!taskId) return;
+
+  //   try {
+  //     const payload = {
+  //       taskStatus: label,
+  //       taskId: Number(taskId),
+  //       feedbackOutput: getValues("feedback") || "",
+  //       attachmentOutput: "",
+  //     };
+  //     const res = await completeTask(payload);
+  //     if (res) {
+  //       // setIsCompleteTask(true)
+  //       await fetchTask();
+  //     }
+  //   } catch (error) {
+  //     console.error(error);
+  //   }
+  // };
+
   const handleCompleteTask = async (label: any) => {
     if (!taskId) return;
 
     try {
-      const payload = {
-        taskStatus: label,
-        taskId: Number(taskId),
-        feedbackOutput: getValues("feedback") || "",
-        attachmentOutput: "",
-      };
-      const res = await completeTask(payload);
+      const formData = new FormData();
+
+      // 🔹 Basic fields
+      formData.append("taskStatus", label);
+      formData.append("taskId", String(taskId));
+      formData.append("feedbackOutput", getValues("feedback") || "");
+
+      // 🔹 Files (VERY IMPORTANT)
+      const files = getValues("attachments");
+
+      if (files?.length) {
+        Array.from(files).forEach((file: any) => {
+          formData.append("files", file); // 👈 key depends on backend (files / attachmentOutput)
+        });
+      }
+
+      const res = await completeTask(formData);
+
       if (res) {
-        // setIsCompleteTask(true)
         await fetchTask();
       }
     } catch (error) {
       console.error(error);
     }
   };
-
   useEffect(() => {
     fetchUsers();
   }, []);
@@ -209,8 +252,12 @@ export const MyTaskStepDetails = () => {
   //   return s || "-";
   // }, [simTask?.attachments, task?.attachments]);
   const attachments = task?.attachments ?? simTask?.attachments ?? [];
+  const previousAttachments = task?.dependency?.attachmentOutput ?? [];
+  const attachmentOutput= task?.attachmentOutput ?? [];
+
 
   const mergedSimTask = useMemo(() => {
+    
     if (!isSimulation) return null;
     const base = simTask ?? {};
     return {
@@ -237,6 +284,11 @@ export const MyTaskStepDetails = () => {
     } catch (error) {
       console.error(error);
     }
+  };
+  const handlePdfViewerModalOpen = (file: any) => {
+    if (!file?.previewUrl) return;
+    setPdfViewerModalOpen(true);
+    setPdfFileLink(file?.previewUrl);
   };
   return (
     <>
@@ -386,10 +438,12 @@ export const MyTaskStepDetails = () => {
                   </Typography>
                 </Grid>
 
-                {/* Attachments */}
-                <Grid size={{ xs: 12 }}>
+
+                {/* <Grid container spacing={2}> */}
+                 {/* Attachments */}
+                <Grid size={{ xs: 12,md: 6 }}>
                   <Typography mb={1}>
-                    <b>Attachments:</b>
+                    <b>Attachments of the Step {task?.taskName}:</b>
                   </Typography>
 
                   {attachments.length === 0 ? (
@@ -399,7 +453,7 @@ export const MyTaskStepDetails = () => {
                   ) : (
                     <Box>
                       {attachments.map((file: any) => (
-                        <Box
+                        <Button
                           key={file.fileId}
                           sx={{
                             display: "flex",
@@ -409,41 +463,211 @@ export const MyTaskStepDetails = () => {
                             p: 1,
                             borderRadius: 1,
                             mt: 1,
+                            width: "100%",
                           }}
+                          onClick={() => handlePdfViewerModalOpen(file)}
                         >
                           {/* Clickable file */}
-                          <a
-                            href={file.previewUrl}
-                            target="_blank"
-                            rel="noreferrer"
-                            style={{ textDecoration: "none", color: "#1976d2" }}
-                          >
-                            {file.fileName}
-                          </a>
+                          {file.fileName}
 
                           {/* Optional size */}
                           {/* <Typography variant="caption" color="text.secondary">
                             {(Number(file.size) / (1024 * 1024)).toFixed(2)} MB
                           </Typography> */}
-                        </Box>
+                        </Button>
                       ))}
                     </Box>
                   )}
-                </Grid>
-                <Grid size={{ xs: 12 }}>
-                  <Typography>
-                    <b>Attachments:</b> {}
-                  </Typography>
-                </Grid>
-                {/* Desired Output */}
-                <Grid size={{ xs: 12 }}>
-                  <Typography>
+                  <Typography m={1}>
                     <b>Required Output:</b> {task?.desiredOutput || "-"}
                   </Typography>
                 </Grid>
+                  {/* {Previous Step's attachments} */}
+                <Grid size={{ xs: 12,md: 6 }}>
+                  <Typography mb={1}>
+                    <b> Previous Step's Attachments : </b>
+                  </Typography>
+
+                  {attachments.length === 0 ? (
+                    <Typography color="text.secondary">
+                      No attachments
+                    </Typography>
+                  ) : (
+                    <Box>
+                      {previousAttachments.map((file: any) => (
+                        <Button
+                          key={file.fileId}
+                          sx={{
+                            display: "flex",
+                            justifyContent: "space-between",
+                            alignItems: "center",
+                            border: "1px solid #eee",
+                            p: 1,
+                            borderRadius: 1,
+                            mt: 1,
+                            width: "100%",
+                          }}
+                          onClick={() => handlePdfViewerModalOpen(file)}
+                        >
+                          {/* Clickable file */}
+                          {file.fileName}
+
+                          {/* Optional size */}
+                          {/* <Typography variant="caption" color="text.secondary">
+                            {(Number(file.size) / (1024 * 1024)).toFixed(2)} MB
+                          </Typography> */}
+                        </Button>
+                      ))}
+                    </Box>
+                  )}
+                  <Typography m={1}>
+                    <b>Feedback outputs :</b>
+                    {task?.dependency?.feedbackOutput?.trim()
+                      ? task.dependency.feedbackOutput
+                      : " None"}
+                  </Typography>
+                </Grid>
+                {/* </Grid> */}
+
+                {attachmentOutput.length>0 &&
+                 <Grid size={{ xs: 12 }}>
+                  <Typography mb={1}>
+                    <b>Attachments recently added:</b>
+                  </Typography>
+
+                  {attachments.length === 0 ? (
+                    <Typography color="text.secondary">
+                      No attachments
+                    </Typography>
+                  ) : (
+                    <Box>
+                      {attachmentOutput.map((file: any) => (
+                        <Button
+                          key={file.fileId}
+                          sx={{
+                            display: "flex",
+                            justifyContent: "space-between",
+                            alignItems: "center",
+                            border: "1px solid #eee",
+                            p: 1,
+                            borderRadius: 1,
+                            mt: 1,
+                            width: "100%",
+                          }}
+                          onClick={() => handlePdfViewerModalOpen(file)}
+                        >
+                          {/* Clickable file */}
+                          {file.fileName}
+
+                          {/* Optional size */}
+                          {/* <Typography variant="caption" color="text.secondary">
+                            {(Number(file.size) / (1024 * 1024)).toFixed(2)} MB
+                          </Typography> */}
+                        </Button>
+                      ))}
+                    </Box>
+                  )}
+                  <Typography m={1}>
+                    <b>Feedback outputs :</b>
+                    {task?.feedbackOutput}
+                    {/* {task?.feedbackOutput?.trim()
+                      ? task.dependency.feedbackOutput
+                      : " None"} */}
+                  </Typography>
+                </Grid>}
+
+                {/* <Grid size={{ xs: 12 }}>
+                  <Typography>
+                    <b>Attachments:</b> {}
+                  </Typography>
+                </Grid> */}
 
                 {/* Feedback */}
-                <Grid size={{ xs: 12 }}>
+                <Grid
+                  size={{ xs: 12 }}
+                  display={
+                    task?.taskStatus.statusName === "IN PROGRESS" &&
+                    !runbookData?.executionPaused
+                      ? "block"
+                      : "none"
+                  }
+                >
+                  <FormInputFileV2
+                    control={control}
+                    name="attachments"
+                    label="Attachments"
+                    //existingAttachmentLen={existingAttachments.length}
+                    multiple
+                    isMyTaskView={true}
+                    //runbookStatus={runbookStatus}
+                  />
+
+                  {/* {existingAttachments.length > 0 && (
+                    <Box sx={{}}>
+                      <Typography variant="subtitle2">
+                        Existing Attachments
+                      </Typography>
+
+                      {existingAttachments.map((file) => (
+                        <Box
+                          sx={{
+                            display: "flex",
+                            border: "1px solid #eee",
+
+                            justifyContent: "space-between",
+                            alignItems: "center",
+
+                            p: 1,
+                            borderRadius: 1,
+                            mt: 1,
+                          }}
+                        >
+                          <Button
+                            key={file.fileId}
+                            sx={{
+                              display: "flex",
+                              justifyContent: "space-between",
+                              alignItems: "center",
+                              textAlign: "left",
+                              borderRadius: 1,
+                              mt: 0,
+                              width: "100%",
+                            }}
+                            onClick={() => handlePdfViewerModalOpen(file)}
+                          >
+                           
+                            {file.fileName}
+                            
+                          </Button>
+                          {runbookStatus === "DRAFT" ? (
+                            <Button
+                              color="error"
+                              size="small"
+                              sx={{ borderRadius: 20, width: 5 }}
+                              onClick={() => {
+                                handleDeleteAttachment(file.fileId);
+                              }}
+                            >
+                              <DeleteIcon
+                                sx={{ color: "#e76d40", fontSize: 20 }}
+                              />
+                            </Button>
+                          ) : null}
+                        </Box>
+                      ))}
+                    </Box>
+                  )} */}
+                </Grid>
+
+                <Grid
+                  size={{ xs: 12 }}
+                  display={
+                    task?.taskStatus.statusName === "IN PROGRESS" &&
+                    !runbookData?.executionPaused
+                      ? "block"
+                      : "none"
+                  }
+                >
                   <Typography>
                     <b></b>
                     <FormInputTextArea
@@ -511,6 +735,12 @@ export const MyTaskStepDetails = () => {
             </Box>
           </Paper>
         )}
+        <PdfViewerModal
+          open={pdfViewerModalOpen}
+          onClose={() => setPdfViewerModalOpen(false)}
+          fileUrl={pdfFileLink}
+          token={token ?? undefined}
+        />
       </Box>
     </>
   );
