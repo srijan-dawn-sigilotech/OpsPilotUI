@@ -23,10 +23,10 @@ interface ExecutionStore {
   setExecutionSnack: (message: string, isSuccess: boolean) => void;
   closeExecutionSnack: () => void;
 
-  executionStart: (runbookId: number) => Promise<boolean>;
+  //executionStart: (runbookId: number) => Promise<boolean>;
   executionStop: (runbookId: number) => Promise<boolean>;
   startTask: (taskId: number) => Promise<boolean>;
-  completeTask: (payload: CompleteTaskPayload) => Promise<boolean>;
+  //completeTask: (payload: CompleteTaskPayload) => Promise<boolean>;
   completeGate: (payload: CompleteGatePayload) => Promise<boolean>;
   toggleRunbookPause: (runbookId: number, isPause: boolean) => Promise<boolean>;
 }
@@ -42,17 +42,17 @@ export const useExecutionStore = create<ExecutionStore>((set, get) => ({
     })),
  
 
-  executionStart: async (runbookId: number) => {
-    try {
-      await executionStart(runbookId);
-      get().setExecutionSnack("Execution Started successfully!", true);
-      return true;
-    } catch (error) {
-      console.error(error);
-      get().setExecutionSnack("Failed to start Execution", false);
-      return false;
-    }
-  },
+  // executionStart: async (runbookId: number) => {
+  //   try {
+  //     await executionStart(runbookId);
+  //     get().setExecutionSnack("Execution Started successfully!", true);
+  //     return true;
+  //   } catch (error) {
+  //     console.error(error);
+  //     get().setExecutionSnack("Failed to start Execution", false);
+  //     return false;
+  //   }
+  // },
 
   executionStop: async (taskId: number) => {
     try {
@@ -77,17 +77,17 @@ export const useExecutionStore = create<ExecutionStore>((set, get) => ({
       return false;
     }
   },
-  completeTask: async (payload: CompleteTaskPayload) => {
-    try {
-      await completeTask(payload);
-      get().setExecutionSnack("Task completed successfully!", true);
-      return true;
-    } catch (error) {
-      console.error(error);
-      get().setExecutionSnack("Failed to complete task", false);
-      return false;
-    }
-  },
+  // completeTask: async (payload: CompleteTaskPayload) => {
+  //   try {
+  //     await completeTask(payload);
+  //     get().setExecutionSnack("Task completed successfully!", true);
+  //     return true;
+  //   } catch (error) {
+  //     console.error(error);
+  //     get().setExecutionSnack("Failed to complete task", false);
+  //     return false;
+  //   }
+  // },
    completeGate: async (payload: CompleteGatePayload) => {
     try {
       await completeGate(payload);

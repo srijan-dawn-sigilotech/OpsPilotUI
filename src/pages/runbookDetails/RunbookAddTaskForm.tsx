@@ -88,6 +88,8 @@ const normalizeDependencyType = (value: any) => {
     .toUpperCase();
 };
 
+// ✅ Utility to normalize dependency type
+
 type RunbookAddTaskFormProp = {
   onClose: () => void;
   stageId: number;
@@ -159,8 +161,8 @@ export default function RunbookAddTaskForm({
 
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const token = useAuthStore((state) => state.token);
-  const [dependencyFeedback, setDependencyFeedback] = useState("");
   const [userAssignModalOpen, setUserAssignModalOpen] = useState(false);
+  const [dependencyFeedback, setDependencyFeedback] = useState("");
   const [existingAttachments, setExistingAttachments] = useState<any[]>([]);
   const [attachmentFromTask, setAttachmentFromTask] = useState<any[]>([]);
   const [assignUserDetails, setAssignUserDetails] = useState({
@@ -247,24 +249,20 @@ export default function RunbookAddTaskForm({
 
   useEffect(() => {
     let isMounted = true;
-
     const fetchTaskDetails = async () => {
       if (!IsEdit || !TaskDetails?.taskId) return;
+
       try {
         const res = await getTaskDetailsById(TaskDetails.taskId);
-        const task = res?.data as any;
-        if (!isMounted || !task) return;
-        const dependencyTypeFromDb = normalizeDependencyType(
-          task.dependency?.dependencyName,
-        );
+        const task = res?.data;
 
-        const matchedDependencyType =
-          dependencyTypeOptions.find(
-            (opt) => normalizeDependencyType(opt) === dependencyTypeFromDb,
-          ) || "";
+        if (!isMounted || !task) return;
+
         setExistingAttachments(task.attachments || []);
+        setAttachmentFromTask(task?.attachmentOutput || []);
+        setDependencyFeedback(task?.dependency?.feedbackOutput || "");
         reset({
-          taskId: task.taskId ?? TaskDetails.taskId,
+          taskId: task.taskId ?? "",
           Name: task.taskName ?? "",
           Description: task.description ?? "",
           Department: task.department ?? "",
@@ -281,14 +279,15 @@ export default function RunbookAddTaskForm({
 
           assignedTo:
             task.assignedToId != null ? String(task.assignedToId) : "",
-         
+
+          desiredOutput: task.desiredOutput ?? "",
+          attachments: [],
+          attachmentsToRemove: [],
         });
       } catch (error) {
-        // If the GET by id endpoint is unavailable, we still fall back to TaskDetails values.
         console.error(error);
       }
     };
-
     fetchTaskDetails();
 
     return () => {
@@ -496,6 +495,7 @@ export default function RunbookAddTaskForm({
       
      
       onTaskAdded();
+
       return true;
     } catch (error: any) {
       console.error("Request failed:", error?.response?.data || error.message);
@@ -507,12 +507,14 @@ export default function RunbookAddTaskForm({
     try {
       if (TaskDetails?.taskId && runbookStatus==="READY") {
         const res = await multipleUserAssign(Number(TaskDetails?.taskId));
+        console.log("res", res);
         await fetchRunbookDetails(runbookIdFromRoute);
         await onTaskAdded();
         setUserAssignModalOpen(false);
-        if (res) {
-          onClose();
-        }
+        onClose();
+        // if (res) {
+        //   onClose();
+        // }
       }
     } catch (error) {
       console.error(error);
@@ -552,10 +554,7 @@ export default function RunbookAddTaskForm({
             sx={{
               paddingLeft: 2,
               paddingRight: 2,
-              maxHeight:
-                isDisabled || isStartSimulate
-                  ? "calc(100vh - 100px)"
-                  : "calc(100vh - 200px)",
+              maxHeight: "calc(100vh - 200px)",
               overflowY: "auto",
               "&::-webkit-scrollbar": { width: "6px" },
               "&::-webkit-scrollbar-thumb": {
@@ -604,18 +603,7 @@ export default function RunbookAddTaskForm({
               noColon
               placeholder="Role"
               disabled={isDisabled}
-              // rules={{ required: "Please enter step Department" }}
             />
-
-            {/* <FormInputSelectV2
-            control={control}
-            name="Priority"
-            label="Priority"
-            noColon
-            menus={priorityOptions}
-            // rules={{ required: "Please select a role" }}
-            // required
-          /> */}
 
             <FormInputNumberV2
               control={control}
@@ -623,11 +611,6 @@ export default function RunbookAddTaskForm({
               label="Estimated duration (min)"
               placeholder="0"
               disabled={isDisabled}
-              // required
-              // rules={{
-              //   required: "Please enter duration",
-              //   min: { value: 0, message: "Duration cannot be negative" },
-              // }}
             />
 
             <FormInputSelectV2
@@ -717,18 +700,20 @@ export default function RunbookAddTaskForm({
             ) : null}
            
             {/* --------------Attachment part---------------- */}
-
-            <FormInputFileV2
+           {runbookStatus==="DRAFT"?
+           <FormInputFileV2
               control={control}
               name="attachments"
               label="Attachments"
               existingAttachmentLen={existingAttachments.length}
               multiple
               runbookStatus={runbookStatus}
-            />
+            />:null
+           }
+            
 
             {existingAttachments.length > 0 && (
-              <Box sx={{ }}>
+              <Box sx={{}}>
                 <Typography variant="subtitle2">
                   Existing Attachments
                 </Typography>
@@ -764,18 +749,18 @@ export default function RunbookAddTaskForm({
                       {file.fileName}
                       {/* </a> */}
                     </Button>
-                    {runbookStatus==="DRAFT" ?
-                    <Button
-                      color="error"
-                      size="small"
-                      sx={{ borderRadius: 20, width: 5 }}
-                      onClick={() => {
-                        handleDeleteAttachment(file.fileId);
-                      }}
-                    >
-                      
-                      <DeleteIcon sx={{ color: "#e76d40", fontSize: 20 }} />
-                    </Button>:null}
+                    {runbookStatus === "DRAFT" ? (
+                      <Button
+                        color="error"
+                        size="small"
+                        sx={{ borderRadius: 20, width: 5 }}
+                        onClick={() => {
+                          handleDeleteAttachment(file.fileId);
+                        }}
+                      >
+                        <DeleteIcon sx={{ color: "#e76d40", fontSize: 20 }} />
+                      </Button>
+                    ) : null}
                   </Box>
                 ))}
               </Box>
@@ -847,7 +832,7 @@ export default function RunbookAddTaskForm({
                 bottom: 0,
                 borderTop: 0,
                 boxShadow: "inset 0px 10px 15px -10px rgba(0,0,0,0.1)",
-                height: "10%", // Changed to auto for better responsiveness
+                height: "10%",
                 width: {
                   xs: "100vw",
                   sm: 400,
@@ -855,12 +840,10 @@ export default function RunbookAddTaskForm({
                 visibility:
                   isDisabled && isStartSimulate === true ? "hidden" : "visible",
                 p: 2,
-                //  p: IsEdit?2:3,
-                //  pl:IsEdit?8:0,
                 display: "flex",
                 justifyContent: "space-between",
                 alignItems: "center",
-                bgcolor: "white", // Ensures content doesn't show behind it
+                bgcolor: "white",
               }}
             >
               {IsEdit ? (
@@ -885,7 +868,6 @@ export default function RunbookAddTaskForm({
               <Box sx={{ display: "flex", gap: 1 }}>
                 <Button
                   onClick={(e) => {
-                    //to prevent the console warning(focus warning)
                     (e.currentTarget as HTMLButtonElement).blur();
                     onClose();
                   }}

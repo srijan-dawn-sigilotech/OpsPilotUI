@@ -806,8 +806,8 @@ export function FormInputFileV2({
   isHidden,
   multiple = true,
   existingAttachmentLen = 0,
-  runbookStatus
-  
+  runbookStatus,
+  isMyTaskView
 }: any) {
   const fieldName = id ?? name ?? "file";
 
@@ -881,7 +881,7 @@ export function FormInputFileV2({
       />
 
       {/* CASE 1: Field is BLANK -> Show large white Upload Zone Box */}
-      {(filesArray.length === 0 && existingAttachmentLen === 0 ) && (
+      {(filesArray.length === 0 && existingAttachmentLen === 0 ) &&(
         <UploadZoneContainer onClick={onBoxClick}>
           <CloudUploadIcon sx={{ fontSize: 40, color: "#64748b", mb: 2 }} />
 
@@ -931,8 +931,17 @@ export function FormInputFileV2({
           
         </Box>
       )}
-      {(multiple && existingAttachmentLen > 0 && runbookStatus==="DRAFT")  && (
+      {(multiple  && (existingAttachmentLen > 0 || filesArray.length>0) && runbookStatus==="DRAFT" )  && (
             <Button
+              variant="outlined"
+              onClick={onBoxClick}
+              sx={{ mt: 1 }}
+            >
+              Add more files
+            </Button>
+          )}
+          {(filesArray.length>0 && isMyTaskView &&
+              <Button
               variant="outlined"
               onClick={onBoxClick}
               sx={{ mt: 1 }}
