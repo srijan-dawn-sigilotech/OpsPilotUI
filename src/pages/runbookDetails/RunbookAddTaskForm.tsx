@@ -507,7 +507,6 @@ export default function RunbookAddTaskForm({
     try {
       if (TaskDetails?.taskId && runbookStatus==="READY") {
         const res = await multipleUserAssign(Number(TaskDetails?.taskId));
-        console.log("res", res);
         await fetchRunbookDetails(runbookIdFromRoute);
         await onTaskAdded();
         setUserAssignModalOpen(false);

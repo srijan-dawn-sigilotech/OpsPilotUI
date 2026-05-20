@@ -1,10 +1,5 @@
 import { useState } from "react";
-import {
-  Box,
-  Paper,
-  Typography,
-  Button,
-} from "@mui/material";
+import { Box, Paper, Typography, Button } from "@mui/material";
 
 import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
 import CancelIcon from "@mui/icons-material/Cancel";
@@ -17,15 +12,16 @@ import { resetPassword } from "../../../services/login";
 import { ROUTES } from "../../../routes/Routes";
 import axios from "axios";
 import { FormInputTextV2 } from "../../../components/UI/InputFields";
+interface ChangePasswordFormProp {
+  settingsView?: boolean;
+}
 
-export default function ChangePasswordForm() {
+export default function ChangePasswordForm({
+  settingsView,
+}: ChangePasswordFormProp) {
   const navigate = useNavigate();
 
-  const {
-    control,
-    handleSubmit,
-    watch,
-  } = useForm();
+  const { control, handleSubmit, watch } = useForm();
 
   const [showPassword, setShowPassword] = useState(false);
   const [showNewPassword, setShowNewPassword] = useState(false);
@@ -67,18 +63,22 @@ export default function ChangePasswordForm() {
   return (
     <Box
       display="flex"
-      justifyContent="center"
-      alignItems="center"
-      height="100vh"
-      bgcolor="#f5f5f5"
+      justifyContent={settingsView ? "left" : "center"}
+      alignItems={settingsView ? "top" : "center"}
+      height={settingsView ? "" : "100vh"}
+      bgcolor={settingsView ? "white" : "#f5f5f5"}
     >
-      <Paper elevation={6} sx={{ width: 400, p: 4, borderRadius: 3 }}>
-        <Typography variant="h5" fontWeight={600} textAlign="center" mb={3}>
-          Change Password
-        </Typography>
+      <Paper
+        elevation={settingsView ? 0 : 6}
+        sx={{ width: settingsView ? 600 : 400, p: 4, borderRadius: 3 }}
+      >
+        {settingsView ? null : (
+          <Typography variant="h5" fontWeight={600} textAlign="center" mb={3}>
+            Change Password
+          </Typography>
+        )}
 
         <form onSubmit={handleSubmit(onSubmitHandler)}>
-
           {/* Current Password */}
           <FormInputTextV2
             control={control}
@@ -92,7 +92,7 @@ export default function ChangePasswordForm() {
             // endAdornment={
             //   <RemoveRedEyeIcon />
             // }
-            onEndIconClick={() => setShowPassword(prev => !prev)}
+            onEndIconClick={() => setShowPassword((prev) => !prev)}
           />
 
           {/* New Password */}
@@ -105,14 +105,14 @@ export default function ChangePasswordForm() {
             rules={{ required: "Please enter new password" }}
             required
             noColon
-            onEndIconClick={() => setShowNewPassword(prev => !prev)}
+            onEndIconClick={() => setShowNewPassword((prev) => !prev)}
           />
 
           {/* Confirm Password */}
           <FormInputTextV2
             control={control}
             name="confirmPassword"
-            type={ !showConfirmPassword ? "password" : "password" }
+            type={!showConfirmPassword ? "password" : "password"}
             label="Confirm Password"
             placeholder="Enter Confirm Password"
             required
@@ -122,17 +122,37 @@ export default function ChangePasswordForm() {
               validate: (value: string) =>
                 value === newPassword || "Passwords do not match",
             }}
-            onEndIconClick={() => setShowConfirmPassword(prev => !prev)}
+            onEndIconClick={() => setShowConfirmPassword((prev) => !prev)}
           />
 
-          <Button
-            type="submit"
-            fullWidth
-            variant="contained"
-            sx={{ mt: 3, py: 1.2, borderRadius: 2 }}
-          >
-            Submit
-          </Button>
+          {settingsView ? (
+            <Button
+              type="submit"
+              variant="contained"
+              sx={{
+                textTransform: "none",
+                backgroundColor: "#0076df",
+                px: 3,
+                py: 1.2,
+                borderRadius: 2.5,
+                fontWeight: 600,
+                "&:hover": {
+                  backgroundColor: "#005cb3",
+                },
+              }}
+            >
+              Save Changes
+            </Button>
+          ) : (
+            <Button
+              type="submit"
+              fullWidth
+              variant="contained"
+              sx={{ mt: 3, py: 1.2, borderRadius: 2 }}
+            >
+              Submit
+            </Button>
+          )}
         </form>
       </Paper>
 
@@ -141,9 +161,7 @@ export default function ChangePasswordForm() {
         onClose={() => setOpenSnackbar(false)}
         messageSnackBar={snackBarMessage}
         backgroundcolor={
-          isSuccess
-            ? "rgba(46, 125, 50, 0.95)"
-            : "rgba(211, 47, 47, 0.95)"
+          isSuccess ? "rgba(46, 125, 50, 0.95)" : "rgba(211, 47, 47, 0.95)"
         }
         icon={isSuccess ? CheckCircleOutlineIcon : CancelIcon}
       />

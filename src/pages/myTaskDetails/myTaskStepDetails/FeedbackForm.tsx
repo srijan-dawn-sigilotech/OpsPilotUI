@@ -164,7 +164,7 @@ export default function FeedbackForm({ task, refresh }: any) {
       }
     };
     taskDetailsById();
-    console.log("task", taskDetails, existingAttachments);
+    
   }, []);
   const handlePdfViewerModalOpen = (file: any) => {
     if (!file?.previewUrl) return;
