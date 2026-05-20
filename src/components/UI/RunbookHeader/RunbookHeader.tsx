@@ -111,6 +111,7 @@ export const RunbookHeader = ({
     updateRunbook,
     deleteRunbook,
     createRunbookTemplate,
+    setSelectedFilterStatus
   } = useRunbookStore();
   //const [isPaused, setIsPaused] = useState(runbookData?.executionPaused);
   const [isPaused, setIsPaused] = useState(
@@ -161,6 +162,7 @@ export const RunbookHeader = ({
     const success = await scheduleRunbook?.(payload);
     if (success) {
       setOpen(false);
+      setSelectedFilterStatus(RUNBOOK_STATUS.UPCOMING);
       navigate(-1);
     }
   };
@@ -193,10 +195,13 @@ export const RunbookHeader = ({
     try {
       if (status === "DRAFT" || status === "READY") {
         await publishRunbook(Number(runbookId));
+         setSelectedFilterStatus(status);
         navigate(-1);
+        
       }
       if (status === "ACTIVE") {
         await handleExecutionStart(runbookId);
+        setSelectedFilterStatus(status);
       }
     } catch (error) {
       console.error("Failed to update status:", error);
