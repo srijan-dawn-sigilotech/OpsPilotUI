@@ -4,7 +4,7 @@ import { ROUTES } from "../routes/Routes";
 import Home from "../pages/home";
 import ProtectedRoute from "./ProtectedRoute";
 import LoginForm from "../pages/sign-in";
-import Settings from "../pages/settingsUser/Settings";
+import Settings from "../pages/settingsUser";
 import MyTask from "../pages/myTask";
 import MyRunbook from "../pages/myRunbook"
 import ChangePasswordForm from "../pages/LoginForms/ChangePasswordForm/ChangePasswordForm";

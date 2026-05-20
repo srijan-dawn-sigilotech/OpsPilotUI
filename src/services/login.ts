@@ -33,3 +33,7 @@ export const loginService = async (data: LoginType) => {
 export const meService = () => {
   return axiosClient().get("auth/me");
 }
+
+export const temporaryPassword = async (email: string) => {
+  return axiosClient().post("/password/temporary-password",email)
+}

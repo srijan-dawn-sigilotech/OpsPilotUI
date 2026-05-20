@@ -1,7 +1,6 @@
 import { Box, CircularProgress, Typography } from "@mui/material";
 
 const AppLoader = () => {
-    console.log('Apploader', 'Apploader')
   return (
     <Box
       sx={{
