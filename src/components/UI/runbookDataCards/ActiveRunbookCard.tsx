@@ -90,7 +90,7 @@ const ActiveRunbookCard = ({ item, isMyTaskView }: ActiveRunbookCardProps) => {
                       key={index}
                       title={action.label}
                       endicon={action.icon}
-                      onClick={(e: React.MouseEvent) => action.onClick(e)}
+                      onClick={action.onClick}
                     />
                   ))}
                 </Box>

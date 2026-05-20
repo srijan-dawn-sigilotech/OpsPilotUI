@@ -204,10 +204,10 @@ export default function FeedbackForm({ task, refresh }: any) {
 
         <Box display="grid" gap={1}>
           <Typography>
-            <b>Department:</b> {taskDetails?.department || "-"}
+            <b>Role:</b> {taskDetails?.department || "-"}
           </Typography>
           <Typography>
-            <b>Duration:</b> {taskDetails?.duration || "-"} min
+            <b>Estimated Duration:</b> {taskDetails?.estimatedDuration || "-"} min
           </Typography>
           <Box>
             <Typography>
@@ -216,8 +216,6 @@ export default function FeedbackForm({ task, refresh }: any) {
 
             {existingAttachments.length > 0 && (
               <Box sx={{}}>
-                <Typography variant="subtitle2">Attachments</Typography>
-
                 {existingAttachments.map((file) => (
                   <Box
                     sx={{

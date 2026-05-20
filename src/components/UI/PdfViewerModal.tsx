@@ -148,9 +148,9 @@ export const PdfViewerModal = ({
 
   return (
     <Dialog open={open} onClose={onClose} fullWidth maxWidth="lg" sx={{ '& .MuiDialog-paper': { overflowY: 'hidden' } }}>
-      <DialogTitle>
-        PDF Viewer
-        <IconButton onClick={onClose} sx={{ float: "right", height:50 }}>
+      <DialogTitle height={60}>
+        Attachment File
+        <IconButton onClick={onClose} sx={{ float: "right", height:30 }}>
           ✕
         </IconButton>
       </DialogTitle>

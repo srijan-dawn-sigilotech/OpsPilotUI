@@ -3,7 +3,7 @@ import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import { FormButtonV2 } from "../InputFields";
 import { RunbookStatus } from "../runbookDataCards/RunbookStatus";
 import { publishRunbook, getRunbookTemplates } from "../../../services/runbook";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { useEffect, useState } from "react";
 import { startSimulation, stopSimulation } from "../../../services/simulation";
@@ -82,6 +82,8 @@ export const RunbookHeader = ({
       runbookDescription: "",
     },
   });
+  const location = useLocation();
+  const isRunbookPage = location.pathname.includes("/myrunbook");
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   //const [startSimulate, setStartSimulate] = useState(isSimulating);
@@ -441,7 +443,7 @@ export const RunbookHeader = ({
               </Box>
             ) : null}
 
-            <Box
+            {isRunbookPage && <Box
               sx={{
                 border: 1,
                 borderColor: "#898f90f7",
@@ -466,7 +468,7 @@ export const RunbookHeader = ({
               }}
             >
               <HistoryIcon sx={{ fontSize: 18, color: "#898f90f7" }} />
-            </Box>
+            </Box> }
           </Stack>
 
           <Stack direction="row" spacing={3} alignItems="center">

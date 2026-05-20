@@ -63,7 +63,7 @@ const ReadyRunbookCard = ({ item,isMyTaskView }: { item: any,isMyTaskView:any })
                     })}</Box>
                     <Box>Ready to run - awaiting trigger event</Box>
                 </Box>
-                <RunbookProgressBar />
+                {/* <RunbookProgressBar /> */}
 
                 <Box sx={{ display: { xs: "flex", sm: "flex", md: "none" }, alignItems: "center" }}>
                     <Box>Status:  &nbsp;</Box>

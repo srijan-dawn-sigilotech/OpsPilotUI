@@ -67,6 +67,7 @@ export interface Tasks {
   dependencyTaskId: null;
   description: string;
   duration: number;
+  estimatedDuration: number;
   isDeleted: boolean;
   modifiedAt: string;
   modifiedById: number;
