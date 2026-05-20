@@ -1,97 +1,17 @@
-// import { Box, Dialog, DialogContent, DialogTitle, IconButton, Typography } from "@mui/material";
-// import { useEffect, useState } from "react";
-// import { Document as ReactPdfDocument, Page, pdfjs } from "react-pdf";
-
-// export const PdfViewerModal = ({ open, onClose, fileUrl, token }: Props) => {
-//   const [fileData, setFileData] = useState<ArrayBuffer | null>(null);
-//   const [loading, setLoading] = useState(false);
-//   const [numPages, setNumPages] = useState(0);
-//   const [error, setError] = useState<string | null>(null); // 👈 1. Add error state
-
-//   // ✅ Fetch with proper response validation
-//   useEffect(() => {
-//     if (!fileUrl || !open) return;
-
-//     const fetchPdf = async () => {
-//       try {
-//         setLoading(true);
-//         setError(null); // Clear previous errors
-//         setFileData(null);
-
-//         const res = await fetch(fileUrl, {
-//           headers: {
-//             Authorization: `Bearer ${token}`,
-//           },
-//         });
-
-//         // 👈 2. Crucial Check: If server returns 401, 404, or 500, throw an error
-//         if (!res.ok) {
-//           throw new Error(`HTTP error! status: ${res.status}`);
-//         }
-
-//         const buffer = await res.arrayBuffer();
-//         setFileData(buffer);
-//       } catch (err) {
-//         console.error("PDF load error", err);
-//         setError("Failed to fetch or authenticate the PDF file.");
-//       } finally {
-//         setLoading(false);
-//       }
-//     };
-
-//     fetchPdf();
-//   }, [fileUrl, token, open]);
-
-//   return (
-//     <Dialog open={open} onClose={onClose} fullWidth maxWidth="lg">
-//       <DialogTitle sx={{ display: "flex", justifyContent: "space-between" }}>
-//         PDF Preview
-//         <IconButton onClick={onClose}>
-//           {/* <CloseIcon /> */}
-//         </IconButton>
-//       </DialogTitle>
-
-//       <DialogContent dividers sx={{ height: "80vh", overflow: "auto" }}>
-//         {loading && (
-//           <Box display="flex" justifyContent="center" mt={5}>
-//             {/* <CircularProgress /> */}
-//           </Box>
-//         )}
-
-//         {/* 👈 3. Display customized clean error state if download fails */}
-//         {!loading && error && (
-//           <Typography align="center" color="error" mt={5}>
-//             {error} (Check if your token is valid or expired)
-//           </Typography>
-//         )}
-
-//         {!loading && !fileData && !error && (
-//           <Typography align="center" mt={5}>No PDF available</Typography>
-//         )}
-
-//        {!loading && fileData && !error && (
-//   <ReactPdfDocument
-//     file={{ data: fileData }}
-//     onLoadSuccess={({ numPages }) => setNumPages(numPages)}
-//     onLoadError={(err) => console.error("React-pdf parse error:", err)}
-//   >
-//     {Array.from(new Array(numPages), (_, index) => (
-//       <Page key={index} pageNumber={index + 1} width={800} />
-//     ))}
-//   </ReactPdfDocument>
-// )}
-//       </DialogContent>
-//     </Dialog>
-//   );
-// };
 import {
   Dialog,
   DialogContent,
   DialogTitle,
   IconButton,
   Typography,
+  Box,
+  CircularProgress,
+  Button,
+  Stack,
 } from "@mui/material";
-import { useEffect, useState } from "react";
+import CloseIcon from "@mui/icons-material/Close";
+import DownloadIcon from "@mui/icons-material/Download";
+import { useEffect, useState, useRef, useCallback } from "react";
 
 type Props = {
   open: boolean;
@@ -106,11 +26,24 @@ export const PdfViewerModal = ({
   fileUrl,
   token,
 }: Props) => {
-  const [pdfBlobUrl, setPdfBlobUrl] = useState<string | null>(null);
+  const [blobUrl, setBlobUrl] = useState<string | null>(null);
+  const [mimeType, setMimeType] = useState<string>("");
+  const [fileName, setFileName] = useState<string>("file");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const fetchPdf = async () => {
+  // Image zoom state
+  const [scale, setScale] = useState(1);
+  const [position, setPosition] = useState({ x: 0, y: 0 });
+  const [isDragging, setIsDragging] = useState(false);
+  const [zoomed, setZoomed] = useState(false);
+
+  const containerRef = useRef<HTMLDivElement>(null);
+  const imgRef = useRef<HTMLImageElement>(null);
+  const start = useRef({ x: 0, y: 0 });
+
+  // Fetch file
+  const fetchFile = async () => {
     try {
       setLoading(true);
       setError(null);
@@ -118,58 +51,220 @@ export const PdfViewerModal = ({
       const res = await fetch(fileUrl!, {
         headers: {
           Authorization: `Bearer ${token}`,
-          Accept: "application/pdf",
         },
       });
 
-      if (!res.ok) throw new Error("Failed to load PDF");
+      if (!res.ok) throw new Error("Failed to load file");
 
       const blob = await res.blob();
       const url = URL.createObjectURL(blob);
 
-      setPdfBlobUrl(url);
+      const contentType = res.headers.get("content-type") || "";
+      setMimeType(contentType);
+
+      const disposition = res.headers.get("content-disposition");
+      if (disposition) {
+        const match = disposition.match(/filename="?(.+)"?/);
+        if (match) setFileName(match[1]);
+      }
+
+      setBlobUrl(url);
     } catch (err) {
       console.error(err);
-      setError("Failed to load PDF");
+      setError("Failed to load file");
     } finally {
       setLoading(false);
     }
   };
 
+  // Compute scale
+  const computeScale = useCallback(() => {
+    if (!containerRef.current || !imgRef.current) return null;
+
+    const container = containerRef.current.getBoundingClientRect();
+    const img = imgRef.current;
+
+    const widthRatio = container.width / img.naturalWidth;
+    const heightRatio = container.height / img.naturalHeight;
+
+    return {
+      contain: Math.min(widthRatio, heightRatio),
+      fitWidth: widthRatio,
+      fitHeight: heightRatio,
+    };
+  }, []);
+
+  // Clamp drag
+  const clampPosition = useCallback(
+    (x: number, y: number) => {
+      if (!containerRef.current || !imgRef.current) return { x, y };
+
+      const container = containerRef.current.getBoundingClientRect();
+      const img = imgRef.current;
+
+      const scaledWidth = img.naturalWidth * scale;
+      const scaledHeight = img.naturalHeight * scale;
+
+      const maxX = Math.max(0, (scaledWidth - container.width) / 2);
+      const maxY = Math.max(0, (scaledHeight - container.height) / 2);
+
+      return {
+        x: Math.min(maxX, Math.max(-maxX, x)),
+        y: Math.min(maxY, Math.max(-maxY, y)),
+      };
+    },
+    [scale]
+  );
+
+  // Initial fit
   useEffect(() => {
-    if (open && fileUrl) {
-      fetchPdf();
-    }
+    if (!blobUrl) return;
+
+    const timeout = setTimeout(() => {
+      const scales = computeScale();
+      if (!scales) return;
+
+      setPosition({ x: 0, y: 0 });
+      setZoomed(false);
+    }, 50);
+
+    return () => clearTimeout(timeout);
+  }, [blobUrl, computeScale]);
+
+  // Fetch trigger
+  useEffect(() => {
+    if (open && fileUrl) fetchFile();
 
     return () => {
-      if (pdfBlobUrl) URL.revokeObjectURL(pdfBlobUrl);
+      if (blobUrl) URL.revokeObjectURL(blobUrl);
     };
   }, [open, fileUrl]);
 
+  // Toggle zoom
+  const handleToggleZoom = () => {
+    if (zoomed) {
+      setScale(1);
+      setPosition({ x: 0, y: 0 });
+      setZoomed(false);
+    } else {
+      setScale(2.5); // natural zoom level
+      setZoomed(true);
+    }
+  };
+
+  const handleMouseDown = (e: React.MouseEvent) => {
+    if (!zoomed) return;
+    setIsDragging(true);
+    start.current = {
+      x: e.clientX - position.x,
+      y: e.clientY - position.y,
+    };
+  };
+
+  const handleMouseMove = (e: React.MouseEvent) => {
+    if (!isDragging) return;
+
+    setPosition({
+      x: e.clientX - start.current.x,
+      y: e.clientY - start.current.y,
+    });
+  };
+
+  const handleMouseUp = () => setIsDragging(false);
+
+  // Download
+  const handleDownload = () => {
+    if (!blobUrl) return;
+    const a = document.createElement("a");
+    a.href = blobUrl;
+    a.download = fileName;
+    a.click();
+  };
+
+  const isImage = mimeType.startsWith("image/");
+  const isPdf = mimeType.includes("pdf");
+  const isVideo = mimeType.startsWith("video/");
+
   return (
-    <Dialog open={open} onClose={onClose} fullWidth maxWidth="lg" sx={{ '& .MuiDialog-paper': { overflowY: 'hidden' } }}>
-      <DialogTitle height={60}>
-        Attachment File
-        <IconButton onClick={onClose} sx={{ float: "right", height:30 }}>
-          ✕
-        </IconButton>
+    <Dialog open={open} onClose={onClose} fullWidth maxWidth="lg">
+      <DialogTitle>
+        {fileName}
+
+        <Stack direction="row" spacing={1} sx={{ float: "right" }}>
+          <IconButton onClick={handleDownload}>
+            <DownloadIcon />
+          </IconButton>
+
+          <IconButton onClick={onClose}>
+            <CloseIcon />
+          </IconButton>
+        </Stack>
       </DialogTitle>
 
-      <DialogContent sx={{ height:'80vh', display:'flex', justifyContent:'center', alignItems:'center'}}>
-        {loading && <Typography>Loading...</Typography>}
+      <DialogContent
+        sx={{
+          height: "80vh",
+          display: "flex",
+          justifyContent: "center",
+          alignItems: "center",
+          background: "#000",
+        }}
+      >
+        {loading && <CircularProgress />}
         {error && <Typography color="error">{error}</Typography>}
 
-        {pdfBlobUrl && (
-          <iframe 
-            src={`${pdfBlobUrl}#zoom=page-width`}
-            style={{
-              display:'flex',
-              justifyContent:'center',
-              alignItems:'center',
+        {blobUrl && isImage && (
+          <Box
+            onClick={handleToggleZoom}
+            onMouseDown={handleMouseDown}
+            onMouseMove={handleMouseMove}
+            onMouseUp={handleMouseUp}
+            onMouseLeave={handleMouseUp}
+            sx={{
               width: "100%",
               height: "100%",
-              border: "none",
+              overflow: "hidden",
+              display: "flex",
+              justifyContent: "center",
+              alignItems: "center",
+              cursor: zoomed ? (isDragging ? "grabbing" : "grab") : "zoom-in",
+              backgroundColor: "#000",
             }}
+          >
+            <Box
+              component="img"
+              src={blobUrl}
+              draggable={false}
+              sx={{
+                maxWidth: "100%",
+                maxHeight: "100%",
+                objectFit: "contain",
+
+                transform: `translate(${position.x}px, ${position.y}px) scale(${scale})`,
+                transformOrigin: "center center",
+
+                transition: isDragging ? "none" : "transform 0.3s ease",
+
+                userSelect: "none",
+                pointerEvents: "none",
+              }}
+            />
+          </Box>
+        )}
+
+        {blobUrl && isPdf && (
+          <iframe
+            src={blobUrl}
+            style={{ width: "100%", height: "100%", border: "none" }}
+          />
+        )}
+
+        {blobUrl && isVideo && (
+          <video
+            src={blobUrl}
+            controls
+            autoPlay
+            style={{ width: "100%", height: "100%" }}
           />
         )}
       </DialogContent>

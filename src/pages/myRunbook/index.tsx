@@ -69,7 +69,7 @@ const MyRunbook = () => {
   const handleClose = () => setSnack((prev) => ({ ...prev, open: false }));
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [pendingTemplateId, setPendingTemplateId] = useState<number | null>(null);
-  const { useRunbookTemplate,  selectedFilterStatus, setSelectedFilterStatus } = useRunbookStore();
+  const { useRunbookTemplate, selectedFilterStatus, setSelectedFilterStatus } = useRunbookStore();
   const onCreateRunbook = async (data: RunbookFormValues) => {
     try {
       if (!data.runbookName) return;
@@ -311,10 +311,16 @@ const MyRunbook = () => {
         <Box
           sx={{
             display: "grid",
-            gridTemplateColumns: "repeat(auto-fill, minmax(300px, 1fr))",
+            gridTemplateColumns: {
+              xs: "1fr",            // mobile
+              sm: "repeat(2, 1fr)", // tablet
+              md: "repeat(3, 1fr)", // laptop
+            },
+            "@media (min-width: 1920px)": {
+              gridTemplateColumns: "repeat(4, 1fr)", // 4 Columns
+            },
             gap: 2,
             p: 2,
-            //maxHeight: "80vh",
             overflowY: "auto",
           }}
         >
