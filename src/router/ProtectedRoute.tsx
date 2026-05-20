@@ -8,15 +8,9 @@ import { ROLE_REDIRECT } from '../constants/roleRedirect';
  
 const ProtectedRoute=()=>{
   const token = useAuthStore((state) => state.token);
-  const isHydrated = useAuthStore((state) => state._hasHydrated); 
   const user = useAuthStore((state) => state.user);
   const location = useLocation();
-  if (!isHydrated) return <p>Loading...</p>; 
-  // useEffect(() => {
-  //   if (isHydrated && !token) {
-  //     navigate(ROUTES.login, { replace: true });
-  //   }
-  // }, [token, navigate]);
+  
     if (!token) {
     return <Navigate to={ROUTES.login} replace />;
   }
