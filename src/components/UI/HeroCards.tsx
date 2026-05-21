@@ -69,8 +69,8 @@ const HeroCards = ({
           {/* TEXT SECTION */}
 
           <Box sx={{ order: isTop ? 2 : 1 }}>
-            <Typography sx={{ fontSize: "18px" }} color="text.secondary">
-              <Box> {title}</Box>
+            <Typography sx={{ fontSize: isTop?{xs:"13px",sm:"18px",md:'18px'}:"18px" }} color="text.secondary">
+              <Box > {title}</Box>
             </Typography>
             {description !== null ? (
               <Box

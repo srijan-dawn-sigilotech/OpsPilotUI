@@ -143,8 +143,11 @@ const MyRunbook = () => {
         isSuccess: false,
       });
     } finally {
+      setSelectedFilterStatus(RUNBOOK_STATUS.DRAFT);
       setConfirmOpen(false);
+      setOpenTemplateModal(false);
       setPendingTemplateId(null);
+      
     }
   };
 
@@ -169,6 +172,7 @@ const MyRunbook = () => {
 
   return (
     <>
+    <Box sx={{overflow:"hidden"}}>
       {/* Button */}
       {!isMobile && (
         <Box className="w-full flex">
@@ -370,6 +374,7 @@ const MyRunbook = () => {
           Are you sure you want to create a runbook using this template ?
         </Typography>
       </CommonFormModal>
+      </Box>
     </>
   );
 };

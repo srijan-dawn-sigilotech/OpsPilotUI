@@ -46,9 +46,9 @@ useEffect(() => {
     <>
       <div className="flex h-screen overflow-hidden">
         <Navbar/>
-        <div className="flex flex-col w-full h-full">
+        <div className="w-full ">
           <Header/>
-          <main className="flex-1 overflow-y-auto px-5 py-5 w-full h-full bg-[#f5f5f5]">
+          <main className="flex-1  px-5 py-5 w-full h-full bg-[#f5f5f5]">
             <Outlet/>
           </main>
         </div>

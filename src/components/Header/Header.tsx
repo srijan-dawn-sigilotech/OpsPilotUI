@@ -19,8 +19,19 @@ const Header = () => {
       alignItems="center"
       borderBottom="1px solid #E4E4E4"
       width="100%"
-      height="74px"
       px={4}
+      sx={{
+      height:'74px',
+      position: "sticky",
+      top: 0,
+      left: 0,
+      zIndex: 100,
+      backgroundColor: "white", 
+      // pt:1.5,
+      // pb:1.5,
+      // px:4
+      }}
+      
     >
       {/* Search */}
       {/* <Box width="370px">

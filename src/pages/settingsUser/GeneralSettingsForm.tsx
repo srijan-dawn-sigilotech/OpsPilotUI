@@ -1,5 +1,5 @@
 import React from "react";
-import { Box, Typography, Grid, Button } from "@mui/material";
+import { Box, Typography, Button } from "@mui/material";
 import { useForm } from "react-hook-form";
 import { FormInputTextV2 } from "../../components/UI/InputFields";
 import { useAuthStore } from "../../store/AuthStore";
@@ -23,78 +23,107 @@ export const GeneralSettingsForm = () => {
     <Box
       component="form"
       onSubmit={handleSubmit(onSubmit)}
-      sx={{ display: "flex", flexDirection: "column", gap: 4 }}
+      sx={{ 
+        display: "flex", 
+        flexDirection: "column", 
+        gap: {xs:0,sm:3}, 
+        p: { xs: 0, sm: 3, md: 4 },
+        maxWidth: "700px", 
+        width: "100%"
+      }}
     >
-      {/* NAME + ROLE */}
-      <Grid container spacing={3}>
-        <Grid xs={12} md={4}>
+      
+      {/* ================= FULL NAME ROW ================= */}
+      <Box sx={{ 
+        display: "flex", 
+        flexDirection: { xs: "column", sm: "row" }, // Stacks on mobile, inline on desktop
+        alignItems: { xs: "flex-start", sm: "center" }, 
+        gap: 2 
+      }}>
+        <Box sx={{ minWidth: { sm: "160px" } }}>
           <Typography fontWeight={600}>Full Name</Typography>
-          {/* <Typography variant="caption" color="text.secondary">
+          <Typography variant="caption" color="text.secondary" sx={{ display: { xs: "none", md: "block" } }}>
             View your full legal name
-          </Typography> */}
-        </Grid>
-
-        <Grid xs={12} sm={6} md={4}>
+          </Typography>
+        </Box>
+        <Box sx={{ flexGrow: 1, width: "100%" }}>
           <FormInputTextV2 name="firstName" control={control} disabled />
-        </Grid>
-      </Grid>
+        </Box>
+      </Box>
 
-      <Box sx={{ borderBottom: "1px solid #f3f4f6" }} />
-      <Grid container spacing={3}>
-      <Grid xs={12} md={4}>
-        <Typography fontWeight={600}>Role</Typography>
-        {/* <Typography variant="caption" color="text.secondary">
-          View your Role here
-        </Typography> */}
-      </Grid>
-      <Grid xs={12} sm={6} md={4}>
-        <FormInputTextV2 name="role" control={control} label="" disabled />
-      </Grid>
-      </Grid>
-      <Box sx={{ borderBottom: "1px solid #f3f4f6" }} />
-      {/* EMAIL */}
-      <Grid container spacing={3}>
-        <Grid xs={12} md={4}>
+      {/* ================= ROLE ROW ================= */}
+      <Box sx={{ 
+        display: "flex", 
+        flexDirection: { xs: "column", sm: "row" }, 
+        alignItems: { xs: "flex-start", sm: "center" }, 
+        gap: 2 
+      }}>
+        <Box sx={{ minWidth: { sm: "160px" } }}>
+          <Typography fontWeight={600}>Role</Typography>
+          <Typography variant="caption" color="text.secondary" sx={{ display: { xs: "none", md: "block" } }}>
+            View your Role here
+          </Typography>
+        </Box>
+        <Box sx={{ flexGrow: 1, width: "100%" }}>
+          <FormInputTextV2 name="role" control={control} label="" disabled />
+        </Box>
+      </Box>
+
+      {/* ================= EMAIL ROW ================= */}
+      <Box sx={{ 
+        display: "flex", 
+        flexDirection: { xs: "column", sm: "row" }, 
+        alignItems: { xs: "flex-start", sm: "center" }, 
+        gap: 2 
+      }}>
+        <Box sx={{ minWidth: { sm: "160px" } }}>
           <Typography fontWeight={600}>Email Address</Typography>
-          {/* <Typography variant="caption" color="text.secondary">
+          <Typography variant="caption" color="text.secondary" sx={{ display: { xs: "none", md: "block" } }}>
             View your email address here
-          </Typography> */}
-        </Grid>
-
-        <Grid xs={12} sm={6} md={4}>
+          </Typography>
+        </Box>
+        <Box sx={{ flexGrow: 1, width: "100%" }}>
           <FormInputTextV2 name="email" control={control} disabled />
-        </Grid>
-      </Grid>
+        </Box>
+      </Box>
 
-      <Box sx={{ borderBottom: "1px solid #f3f4f6" }} />
-
-      {/* PHONE */}
-      <Grid container spacing={3}>
-        <Grid xs={12} md={4}>
+      {/* ================= PHONE ROW ================= */}
+      <Box sx={{ 
+        display: "flex", 
+        flexDirection: { xs: "column", sm: "row" }, 
+        alignItems: { xs: "flex-start", sm: "center" }, 
+        gap: 2 
+      }}>
+        <Box sx={{ minWidth: { sm: "160px" } }}>
           <Typography fontWeight={600}>Contact Number</Typography>
-          {/* <Typography variant="caption" color="text.secondary">
+          <Typography variant="caption" color="text.secondary" sx={{ display: { xs: "none", md: "block" } }}>
             View your contact number here
-          </Typography> */}
-        </Grid>
-
-        <Grid xs={12} sm={6} md={4}>
+          </Typography>
+        </Box>
+        <Box sx={{ flexGrow: 1, width: "100%" }}>
           <FormInputTextV2
             name="phone"
             control={control}
             placeholder="Enter your mobile number"
           />
-        </Grid>
-      </Grid>
+        </Box>
+      </Box>
 
-      {/* BUTTON */}
-      <Box>
+      {/* ================= ACTION BUTTON ================= */}
+      <Box sx={{ 
+        mt: 2, 
+        display: "flex", 
+        // Indents the button on desktop so it perfectly lines up with the input fields!
+        pl: { xs: 0, sm: "" } 
+      }}>
         <Button
           type="submit"
           variant="contained"
           sx={{
             textTransform: "none",
             backgroundColor: "#0076df",
-            px: 3,
+            width: { xs: "100%", sm: "auto" },
+            px: 5,
             py: 1.2,
             borderRadius: 2.5,
             fontWeight: 600,

@@ -1,19 +1,21 @@
 import React, { useState } from "react";
-import { 
-  Box, 
-  Typography, 
-  List, 
-  ListItemButton, 
-  ListItemIcon, 
-  ListItemText, 
-  IconButton 
+import {
+  Box,
+  Typography,
+  List,
+  ListItemButton,
+  ListItemIcon,
+  ListItemText,
+  IconButton,
+  Tabs,
+  Tab,
 } from "@mui/material";
-import SettingsIcon from '@mui/icons-material/SettingsOutlined';
-import LockIcon from '@mui/icons-material/LockOutlined';
-import NotificationsIcon from '@mui/icons-material/NotificationsNoneOutlined';
-import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
-import BuildIcon from '@mui/icons-material/Build';
-import MenuIcon from '@mui/icons-material/Menu';
+import SettingsIcon from "@mui/icons-material/SettingsOutlined";
+import LockIcon from "@mui/icons-material/LockOutlined";
+import NotificationsIcon from "@mui/icons-material/NotificationsNoneOutlined";
+import ChevronLeftIcon from "@mui/icons-material/ChevronLeft";
+import BuildIcon from "@mui/icons-material/Build";
+import MenuIcon from "@mui/icons-material/Menu";
 import { GeneralSettingsForm } from "./GeneralSettingsForm";
 import ChangePasswordForm from "../LoginForms/ChangePasswordForm/ChangePasswordForm";
 
@@ -26,59 +28,101 @@ const Settings = () => {
   const collapsedWidth = 72;
 
   const menuItems = [
-    { text: 'General Settings', icon: <BuildIcon /> },
-    { text: 'Passwords', icon: <LockIcon /> },
+    { text: "General Settings", icon: <BuildIcon /> },
+    { text: "Passwords", icon: <LockIcon /> },
     // { text: 'Notifications', icon: <NotificationsIcon /> },
   ];
 
   return (
     <>
       <Box
-  sx={{
-    backgroundColor: 'white',
-    height: '100%',
-    display: 'flex',
-    flexDirection: 'column',
-    overflow: 'hidden', 
-  }}
->
+        sx={{
+          backgroundColor: "white",
+          height: "100%",
+          display: "flex",
+          flexDirection: "column",
+          overflow: "hidden",
+        }}
+      >
         {/* Header Section */}
-        <Box 
-          sx={{ 
-            width: '100%',  
+        <Box
+          sx={{
+            width: "100%",
             p: 4,
-            borderBottom: '1px solid #e5e7eb' 
+            borderBottom: "1px solid #e5e7eb",
           }}
         >
-          <Typography 
-            variant="h5" 
-            sx={{ 
-              fontWeight: 600, 
-              fontSize: '1.5rem',
-              color: '#111827', 
-              mb: 0.5 
+          <Typography
+            variant="h5"
+            sx={{
+              fontWeight: 600,
+              fontSize: "1.5rem",
+              color: "#111827",
+              mb: 0.5,
             }}
           >
             Settings
           </Typography>
-          
-          <Typography 
-            variant="body2" 
-            sx={{ 
-              color: '#6b7280', 
-              fontSize: '0.875rem' 
+
+          <Typography
+            variant="body2"
+            sx={{
+              color: "#6b7280",
+              fontSize: "0.875rem",
             }}
           >
             Manage all the Runbook available on the platform
           </Typography>
         </Box>
 
-        {/* Master Body Layout Container */}
-        <Box sx={{ display: 'flex', width: '100%',height:'100%' }}>
-          
-          {/* Collapsible Sidebar Menu */}
+
+      {/* -----------------Mobile View of settings navbar------------ */}
+        <Box
+          sx={{
+            width: "100%",
+            p: 0,
+            borderBottom: "1px solid #e5e7eb",
+            display:{ lg:'none'}
+          }}
+        >
           <Box
             sx={{
+              borderBottom: "1px solid #e5e7eb",
+              backgroundColor: "#ffffff",
+              px: 2,
+              flexShrink: 0,
+            }}
+          >
+            <Tabs
+              value={activeIndex}
+              onChange={(e, newValue) => setActiveIndex(newValue)}
+              variant="fullWidth" 
+              textColor="primary"
+              indicatorColor="primary"
+            >
+              {menuItems.map((item) => (
+                <Tab
+                  key={item.text}
+                  label={item.text}
+                  icon={item.icon}
+                  iconPosition="start" // Places the icon nicely to the left of the text label
+                  sx={{
+                    textTransform: "none",
+                    minHeight: 48,
+                    fontWeight: 600,
+                    fontSize: "0.85rem",
+                  }}
+                />
+              ))}
+            </Tabs>
+          </Box>
+        </Box>
+
+        <Box sx={{ display: "flex", width: "100%", height: "100%" }}>
+          {/* ----------Settings navbar Collapse------------------------ */}
+          <Box
+            sx={{
+              display:{ xs:'none',sm:'none', lg:'block'},
               width: isCollapsed ? collapsedWidth : expandedWidth,
               transition: 'width 0.2s ease-in-out',
               borderRight: '1px solid #e0e0e0',
@@ -89,14 +133,14 @@ const Settings = () => {
               flexShrink: 0
             }}
           >
-            {/* Toggle Button */}
+            
             <Box sx={{ display: 'flex', justifyContent: isCollapsed ? 'center' : 'flex-end', mb: 2 }}>
               <IconButton onClick={() => setIsCollapsed(!isCollapsed)}>
                 {isCollapsed ? <MenuIcon /> : <ChevronLeftIcon />}
               </IconButton>
             </Box>
 
-            {/* Navigation Options */}
+         
             <List sx={{ p: 0 }}>
               {menuItems.map((item, index) => {
                 const isSelected = activeIndex === index;
@@ -146,11 +190,17 @@ const Settings = () => {
 
           {/* Main Content Pane Placeholder */}
           <Box sx={{ flexGrow: 1, p: 4 }}>
-            {activeIndex === 0 && <Typography variant="body1"><GeneralSettingsForm/></Typography>}
-            {activeIndex === 1 && <Typography variant="body1"><ChangePasswordForm settingsView={true}/></Typography>}
-            {/* {activeIndex === 2 && <Typography variant="body1">Notifications content will go here.</Typography>} */}
+            {activeIndex === 0 && (
+              <Typography variant="body1">
+                <GeneralSettingsForm />
+              </Typography>
+            )}
+            {activeIndex === 1 && (
+              <Typography variant="body1">
+                <ChangePasswordForm settingsView={true} />
+              </Typography>
+            )}
           </Box>
-
         </Box>
       </Box>
     </>
