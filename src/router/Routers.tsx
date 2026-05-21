@@ -15,6 +15,8 @@ import { MyTaskDetails } from "../pages/myTaskDetails";
 import { MyTaskStepDetails } from "../pages/myTaskDetails/myTaskStepDetails";
 import { MyTaskGateFeedback } from "../pages/myTaskDetails/gateFeedback";
 import ForgotPassword from "../pages/LoginForms/ForgetPasswordForm.tsx/ForgetPasswordForm";
+import { GeneralSettingsForm } from "../pages/settingsUser/GeneralSettingsForm";
+import SettingsLayout from "../pages/settingsUser";
 
 export function Routers(){
     return(
@@ -30,7 +32,11 @@ export function Routers(){
             <Route  element={<MainLayout/>}>
                 <Route path={ROUTES.home} element={<Home/>}/>
                 <Route path={ROUTES.myRunbook} element={<MyRunbook/>}/>
-                <Route path={ROUTES.settings} element={<Settings/>}/>
+                {/* <Route path={ROUTES.settings} element={<Settings/>}/> */}
+                <Route element={<SettingsLayout/>}>
+                    <Route path={ROUTES.settingsGeneral} element={<GeneralSettingsForm/>}/>
+                    <Route path={ROUTES.settingsPassword} element={<ChangePasswordForm settingsView={true}/>}/>
+                </Route>
                 <Route path={ROUTES.myTasks} element={<MyTask/>}/>
                 <Route path={ROUTES.userOnBoarding} element={<UserOnboarding/>}/>
                 <Route path={ROUTES.runbookDetails} element={<RunbookDetails/>}/>

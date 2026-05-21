@@ -17,7 +17,7 @@ export const RouteConfig=[
         roles:[ROLES.COMMANDER,ROLES.ADMIN]
     },
      {
-        path:ROUTES.settings,
+        path:ROUTES.settingsGeneral,
         roles:[ROLES.COMMANDER,ROLES.OPERATOR,ROLES.MANAGER,ROLES.ADMIN]
     },
     {

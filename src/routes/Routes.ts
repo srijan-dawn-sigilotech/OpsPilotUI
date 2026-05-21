@@ -4,6 +4,8 @@ export const ROUTES={
     myRunbook:"/myrunbook",
     myTasks:"/mytask",
     settings:"/settings",
+    settingsGeneral:"/settings/general",
+    settingsPassword:"/settings/password",
     setPassword: '/setPassword',
     forgetPassword:'/forgetPassword',
     onBoarding: '/companyOnBoarding',

@@ -17,6 +17,7 @@ export type MenuItem={
   label:string;
   icon:React.ElementType;
   path:string;
+  activePaths?: string[];
   // roles:string[];
 }
 
@@ -62,7 +63,8 @@ export const menuConfig:MenuItem[] = [
     index:4,
     label: "Settings",
     icon: SettingsOutlined,
-    path: ROUTES.settings,
+    path: ROUTES.settingsGeneral,
+    activePaths: [ROUTES.settingsGeneral, ROUTES.settingsPassword],
     // roles: [ROLES.COMMANDER,ROLES.OPERATOR,ROLES.MANAGER],
     
   },
