@@ -30,7 +30,7 @@ const Settings = () => {
   const menuItems = [
     { text: "General Settings", icon: <BuildIcon /> },
     { text: "Passwords", icon: <LockIcon /> },
-    // { text: 'Notifications', icon: <NotificationsIcon /> },
+    
   ];
 
   return (

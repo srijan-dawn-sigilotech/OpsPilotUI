@@ -297,6 +297,7 @@ const MyRunbook = () => {
         onSubmit={handleSubmit(async (data) => {
           await onCreateRunbook(data);
           setOpenCreateManualModal(false);
+          setSelectedFilterStatus(RUNBOOK_STATUS.DRAFT);
         })}
         control={control}
         isLoading={isSubmitting}

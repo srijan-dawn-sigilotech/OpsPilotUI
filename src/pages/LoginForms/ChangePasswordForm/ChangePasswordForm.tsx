@@ -47,8 +47,9 @@ export default function ChangePasswordForm({
       setSnackBarMessage("Password set successfully!");
       setIsSuccess(true);
       setOpenSnackbar(true);
-
+      {settingsView?setTimeout(() =>navigate(ROUTES.settings),2000):
       setTimeout(() => navigate(ROUTES.home), 2000);
+      }
     } catch (error: unknown) {
       setOpenSnackbar(true);
       setIsSuccess(false);

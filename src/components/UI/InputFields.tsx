@@ -275,6 +275,17 @@ export function InputText({ type = "text", onChange, ...props }: any) {
       notched={false}
       size="small"
       {...props}
+      sx={{
+        "& .MuiOutlinedInput-notchedOutline": {
+          border: "none", 
+        },
+        "&:hover .MuiOutlinedInput-notchedOutline": {
+          border: "none",
+        },
+        "&.Mui-focused .MuiOutlinedInput-notchedOutline": {
+          border: "none",
+        },
+      }}
       {...(["numeric", "int", "positivenumeric"].includes(type)
         ? { type: type === "positivenumeric" ? "decimal" : "tel" }
         : { type: type })}
@@ -357,46 +368,49 @@ export function FormInputTextV2({
           width: "100%",
           backgroundColor: isDisabled ? "#f8f9fa" : "#ffffff",
           // 2. Add focus effect so the whole box glows when typing
-          // "&:focus-within": {
-          //   borderColor: "#3b82f6",
-          //   boxShadow: "0 0 0 0.2rem #bfdbfe",
-          // },
+          "&:focus-within": {
+            borderColor: "#3b82f6",
+            boxShadow: "0 0 0 0.2rem #bfdbfe",
+          },
         }}
       >
-        <InputText
-          {...props}
-          disabled={isDisabled}
-          readOnly={readonly}
-          value={field.value ?? ""}
-          name={field.name}
-          inputRef={field.ref}
-          onChange={onChange}
-          // 3. Force PrimeReact to hide its internal border/shadow
-          className="w-full border-none shadow-none"
-          style={{
-            flex: 1,
-            border: "0px !important",
-            boxShadow: "none !important", // This usually kills that specific inner line
-            outline: "none !important",
-          }}
-        />
-
-        {props.icon && (
-          <Box
-            onClick={props.onIconClick}
-            sx={{
-              cursor: "pointer",
-              display: "flex",
-              alignItems: "center",
-              px: 1, // Space inside the border for the icon
-              color: "#6c757d",
-              //"&:hover": { color: "#343a40" },
+        {/* <Box sx={{ display: "flex" }}> */}
+          <InputText
+            {...props}
+            disabled={isDisabled}
+            readOnly={readonly}
+            value={field.value ?? ""}
+            name={field.name}
+            inputRef={field.ref}
+            onChange={onChange}
+            // 3. Force PrimeReact to hide its internal border/shadow
+            className="w-full border-none shadow-none"
+            style={{
+              flex: 1,
+              border: "0px !important",
+              boxShadow: "none !important", // This usually kills that specific inner line
+              outline: "none !important",
+              
             }}
-          >
-            {props.icon}
-          </Box>
-        )}
-      </Box>
+          />
+
+          {props.icon && (
+            <Box
+              onClick={props.onIconClick}
+              sx={{
+                cursor: "pointer",
+                display: "flex",
+                alignItems: "center",
+                px: 1, // Space inside the border for the icon
+                color: "#6c757d",
+                //"&:hover": { color: "#343a40" },
+              }}
+            >
+              {props.icon}
+            </Box>
+          )}
+        </Box>
+      {/* </Box> */}
 
       {/* <Box
         sx={{
@@ -774,7 +788,6 @@ export function FormInputNumberV2({
   );
 }
 
-
 const UploadZoneContainer = styled(Box)(({ theme }) => ({
   width: "100%",
   padding: theme.spacing(6, 4),
@@ -782,14 +795,14 @@ const UploadZoneContainer = styled(Box)(({ theme }) => ({
   flexDirection: "column",
   alignItems: "center",
   justifyContent: "center",
-  backgroundColor: "#ffffff", 
-  border: "2px dashed #cbd5e1", 
+  backgroundColor: "#ffffff",
+  border: "2px dashed #cbd5e1",
   borderRadius: Number(theme.shape.borderRadius) * 2,
   cursor: "pointer",
   transition: "all 0.2s ease-in-out",
   "&:hover": {
-    borderColor: "#94a3b8", 
-    backgroundColor: "#f8fafc", 
+    borderColor: "#94a3b8",
+    backgroundColor: "#f8fafc",
   },
 }));
 
@@ -807,7 +820,7 @@ export function FormInputFileV2({
   multiple = true,
   existingAttachmentLen = 0,
   runbookStatus,
-  isMyTaskView
+  isMyTaskView,
 }: any) {
   const fieldName = id ?? name ?? "file";
 
@@ -828,8 +841,8 @@ export function FormInputFileV2({
   const filesArray = Array.isArray(field.value)
     ? field.value
     : field.value
-    ? [field.value]
-    : [];
+      ? [field.value]
+      : [];
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (!e.target.files) return;
@@ -841,16 +854,18 @@ export function FormInputFileV2({
     const existingFiles = Array.isArray(field.value) ? field.value : [];
 
     field.onChange(
-      multiple ? [...existingFiles, ...validFiles] : validFiles[0]
+      multiple ? [...existingFiles, ...validFiles] : validFiles[0],
     );
-    
+
     // Reset input value so the same file can be re-uploaded if removed
-    e.target.value = ""; 
+    e.target.value = "";
   };
 
   const removeFile = (indexToRemove: number) => {
     if (multiple) {
-      const updated = filesArray.filter((_: any, i: number) => i !== indexToRemove);
+      const updated = filesArray.filter(
+        (_: any, i: number) => i !== indexToRemove,
+      );
       field.onChange(updated);
     } else {
       field.onChange(null);
@@ -881,7 +896,7 @@ export function FormInputFileV2({
       />
 
       {/* CASE 1: Field is BLANK -> Show large white Upload Zone Box */}
-      {(filesArray.length === 0 && existingAttachmentLen === 0 ) &&(
+      {filesArray.length === 0 && existingAttachmentLen === 0 && (
         <UploadZoneContainer onClick={onBoxClick}>
           <CloudUploadIcon sx={{ fontSize: 40, color: "#64748b", mb: 2 }} />
 
@@ -927,30 +942,20 @@ export function FormInputFileV2({
           </List>
 
           {/* Inline standalone button displayed only when files exist */}
-          
-          
         </Box>
       )}
-      {(multiple  && (existingAttachmentLen > 0 || filesArray.length>0) && runbookStatus==="DRAFT" )  && (
-            <Button
-              variant="outlined"
-              onClick={onBoxClick}
-              sx={{ mt: 1 }}
-            >
-              Add more files
-            </Button>
-          )}
-          {(filesArray.length>0 && isMyTaskView &&
-              <Button
-              variant="outlined"
-              onClick={onBoxClick}
-              sx={{ mt: 1 }}
-            >
-              Add more files
-            </Button>
-          )}
+      {multiple &&
+        (existingAttachmentLen > 0 || filesArray.length > 0) &&
+        runbookStatus === "DRAFT" && (
+          <Button variant="outlined" onClick={onBoxClick} sx={{ mt: 1 }}>
+            Add more files
+          </Button>
+        )}
+      {filesArray.length > 0 && isMyTaskView && (
+        <Button variant="outlined" onClick={onBoxClick} sx={{ mt: 1 }}>
+          Add more files
+        </Button>
+      )}
     </FormInput>
   );
 }
-
-
