@@ -11,7 +11,7 @@ export const GeneralSettingsForm = () => {
       firstName: userDetails?.username || "",
       role: userDetails?.role || "",
       email: userDetails?.email || "",
-      phone:  "",
+      phone: "",
     },
   });
 
@@ -29,51 +29,40 @@ export const GeneralSettingsForm = () => {
       <Grid container spacing={3}>
         <Grid xs={12} md={4}>
           <Typography fontWeight={600}>Full Name</Typography>
-          <Typography variant="caption" color="text.secondary">
+          {/* <Typography variant="caption" color="text.secondary">
             View your full legal name
-          </Typography>
+          </Typography> */}
         </Grid>
 
         <Grid xs={12} sm={6} md={4}>
-          <FormInputTextV2
-            name="firstName"
-            control={control}
-            disabled
-          />
-        </Grid>
-        <Grid xs={12} md={4}>
-          <Typography fontWeight={600}>Role</Typography>
-          <Typography variant="caption" color="text.secondary">
-            View your Role here
-          </Typography>
-        </Grid>
-        <Grid xs={12} sm={6} md={4}>
-          <FormInputTextV2
-            name="role"
-            control={control}
-            label=""
-            disabled
-          />
+          <FormInputTextV2 name="firstName" control={control} disabled />
         </Grid>
       </Grid>
 
       <Box sx={{ borderBottom: "1px solid #f3f4f6" }} />
-
+      <Grid container spacing={3}>
+      <Grid xs={12} md={4}>
+        <Typography fontWeight={600}>Role</Typography>
+        {/* <Typography variant="caption" color="text.secondary">
+          View your Role here
+        </Typography> */}
+      </Grid>
+      <Grid xs={12} sm={6} md={4}>
+        <FormInputTextV2 name="role" control={control} label="" disabled />
+      </Grid>
+      </Grid>
+      <Box sx={{ borderBottom: "1px solid #f3f4f6" }} />
       {/* EMAIL */}
       <Grid container spacing={3}>
         <Grid xs={12} md={4}>
           <Typography fontWeight={600}>Email Address</Typography>
-          <Typography variant="caption" color="text.secondary">
+          {/* <Typography variant="caption" color="text.secondary">
             View your email address here
-          </Typography>
+          </Typography> */}
         </Grid>
 
         <Grid xs={12} sm={6} md={4}>
-          <FormInputTextV2
-            name="email"
-            control={control}
-            disabled
-          />
+          <FormInputTextV2 name="email" control={control} disabled />
         </Grid>
       </Grid>
 
@@ -83,9 +72,9 @@ export const GeneralSettingsForm = () => {
       <Grid container spacing={3}>
         <Grid xs={12} md={4}>
           <Typography fontWeight={600}>Contact Number</Typography>
-          <Typography variant="caption" color="text.secondary">
+          {/* <Typography variant="caption" color="text.secondary">
             View your contact number here
-          </Typography>
+          </Typography> */}
         </Grid>
 
         <Grid xs={12} sm={6} md={4}>
@@ -93,7 +82,6 @@ export const GeneralSettingsForm = () => {
             name="phone"
             control={control}
             placeholder="Enter your mobile number"
-            
           />
         </Grid>
       </Grid>

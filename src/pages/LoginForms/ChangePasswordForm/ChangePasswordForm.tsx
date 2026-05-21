@@ -12,6 +12,9 @@ import { resetPassword } from "../../../services/login";
 import { ROUTES } from "../../../routes/Routes";
 import axios from "axios";
 import { FormInputTextV2 } from "../../../components/UI/InputFields";
+import VisibilityOffIcon from "@mui/icons-material/VisibilityOff";
+import VisibilityIcon from "@mui/icons-material/Visibility";
+import LockIcon from "@mui/icons-material/Lock";
 interface ChangePasswordFormProp {
   settingsView?: boolean;
 }
@@ -80,23 +83,26 @@ export default function ChangePasswordForm({
 
         <form onSubmit={handleSubmit(onSubmitHandler)}>
           {/* Current Password */}
+
           <FormInputTextV2
             control={control}
             name="oldPassword"
-            type={showPassword ? "text" : "password"}
             label="Current Password"
             placeholder="Enter Current Password"
-            rules={{ required: "Please enter current password" }}
             required
+            // Toggle the input type
+            type={showPassword ? "text" : "password"}
             noColon
-            // endAdornment={
-            //   <RemoveRedEyeIcon />
-            // }
-            onEndIconClick={() => setShowPassword((prev) => !prev)}
+            rules={{ required: "Please enter current password" }}
+            //labelIcon={<LockIcon color="primary" />}
+            // Dynamic icon and click handler
+            showPassword
+            icon={showPassword ? <VisibilityOffIcon /> : <VisibilityIcon />}
+            onIconClick={() => setShowPassword((prev) => !prev)}
           />
 
           {/* New Password */}
-          <FormInputTextV2
+          {/* <FormInputTextV2
             control={control}
             name="newPassword"
             type={showNewPassword ? "text" : "password"}
@@ -106,10 +112,24 @@ export default function ChangePasswordForm({
             required
             noColon
             onEndIconClick={() => setShowNewPassword((prev) => !prev)}
+          /> */}
+          <FormInputTextV2
+            control={control}
+            name="newPassword"
+            label="New Password"
+            placeholder="Enter New Password"
+            required
+            // Toggle the input type
+            type={showNewPassword ? "text" : "password"}
+            noColon
+            rules={{ required: "Please enter new password" }}
+            showNewPassword
+            icon={showNewPassword ? <VisibilityOffIcon /> : <VisibilityIcon />}
+            onIconClick={() => setShowNewPassword((prev) => !prev)}
           />
 
           {/* Confirm Password */}
-          <FormInputTextV2
+          {/* <FormInputTextV2
             control={control}
             name="confirmPassword"
             type={!showConfirmPassword ? "password" : "password"}
@@ -123,6 +143,24 @@ export default function ChangePasswordForm({
                 value === newPassword || "Passwords do not match",
             }}
             onEndIconClick={() => setShowConfirmPassword((prev) => !prev)}
+          /> */}
+          <FormInputTextV2
+            control={control}
+            name="confirmPassword"
+            label="Confirm Password"
+            placeholder="Enter Confirm Password"
+            required
+            noColon
+            type={showConfirmPassword ? "text" : "password"} // Fixed from hardcoded "password"
+            rules={{
+              required: "Please confirm password",
+              validate: (value: string) =>
+                value === newPassword || "Passwords do not match",
+            }}
+            icon={
+              showConfirmPassword ? <VisibilityOffIcon /> : <VisibilityIcon />
+            } // Added missing icon
+            onIconClick={() => setShowConfirmPassword((prev) => !prev)} // Added missing click handler
           />
 
           {settingsView ? (
