@@ -461,39 +461,36 @@ export default function RunbookAddTaskForm({
         });
       }
 
-      if(runbookStatus === "DRAFT"){
+      if (runbookStatus === "DRAFT") {
         await updateTask({ taskId, formData });
         onClose();
       }
 
-     
-      if (runbookStatus === "READY" ) {
+      if (runbookStatus === "READY") {
         await assignUser({
           taskId,
           assigneeId: Number(data.assignedTo),
         });
-           const res = await getSameDepartment(taskId);
-      const assignedUser = users.find(
-        (u) =>
-          u.userId === Number(data.assignedTo || TaskDetails?.assignedToId),
-      );
+        const res = await getSameDepartment(taskId);
+        const assignedUser = users.find(
+          (u) =>
+            u.userId === Number(data.assignedTo || TaskDetails?.assignedToId),
+        );
 
-      setAssignUserDetails({
-        userName: assignedUser?.username || "Unknown",
-        count: res.data,
-        role: TaskDetails?.department || "other",
-      });
+        setAssignUserDetails({
+          userName: assignedUser?.username || "Unknown",
+          count: res.data,
+          role: TaskDetails?.department || "other",
+        });
 
-      if (res.data === 0) {
-        setUserAssignModalOpen(false);
-        onClose();
-      } else {
-        setUserAssignModalOpen(true);
+        if (res.data === 0) {
+          setUserAssignModalOpen(false);
+          onClose();
+        } else {
+          setUserAssignModalOpen(true);
+        }
       }
-        
-      }
-      
-     
+
       onTaskAdded();
 
       return true;
@@ -505,7 +502,7 @@ export default function RunbookAddTaskForm({
 
   const handleAssignMultipleUser = async () => {
     try {
-      if (TaskDetails?.taskId && runbookStatus==="READY") {
+      if (TaskDetails?.taskId && runbookStatus === "READY") {
         const res = await multipleUserAssign(Number(TaskDetails?.taskId));
         await fetchRunbookDetails(runbookIdFromRoute);
         await onTaskAdded();
@@ -697,19 +694,18 @@ export default function RunbookAddTaskForm({
                 disabled={isStartSimulate || runbookStatus !== "READY"}
               />
             ) : null}
-           
+
             {/* --------------Attachment part---------------- */}
-           {runbookStatus==="DRAFT"?
-           <FormInputFileV2
-              control={control}
-              name="attachments"
-              label="Attachments"
-              existingAttachmentLen={existingAttachments.length}
-              multiple
-              runbookStatus={runbookStatus}
-            />:null
-           }
-            
+            {runbookStatus === "DRAFT" ? (
+              <FormInputFileV2
+                control={control}
+                name="attachments"
+                label="Attachments"
+                existingAttachmentLen={existingAttachments.length}
+                multiple
+                runbookStatus={runbookStatus}
+              />
+            ) : null}
 
             {existingAttachments.length > 0 && (
               <Box sx={{}}>
@@ -786,42 +782,52 @@ export default function RunbookAddTaskForm({
               disabled={isDisabled}
             />
 
-            {dependencyFeedback &&( runbookStatus === "ACTIVE"||runbookStatus === "COMPLETED") && (
-              <Box>
-                <Divider sx={{ pt: 2 }} />
-                <Typography mt={1} mb={1}>
-                  <b>OutPut from assigned user</b>
-                </Typography>
-                <Box>Output:{dependencyFeedback}</Box>
-              </Box>
-            )}
+            {(dependencyFeedback || attachmentFromTask?.length > 0) &&
+              (runbookStatus === "ACTIVE" || runbookStatus === "COMPLETED") && (
+                <Box>
+                  <Divider sx={{ pt: 2 }} />
+                  <Typography mt={1} mb={1}>
+                    <b>OutPut from assigned user</b>
+                  </Typography>
+                </Box>
+              )}
+            {/* {dependencyFeedback &&( runbookStatus === "ACTIVE"||runbookStatus === "COMPLETED") && ( */}
+            {dependencyFeedback &&
+              (runbookStatus === "ACTIVE" || runbookStatus === "COMPLETED") && (
+                <Box>
+                  <Divider sx={{ pt: 2 }} />
 
-            {attachmentFromTask?.length > 0 &&( runbookStatus === "ACTIVE"||runbookStatus === "COMPLETED") && (
-              <Box sx={{ mt: 2 }}>
-                <Typography variant="subtitle2">
-                  Attachments from assigned user <b>:</b>
-                </Typography>
+                  <Box>Output:{dependencyFeedback}</Box>
+                </Box>
+              )}
 
-                {attachmentFromTask.map((file: any) => (
-                  <Button
-                    key={file.fileId}
-                    sx={{
-                      display: "flex",
-                      justifyContent: "space-between",
-                      alignItems: "center",
-                      border: "1px solid #eee",
-                      p: 1,
-                      borderRadius: 1,
-                      mt: 1,
-                      width: "100%",
-                    }}
-                    onClick={() => handlePdfViewerModalOpen(file)}
-                  >
-                    {file.fileName}
-                  </Button>
-                ))}
-              </Box>
-            )}
+            {attachmentFromTask?.length > 0 &&
+              (runbookStatus === "ACTIVE" || runbookStatus === "COMPLETED") && (
+                <Box sx={{ mt: 2 }}>
+                  <Typography variant="subtitle2">
+                    Attachments from assigned user <b>:</b>
+                  </Typography>
+
+                  {attachmentFromTask.map((file: any) => (
+                    <Button
+                      key={file.fileId}
+                      sx={{
+                        display: "flex",
+                        justifyContent: "space-between",
+                        alignItems: "center",
+                        border: "1px solid #eee",
+                        p: 1,
+                        borderRadius: 1,
+                        mt: 1,
+                        width: "100%",
+                      }}
+                      onClick={() => handlePdfViewerModalOpen(file)}
+                    >
+                      {file.fileName}
+                    </Button>
+                  ))}
+                </Box>
+              )}
           </Box>
 
           <Box>

@@ -3,15 +3,16 @@ import { getAssignedRunbooks } from "../../services/runbook";
 import RunbookDataCard from "../../components/UI/runbookDataCards";
 import { RUNBOOK_STATUS } from "../../constants/constants";
 import MyTaskStatusFilter from "./MyTaskStatusFilter";
-import { MyTaskStore } from "../../store/MyTaskStore";
+import { useMyTaskStore } from "../../store/MyTaskStore";
 import { getSimulateRunbooks } from "../../services/simulation";
 
 const MyTask = () => {
   const [runbooks, setRunbooks] = React.useState([]);
-  const [selectedStatus, setSelectedStatus] = React.useState<string>(RUNBOOK_STATUS.ACTIVE);
+  const {myTaskFilterStatus,setMyTaskFilterStatus} = useMyTaskStore();
+  // const [selectedStatus, setSelectedStatus] = React.useState<string>(RUNBOOK_STATUS.ACTIVE);
   const [statusCounts, setStatusCounts] = React.useState<Record<string, number>>({});
   const runbookFetchIdRef = React.useRef(0);
-  const setRunbookDetails = MyTaskStore((state) => state.setRunbookDetails);
+  const setRunbookDetails = useMyTaskStore((state) => state.setRunbookDetails);
   
   const fetchInitialCounts = async () => {
     try {
@@ -31,7 +32,7 @@ const MyTask = () => {
     }
   };
 
- const handleRunbookFetch = async (status = selectedStatus) => {
+ const handleRunbookFetch = async (status = myTaskFilterStatus) => {
   const requestId = ++runbookFetchIdRef.current;
 
   try {
@@ -60,8 +61,8 @@ const MyTask = () => {
 
 
   useEffect(() => {
-    handleRunbookFetch(selectedStatus);
-  }, [selectedStatus]);
+    handleRunbookFetch(myTaskFilterStatus);
+  }, [myTaskFilterStatus]);
 
   useEffect(() => {
     fetchInitialCounts();
@@ -70,11 +71,13 @@ const MyTask = () => {
   return (
     <>
       <MyTaskStatusFilter
-        selectedStatus={selectedStatus}
-        onStatusChange={setSelectedStatus}
+        // selectedStatus={selectedStatus}
+        // onStatusChange={setSelectedStatus}
+        selectedStatus={myTaskFilterStatus}
+        onStatusChange={setMyTaskFilterStatus}
         statusCounts={statusCounts}
       />
-      <RunbookDataCard data={runbooks} isMyTaskView={true} isSimulate={selectedStatus === "Simulate"}/>
+      <RunbookDataCard data={runbooks} isMyTaskView={true} isSimulate={myTaskFilterStatus === "Simulate"}/>
     </>
   )
 }
