@@ -5,6 +5,7 @@ import { RunbookHeader } from "../../../components/UI/RunbookHeader/RunbookHeade
 import { getAllAssignedTasks } from "../../../services/task";
 import { getAllGates, editGateById } from "../../../services/gate";
 import { completeGateSimulation } from "../../../services/simulation";
+import { completeGate } from "../../../services/execution";
 import { RunbookStatus } from "../../../components/UI/runbookDataCards/RunbookStatus";
 
 type Runbook = {
@@ -128,6 +129,12 @@ export const MyTaskGateFeedback = () => {
           gateId: Number(gateId),
           status: decision ,
         });
+      } else if (!runbookData?.executionPaused) {
+        let status = "";
+        if (decision === "APPROVE")     { status = "APPROVED"; }
+        else if (decision === "REJECT") { status = "REJECTED"; }
+        else { console.error("Wrong Decision"); }
+        await completeGate({ gateId: Number(gateId), status });
       } else {
         await editGateById(Number(gateId), {
           assignedToId: gate?.assignedToId ?? null,
@@ -175,16 +182,18 @@ export const MyTaskGateFeedback = () => {
           <Divider sx={{ my: 2 }} />
 
           <Box display="flex" gap={1} alignItems="center" mb={2}>
-            <Typography>
+            {currentStatus||gate?.gateStatus ? (
+              <Box display="flex">
+            <Typography sx={{"mr":1.5}}>
               <b>Status:</b>
             </Typography>
-            {currentStatus||gate?.gateStatus ? (
-              //<Chip label={currentStatus} sx={statusChipSx(currentStatus)} />
               <RunbookStatus status={currentStatus||gate?.gateStatus} />
+              </Box>
             ) : (
               <Chip label="-" />
             )}
           </Box>
+          {currentStatus || gate?.gateStatus === "ACTIVE" && (
             <Box display="flex" gap={1.5}>
               <Button
                 variant="contained"
@@ -203,6 +212,7 @@ export const MyTaskGateFeedback = () => {
                 Reject
               </Button>
             </Box>
+          )}
           {/* {showDecisionButtons 
           && !runbookData?.executionPaused 
           && gate?.gateStatus==="ACTIVE" 

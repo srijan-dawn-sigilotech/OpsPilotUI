@@ -27,9 +27,6 @@ const RunbookDataCard = ({ data, isMyTaskView,isSimulate }: RunbookDataCardProps
       <Box>
         <Box sx={{ p: 0 }}>
           <Box
-            fullWidth
-            variant="text"
-           
             sx={{
               py: 1.5,
               textTransform: "none",
