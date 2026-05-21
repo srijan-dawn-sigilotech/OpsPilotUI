@@ -23,7 +23,7 @@ import { StopSimulationModal } from "./modals/StopSimulationModal";
 import { BackToDraftModal } from "./modals/BackToDraftModal";
 import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
 import { DeleteRunbookModal } from "./modals/DeleteRunbookModal";
-import { executionStart } from "../../../services/execution";
+import { executionStart, pauseResumeRunbook } from "../../../services/execution";
 import HistoryIcon from "@mui/icons-material/History";
 import RunbookDrawer from "../RunbookDrawer";
 import ActivitylogDrawer from "./modals/ActivityLogDrawer";
@@ -96,7 +96,6 @@ export const RunbookHeader = ({
     // executionStart,
     executionStop,
     closeExecutionSnack,
-    toggleRunbookPause,
   } = useExecutionStore();
 
   const scheduleRunbook = useRunbookStore((s) => s.scheduleRunbook);
@@ -170,10 +169,21 @@ export const RunbookHeader = ({
   const handlePause = async (runbookId: number, isPaused: boolean) => {
     if (!runbookId) return;
     try {
-      await toggleRunbookPause(runbookId, isPaused);
+      //const res= await toggleRunbookPause(runbookId, isPaused);
+      const res = await pauseResumeRunbook(runbookId)
       setIsPaused((prev: any) => !prev);
+      setSnack({
+        open: true,
+        message:  isPaused ? "Runbook resumed successfully!" : "Runbook paused successfully!",
+        isSuccess: true,
+      });
     } catch (error) {
       console.error(error);
+      setSnack({
+        open: true,
+        message: 'Failed!',
+        isSuccess: false,
+      });
     }
   };
 

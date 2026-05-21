@@ -28,7 +28,7 @@ interface ExecutionStore {
   startTask: (taskId: number) => Promise<boolean>;
   //completeTask: (payload: CompleteTaskPayload) => Promise<boolean>;
   completeGate: (payload: CompleteGatePayload) => Promise<boolean>;
-  toggleRunbookPause: (runbookId: number, isPause: boolean) => Promise<boolean>;
+  // toggleRunbookPause: (runbookId: number, isPause: boolean) => Promise<boolean>;
 }
 export const useExecutionStore = create<ExecutionStore>((set, get) => ({
   executionSnack: { open: false, message: "", isSuccess: true },
@@ -99,17 +99,17 @@ export const useExecutionStore = create<ExecutionStore>((set, get) => ({
       return false;
     }
   },
- toggleRunbookPause: async (runbookId: number, isPause: boolean) => {
-  try {
-    await pauseResumeRunbook(runbookId);
-    const message = isPause ? "Runbook resumed successfully!" : "Runbook paused successfully!";
-    get().setExecutionSnack(message, true);
-    return true;
-  } catch (error) {
-    console.error(error);
-    const errorMessage = isPause ? "Failed to pause runbook" : "Failed to resume runbook";
-    get().setExecutionSnack(errorMessage, false);
-    return false;
-  }
-}
+//  toggleRunbookPause: async (runbookId: number, isPause: boolean) => {
+//   try {
+//     await pauseResumeRunbook(runbookId);
+//     const message = isPause ? "Runbook resumed successfully!" : "Runbook paused successfully!";
+//     get().setExecutionSnack(message, true);
+//     return true;
+//   } catch (error) {
+//     console.error(error);
+//     const errorMessage = isPause ? "Failed to pause runbook" : "Failed to resume runbook";
+//     get().setExecutionSnack(errorMessage, false);
+//     return false;
+//   }
+// }
 }));
