@@ -4,7 +4,7 @@ import PersonIcon from "@mui/icons-material/Person";
 import CancelIcon from "@mui/icons-material/Cancel";
 import LockIcon from "@mui/icons-material/Lock";
 import { useNavigate } from "react-router-dom";
-import { loginService } from "../../services/login";
+import { loginService, temporaryPassword } from "../../services/login";
 import NotificationAppSnackbar from "../../components/UI/NotificationAppSnackbar";
 import { ROUTES } from "../../routes/Routes";
 import ArrowRightAltIcon from "@mui/icons-material/ArrowRightAlt";
@@ -21,6 +21,7 @@ export default function LoginForm() {
   const navigate = useNavigate();
   const setToken = useAuthStore((state) => state.setToken);
   //const userDetails =  useAuthStore((state)=>state.user);
+
   // const [user, setUser] = useState<user | null>(null);
   //const userRole= userDetails?.role
 
@@ -52,8 +53,9 @@ export default function LoginForm() {
       navigate("/");
     }
   }, [openSnackbar, isSuccess, resetRequired, navigate]);
+  
 
-  const handleForgetPassword = () => navigate(ROUTES.setPassword);
+ 
   const handleCompanyOnBoard = () => navigate(ROUTES.onBoarding);
 
   // const fetchMe=useAuthStore((state)=>state.fetchMe);
@@ -150,13 +152,13 @@ export default function LoginForm() {
             Log In
           </Button>
           
-          {/* <Button
+          <Button
             fullWidth
             sx={{ mt: 1, textTransform: "none" }}
-            onClick={() => handleForgetPassword()}
+            onClick={() => navigate(ROUTES.forgetPassword)}
           >
             Forgot password?
-          </Button> */}
+          </Button>
 
           <Button
             fullWidth

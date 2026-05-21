@@ -5,6 +5,7 @@ export const ROUTES={
     myTasks:"/mytask",
     settings:"/settings",
     setPassword: '/setPassword',
+    forgetPassword:'/forgetPassword',
     onBoarding: '/companyOnBoarding',
     userOnBoarding:'/userOnBoarding',
     formUserOnboarding:'/userOnBoarding/form',

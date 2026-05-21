@@ -14,18 +14,19 @@ import { RunbookDetails } from "../pages/runbookDetails";
 import { MyTaskDetails } from "../pages/myTaskDetails";
 import { MyTaskStepDetails } from "../pages/myTaskDetails/myTaskStepDetails";
 import { MyTaskGateFeedback } from "../pages/myTaskDetails/gateFeedback";
-
+import ForgotPassword from "../pages/LoginForms/ForgetPasswordForm.tsx/ForgetPasswordForm";
 
 export function Routers(){
     return(
        <Routes>
         {/* <Route path="/" element={}/> */}
         <Route path={ROUTES.login} element={<LoginForm/>}/>
-        
+        <Route path={ROUTES.forgetPassword} element={<ForgotPassword/>}/>
         <Route path={ROUTES.onBoarding} element={<CompanyOnboardingSignIn /> } />
         
         <Route element={<ProtectedRoute/>}>
         <Route path={ROUTES.setPassword} element={<ChangePasswordForm/>}/>
+        
             <Route  element={<MainLayout/>}>
                 <Route path={ROUTES.home} element={<Home/>}/>
                 <Route path={ROUTES.myRunbook} element={<MyRunbook/>}/>

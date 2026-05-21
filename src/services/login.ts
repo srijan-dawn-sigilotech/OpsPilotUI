@@ -1,4 +1,4 @@
-import { axiosClient } from "./axios";
+import { axiosClient, axiosClientWithoutAuth } from "./axios";
 
 type LoginType = {
   email: string,
@@ -35,5 +35,7 @@ export const meService = () => {
 }
 
 export const temporaryPassword = async (email: string) => {
-  return axiosClient().post("/password/temporary-password",email)
+  return axiosClient().post(`/password/temporary-password`, {
+    params: { email: email }
+  });
 }
