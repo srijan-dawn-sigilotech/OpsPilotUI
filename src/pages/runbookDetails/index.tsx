@@ -91,6 +91,14 @@ export const RunbookDetails = () => {
 
   return (
     <>
+     <Box
+        sx={{
+          p: 2,
+          height: "100%",
+          maxHeight: "90vh", // tweak if needed
+          overflowY: "auto",
+        }}
+      >
       {data && users && (
         <RunbookHeader
           runbookId={id}
@@ -173,6 +181,7 @@ export const RunbookDetails = () => {
   backgroundcolor={snack.isSuccess ? "#2e7d32" : "#d32f2f"}
   icon={snack.isSuccess ? CheckCircleOutlineIcon : CancelIcon}
 />
+</Box>
     </>
   );
 };

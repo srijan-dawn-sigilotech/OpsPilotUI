@@ -84,6 +84,14 @@ export const MyTaskDetails = () => {
 
   return (
     <>
+     <Box
+        sx={{
+          p: 2,
+          height: "100%",
+          maxHeight: "90vh", // tweak if needed
+          overflowY: "auto",
+        }}
+      >
       {runbookData && (
         <RunbookHeader
           runbookId={id}
@@ -121,6 +129,7 @@ export const MyTaskDetails = () => {
               </Box>
             );
           })}
+      </Box>
       </Box>
     </>
   );

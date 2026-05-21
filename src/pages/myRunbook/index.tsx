@@ -175,7 +175,7 @@ const MyRunbook = () => {
     <Box sx={{overflow:"hidden"}}>
       {/* Button */}
       {!isMobile && (
-        <Box className="w-full flex">
+        <Box className="w-full flex pr-5">
           <div className="ml-auto mb-2">
             <Button variant="contained" onClick={() => setOpenModal(true)}>
               New Runbook
