@@ -127,12 +127,29 @@ React.useEffect(() => {
   //   const filteredMenu = menuConfig.filter((item) =>
   //   hasAccess(userRole, item.path)
   // );
-    const isActiveMenu = (menu: MenuItem) => {
-    if (menu.activePaths) {
-      return menu.activePaths.includes(location.pathname);
-    }
-    return location.pathname === menu.path;
-  };
+  //   const isActiveMenu = (menu: MenuItem) => {
+  //   if (menu.activePaths) {
+  //     return menu.activePaths.includes(location.pathname);
+  //   }
+  //   //return location.pathname === menu.path;
+  //     return location.pathname.startsWith(menu.path);
+  // };
+  const isActiveMenu = (menu: MenuItem) => {
+  // ✅ handle HOME separately
+  if (menu.path === "/") {
+    return location.pathname === "/";
+  }
+
+  // ✅ check custom active paths
+  if (menu.activePaths) {
+    return menu.activePaths.some((path) =>
+      location.pathname.startsWith(path)
+    );
+  }
+
+  // ✅ normal matching
+  return location.pathname.startsWith(menu.path);
+};
  
 
   return (

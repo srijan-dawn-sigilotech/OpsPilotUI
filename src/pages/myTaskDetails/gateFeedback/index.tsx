@@ -193,7 +193,7 @@ export const MyTaskGateFeedback = () => {
               <Chip label="-" />
             )}
           </Box>
-          {currentStatus || gate?.gateStatus === "ACTIVE" && (
+          {((currentStatus=== "ACTIVE" || gate?.gateStatus === "ACTIVE") && (
             <Box display="flex" gap={1.5}>
               <Button
                 variant="contained"
@@ -212,7 +212,7 @@ export const MyTaskGateFeedback = () => {
                 Reject
               </Button>
             </Box>
-          )}
+          ))}
           {/* {showDecisionButtons 
           && !runbookData?.executionPaused 
           && gate?.gateStatus==="ACTIVE" 
