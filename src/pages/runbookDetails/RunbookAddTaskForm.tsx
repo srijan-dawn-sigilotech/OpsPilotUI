@@ -260,7 +260,7 @@ export default function RunbookAddTaskForm({
 
         setExistingAttachments(task.attachments || []);
         setAttachmentFromTask(task?.attachmentOutput || []);
-        setDependencyFeedback(task?.dependency?.feedbackOutput || "");
+        setDependencyFeedback(task?.feedbackOutput || "");
         reset({
           taskId: task.taskId ?? "",
           Name: task.taskName ?? "",
@@ -550,7 +550,7 @@ export default function RunbookAddTaskForm({
             sx={{
               paddingLeft: 2,
               paddingRight: 2,
-              maxHeight: "calc(100vh - 200px)",
+              maxHeight:  runbookStatus==="DRAFT"||runbookStatus==="READY"?"calc(100vh - 200px)":'',
               overflowY: "auto",
               "&::-webkit-scrollbar": { width: "6px" },
               "&::-webkit-scrollbar-thumb": {
@@ -787,7 +787,7 @@ export default function RunbookAddTaskForm({
                 <Box>
                   <Divider sx={{ pt: 2 }} />
                   <Typography mt={1} mb={1}>
-                    <b>OutPut from assigned user</b>
+                    <b>Output from assigned user</b>
                   </Typography>
                 </Box>
               )}
@@ -795,9 +795,9 @@ export default function RunbookAddTaskForm({
             {dependencyFeedback &&
               (runbookStatus === "ACTIVE" || runbookStatus === "COMPLETED") && (
                 <Box>
-                  <Divider sx={{ pt: 2 }} />
+                
 
-                  <Box>Output:{dependencyFeedback}</Box>
+                  <Box><b>Output: </b>&nbsp;{dependencyFeedback}</Box>
                 </Box>
               )}
 
@@ -805,7 +805,7 @@ export default function RunbookAddTaskForm({
               (runbookStatus === "ACTIVE" || runbookStatus === "COMPLETED") && (
                 <Box sx={{ mt: 2 }}>
                   <Typography variant="subtitle2">
-                    Attachments from assigned user <b>:</b>
+                    <b>Attachments from assigned user :</b>
                   </Typography>
 
                   {attachmentFromTask.map((file: any) => (
@@ -829,7 +829,8 @@ export default function RunbookAddTaskForm({
                 </Box>
               )}
           </Box>
-
+        
+        {(runbookStatus==="DRAFT"||runbookStatus==="READY")?
           <Box>
             <Box
               sx={{
@@ -889,7 +890,7 @@ export default function RunbookAddTaskForm({
                 </Button>
               </Box>
             </Box>
-          </Box>
+          </Box>:null}
         </form>
 
         <CommonFormModal
