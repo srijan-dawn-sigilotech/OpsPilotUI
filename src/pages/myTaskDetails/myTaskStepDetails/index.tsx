@@ -496,7 +496,7 @@ export const MyTaskStepDetails = () => {
                       <b> Previous Step's Attachments : </b>
                     </Typography>
 
-                    {attachments.length === 0 ? (
+                    {previousAttachments.length === 0 ? (
                       <Typography color="text.secondary">
                         No attachments
                       </Typography>
@@ -530,7 +530,7 @@ export const MyTaskStepDetails = () => {
                     )}
                     <Typography m={1}>
                       <b>Feedback outputs :</b>
-                      {task?.dependency?.feedbackOutput?.trim()
+                      {task?.dependency?.feedbackOutput
                         ? task.dependency.feedbackOutput
                         : " None"}
                     </Typography>
@@ -543,7 +543,7 @@ export const MyTaskStepDetails = () => {
                         <b>Attachments recently added:</b>
                       </Typography>
 
-                      {attachments.length === 0 ? (
+                      {attachmentOutput.length === 0 ? (
                         <Typography color="text.secondary">
                           No attachments
                         </Typography>
