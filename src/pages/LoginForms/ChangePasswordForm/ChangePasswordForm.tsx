@@ -8,13 +8,14 @@ import { useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
 
 import NotificationAppSnackbar from "../../../components/UI/NotificationAppSnackbar";
-import { resetPassword } from "../../../services/login";
+import { resetPassword, temporaryPassword } from "../../../services/login";
 import { ROUTES } from "../../../routes/Routes";
 import axios from "axios";
 import { FormInputTextV2 } from "../../../components/UI/InputFields";
 import VisibilityOffIcon from "@mui/icons-material/VisibilityOff";
 import VisibilityIcon from "@mui/icons-material/Visibility";
 import LockIcon from "@mui/icons-material/Lock";
+import { useAuthStore } from "../../../store/AuthStore";
 interface ChangePasswordFormProp {
   settingsView?: boolean;
 }
@@ -25,7 +26,8 @@ export default function ChangePasswordForm({
   const navigate = useNavigate();
 
   const { control, handleSubmit, watch } = useForm();
-
+  const userDetails = useAuthStore((state) => state.user);
+  console.log("userDetails", userDetails?.email);
   const [showPassword, setShowPassword] = useState(false);
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
@@ -47,8 +49,10 @@ export default function ChangePasswordForm({
       setSnackBarMessage("Password set successfully!");
       setIsSuccess(true);
       setOpenSnackbar(true);
-      {settingsView?setTimeout(() =>navigate(ROUTES.settings),2000):
-      setTimeout(() => navigate(ROUTES.home), 2000);
+      {
+        settingsView
+          ? setTimeout(() => navigate(ROUTES.settingsGeneral), 2000)
+          : setTimeout(() => navigate(ROUTES.home), 2000);
       }
     } catch (error: unknown) {
       setOpenSnackbar(true);
@@ -64,27 +68,48 @@ export default function ChangePasswordForm({
     }
   };
 
+  const handleForgetPassword = async () => {
+    try {
+      const res = await temporaryPassword(String(userDetails?.email));
+      setSnackBarMessage(res?.data?.message || "Reset link sent successfully");
+      setIsSuccess(true);
+      setOpenSnackbar(true);
+      navigate(ROUTES.settingsPassword);
+    } catch (error) {
+      setOpenSnackbar(true);
+      setIsSuccess(false);
+
+      if (axios.isAxiosError(error)) {
+        setSnackBarMessage(
+          error.response?.data?.message || "Something went wrong",
+        );
+      } else {
+        setSnackBarMessage("Unexpected error occurred");
+      }
+    }
+  };
+
   return (
-      <Box
+    <Box
       display="flex"
       justifyContent={settingsView ? "flex-start" : "center"}
       alignItems={settingsView ? "flex-start" : "center"}
       height={settingsView ? "auto" : "100vh"}
       bgcolor={settingsView ? "transparent" : "#f5f5f5"}
-      sx={{ 
+      sx={{
         width: "100%",
-        p: settingsView ? { xs: 0, sm: 2, md: 4 } : 2 
+        p: settingsView ? { xs: 0, sm: 2, md: 4 } : 2,
       }}
     >
       <Paper
         elevation={settingsView ? 0 : 6}
-        sx={{ 
+        sx={{
           // Responsive fluid widths
           width: "100%",
-          maxWidth: settingsView ? { xs: "100%", sm: 500, md: 600 } : 400, 
-          p: { xs: settingsView?0:2, sm: 3, md: 4 }, // Dynamic padding drops down on mobile screen size bounds
+          maxWidth: settingsView ? { xs: "100%", sm: 500, md: 600 } : 400,
+          p: { xs: settingsView ? 0 : 2, sm: 3, md: 4 }, // Dynamic padding drops down on mobile screen size bounds
           borderRadius: 3,
-          boxSizing: "border-box"
+          boxSizing: "border-box",
         }}
       >
         {!settingsView && (
@@ -123,7 +148,9 @@ export default function ChangePasswordForm({
               noColon
               rules={{ required: "Please enter new password" }}
               showNewPassword
-              icon={showNewPassword ? <VisibilityOffIcon /> : <VisibilityIcon />}
+              icon={
+                showNewPassword ? <VisibilityOffIcon /> : <VisibilityIcon />
+              }
               onIconClick={() => setShowNewPassword((prev) => !prev)}
             />
           </Box>
@@ -143,30 +170,56 @@ export default function ChangePasswordForm({
                 validate: (value: string) =>
                   value === newPassword || "Passwords do not match",
               }}
-              icon={showConfirmPassword ? <VisibilityOffIcon /> : <VisibilityIcon />}
+              icon={
+                showConfirmPassword ? <VisibilityOffIcon /> : <VisibilityIcon />
+              }
               onIconClick={() => setShowConfirmPassword((prev) => !prev)}
             />
           </Box>
 
           {settingsView ? (
-            <Button
-              type="submit"
-              variant="contained"
-              sx={{
-                textTransform: "none",
-                backgroundColor: "#0076df",
-                width: { xs: "100%", sm: "auto" }, // Full-width button for narrow touch surfaces
-                px: 5,
-                py: 1.2,
-                borderRadius: 2.5,
-                fontWeight: 600,
-                "&:hover": {
-                  backgroundColor: "#005cb3",
-                },
-              }}
-            >
-              Save Changes
-            </Button>
+            <Box sx={{ display: "flex", justifyContent: "space-between" }}>
+              <Button
+                type="submit"
+                variant="contained"
+                sx={{
+                  textTransform: "none",
+                  backgroundColor: "#0076df",
+                  width: { xs: "100%", sm: "auto" }, // Full-width button for narrow touch surfaces
+                  px: 5,
+                  py: 1.2,
+                  borderRadius: 2.5,
+                  fontWeight: 600,
+                  "&:hover": {
+                    backgroundColor: "#005cb3",
+                  },
+                }}
+              >
+                Save Changes
+              </Button>
+              <Box
+                sx={{
+                  display: "flex",
+                  justifyContent: "center",
+                  alignItems: "center",
+                }}
+              >
+                <Typography
+                  onClick={() => handleForgetPassword()}
+                  sx={{
+                    color: "primary.main", // Normal color (Blue)
+                    cursor: "pointer", // Hand cursor on hover
+                    userSelect: "none", // Prevents text selection on double-click
+                    "&:hover": {
+                      color: "primary.dark", // Hover color (Deep Blue)
+                      textDecoration: "underline", // Optional: highlights it as a link
+                    },
+                  }}
+                >
+                  Forget Password?
+                </Typography>
+              </Box>
+            </Box>
           ) : (
             <Button
               type="submit"

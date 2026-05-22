@@ -63,24 +63,28 @@ const BUTTON_CONFIG = [
     color: "#01a27d",
     icon: <CheckCircleIcon />,
     action: "READY",
+    disabled: false,
   },
   {
     label: "Blocked",
     color: "#e65100",
     icon: <BlockIcon />,
     action: "BLOCKED",
+    disabled: true,
   },
   {
     label: "Skip",
     color: "#4a148c",
     icon: <SkipNextIcon />,
     action: "SKIPPED",
+    disabled: true,
   },
   {
     label: "Failed",
     color: "#d32f2f",
     icon: <ErrorIcon />,
     action: "FAILED",
+    disabled: true,
   },
 ];
 
@@ -709,11 +713,12 @@ export const MyTaskStepDetails = () => {
                   gap: 2,
                 }}
               >
-                {BUTTON_CONFIG.map(({ label, color, icon }) => (
+                {BUTTON_CONFIG.map(({ label, color, icon, disabled }) => (
                   <Tooltip key={label} title={label} placement="bottom">
                     <FormButtonV2
                       variant="outlined"
                       startIcon={icon}
+                      disabled={disabled}
                       onClick={() => handleCompleteTask(label)}
                       sx={{
                         borderColor: color,
