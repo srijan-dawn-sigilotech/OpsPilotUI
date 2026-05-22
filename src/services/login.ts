@@ -35,7 +35,5 @@ export const meService = () => {
 }
 
 export const temporaryPassword = async (email: string) => {
-  return axiosClient().post(`/password/temporary-password`, {
-    params: { email: email }
-  });
+  return axiosClient().post("/password/temporary-password", {email});
 }
