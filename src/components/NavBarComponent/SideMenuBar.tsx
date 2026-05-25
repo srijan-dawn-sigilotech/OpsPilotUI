@@ -123,17 +123,6 @@ React.useEffect(() => {
  const userDetails =  useAuthStore((state)=>state.user);
  const userRole = (userDetails as any)?.role as Role | undefined;
 
-
-  //   const filteredMenu = menuConfig.filter((item) =>
-  //   hasAccess(userRole, item.path)
-  // );
-  //   const isActiveMenu = (menu: MenuItem) => {
-  //   if (menu.activePaths) {
-  //     return menu.activePaths.includes(location.pathname);
-  //   }
-  //   //return location.pathname === menu.path;
-  //     return location.pathname.startsWith(menu.path);
-  // };
   const isActiveMenu = (menu: MenuItem) => {
   // ✅ handle HOME separately
   if (menu.path === "/") {

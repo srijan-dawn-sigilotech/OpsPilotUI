@@ -32,6 +32,10 @@ import { useRunbookStore } from "../../../store/runbookStore";
 import { PdfViewerModal } from "../../../components/UI/PdfViewerModal";
 import { useAuthStore } from "../../../store/AuthStore";
 import { completeTask } from "../../../services/execution";
+import { useStartTask } from "../../../hooks/executions/useExecutionMutation";
+import { RUNBOOK_STATUS } from "../../../constants/constants";
+import type { User } from "../../UserOnbording";
+//import { useUsers } from "../../../hooks/users/useUsers";
 
 type Runbook = {
   runbookId: number;
@@ -95,14 +99,16 @@ export const MyTaskStepDetails = () => {
   const [pdfViewerModalOpen, setPdfViewerModalOpen] = useState(false);
   const [pdfFileLink, setPdfFileLink] = useState();
   const token = useAuthStore((state) => state.token);
+  const { mutateAsync: startTask } = useStartTask();
   // const [isStartTask, setIsStartTask] = useState(false);
   // const [isCompleteTask, setIsCompleteTask] = useState(false);
   const navigate = useNavigate();
   const [runbookData, setRunbookData] = useState<Runbook | null>(null);
   const [task, setTask] = useState<any | null>(null);
   const [simTask, setSimTask] = useState<any | null>(null);
-  // const [users, setUsers] = useState<User[]>([]);
-  const { startTask } = useExecutionStore();
+  //const [users, setUsers] = useState<User[]>([]);
+  // const { startTask } = useExecutionStore();
+  //const { data: users } = useUsers()
   const { fetchUsers, users } = useRunbookStore();
   const { control, getValues } = useForm({
     // defaultValues: {
@@ -110,25 +116,6 @@ export const MyTaskStepDetails = () => {
     // },
   });
 
-  // const handleCompleteTask = async (label: any) => {
-  //   if (!taskId) return;
-
-  //   try {
-  //     const payload = {
-  //       taskStatus: label,
-  //       taskId: Number(taskId),
-  //       feedbackOutput: getValues("feedback") || "",
-  //       attachmentOutput: "",
-  //     };
-  //     const res = await completeTask(payload);
-  //     if (res) {
-  //       // setIsCompleteTask(true)
-  //       await fetchTask();
-  //     }
-  //   } catch (error) {
-  //     console.error(error);
-  //   }
-  // };
 
   const handleCompleteTask = async (label: any) => {
     if (!taskId) return;
@@ -343,7 +330,7 @@ export const MyTaskStepDetails = () => {
 
                 <Box
                   visibility={
-                    task?.taskStatus.statusName === "READY" &&
+                    task?.taskStatus.statusName === RUNBOOK_STATUS.READY &&
                     !runbookData?.executionPaused
                       ? "visible"
                       : "hidden"
@@ -615,61 +602,6 @@ export const MyTaskStepDetails = () => {
                       //runbookStatus={runbookStatus}
                     />
 
-                    {/* {existingAttachments.length > 0 && (
-                    <Box sx={{}}>
-                      <Typography variant="subtitle2">
-                        Existing Attachments
-                      </Typography>
-
-                      {existingAttachments.map((file) => (
-                        <Box
-                          sx={{
-                            display: "flex",
-                            border: "1px solid #eee",
-
-                            justifyContent: "space-between",
-                            alignItems: "center",
-
-                            p: 1,
-                            borderRadius: 1,
-                            mt: 1,
-                          }}
-                        >
-                          <Button
-                            key={file.fileId}
-                            sx={{
-                              display: "flex",
-                              justifyContent: "space-between",
-                              alignItems: "center",
-                              textAlign: "left",
-                              borderRadius: 1,
-                              mt: 0,
-                              width: "100%",
-                            }}
-                            onClick={() => handlePdfViewerModalOpen(file)}
-                          >
-                           
-                            {file.fileName}
-                            
-                          </Button>
-                          {runbookStatus === "DRAFT" ? (
-                            <Button
-                              color="error"
-                              size="small"
-                              sx={{ borderRadius: 20, width: 5 }}
-                              onClick={() => {
-                                handleDeleteAttachment(file.fileId);
-                              }}
-                            >
-                              <DeleteIcon
-                                sx={{ color: "#e76d40", fontSize: 20 }}
-                              />
-                            </Button>
-                          ) : null}
-                        </Box>
-                      ))}
-                    </Box>
-                  )} */}
                   </Grid>
 
                   <Grid

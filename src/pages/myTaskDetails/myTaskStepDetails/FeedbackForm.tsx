@@ -19,6 +19,7 @@ import { getTaskDetailsById } from "../../../services/task";
 import type { Tasks } from "../../../store/runbookStore";
 import { PdfViewerModal } from "../../../components/UI/PdfViewerModal";
 import { useAuthStore } from "../../../store/AuthStore";
+import { RUNBOOK_STATUS } from "../../../constants/constants";
 
 type Attachment = {
   fileId: number;
@@ -263,7 +264,7 @@ export default function FeedbackForm({ task, refresh }: any) {
               label={task.simStatus}
               sx={{
                 fontWeight: 600,
-                ...(task.simStatus === "ACTIVE" && {
+                ...(task.simStatus === RUNBOOK_STATUS.ACTIVE && {
                   backgroundColor: "#DBFCE7", // light green
                   color: "#1B5E20", // deep green text
                 }),
@@ -289,7 +290,7 @@ export default function FeedbackForm({ task, refresh }: any) {
           )}
         </Box>
 
-        {task.simStatus === "ACTIVE" && (
+        {task.simStatus === RUNBOOK_STATUS.ACTIVE && (
           <Button
             sx={{ mt: 3 }}
             variant="contained"

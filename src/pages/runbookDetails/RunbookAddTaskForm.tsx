@@ -31,12 +31,15 @@ import {
 import { useRunbookStore } from "../../store/runbookStore";
 import { useSimulationStore } from "../../store/simulateStore";
 import DeleteIcon from "@mui/icons-material/Delete";
+
 import {
   useCreateTask,
+  useDeleteTask,
   useUpdateTask,
 } from "../../hooks/tasks/useTaskMutation";
 import { PdfViewerModal } from "../../components/UI/PdfViewerModal";
 import { useAuthStore } from "../../store/AuthStore";
+import { RUNBOOK_STATUS } from "../../constants/constants";
 
 export const ROLES = {
   ADMIN: "ADMIN",
@@ -121,15 +124,21 @@ export default function RunbookAddTaskForm({
     fetchRunbookDetails,
     fetchTasks: onTaskAdded,
     users,
-    deleteTask: onDeleteTask,
+    // deleteTask: onDeleteTask,
     multipleUserAssign,
   } = useRunbookStore();
   const params = useParams();
   const runbookIdFromRoute = Number(
     (params as any)?.runbookId ?? (params as any)?.id,
   );
-  const { mutateAsync: createTask, isPending: isCreating } = useCreateTask();
-  const { mutateAsync: updateTask, isPending: isUpdating } = useUpdateTask();
+  
+ 
+  const { mutateAsync: createTask, isPending: isCreating } =
+    useCreateTask(runbookIdFromRoute);
+  const { mutateAsync: updateTask, isPending: isUpdating } =
+    useUpdateTask(runbookIdFromRoute);
+  const { mutateAsync: deleteTask } = useDeleteTask();
+  
   const { isStartSimulate } = useSimulationStore();
   const { handleSubmit, control, setValue, getValues, reset } = useForm<any>({
     defaultValues: {
@@ -444,8 +453,7 @@ export default function RunbookAddTaskForm({
 
       if (!IsEdit) {
         await createTask(formData);
-
-        onClose();
+         onClose();
         onTaskAdded();
         return true;
       }
@@ -461,19 +469,20 @@ export default function RunbookAddTaskForm({
         });
       }
 
-      if (runbookStatus === "DRAFT") {
+      if (runbookStatus === RUNBOOK_STATUS.DRAFT) {
         await updateTask({ taskId, formData });
+       
         onClose();
       }
 
-      if (runbookStatus === "READY") {
+      if (runbookStatus === RUNBOOK_STATUS.READY) {
         await assignUser({
           taskId,
           assigneeId: Number(data.assignedTo),
         });
         const res = await getSameDepartment(taskId);
         const assignedUser = users.find(
-          (u) =>
+          (u:any) =>
             u.userId === Number(data.assignedTo || TaskDetails?.assignedToId),
         );
 
@@ -502,7 +511,7 @@ export default function RunbookAddTaskForm({
 
   const handleAssignMultipleUser = async () => {
     try {
-      if (TaskDetails?.taskId && runbookStatus === "READY") {
+      if (TaskDetails?.taskId && runbookStatus === RUNBOOK_STATUS.READY) {
         const res = await multipleUserAssign(Number(TaskDetails?.taskId));
         await fetchRunbookDetails(runbookIdFromRoute);
         await onTaskAdded();
@@ -520,8 +529,8 @@ export default function RunbookAddTaskForm({
   const handleDeleteConfirm = async () => {
     try {
       if (TaskDetails?.taskId) {
-        const success = await onDeleteTask?.(Number(TaskDetails.taskId));
-
+        const success = await deleteTask(Number(TaskDetails.taskId));
+        await onTaskAdded();
         setIsDeleteModalOpen(false);
         if (success) {
           onClose();
@@ -550,7 +559,10 @@ export default function RunbookAddTaskForm({
             sx={{
               paddingLeft: 2,
               paddingRight: 2,
-              maxHeight:  runbookStatus==="DRAFT"||runbookStatus==="READY"?"calc(100vh - 200px)":'',
+              maxHeight:
+                runbookStatus === RUNBOOK_STATUS.DRAFT || runbookStatus === RUNBOOK_STATUS.READY
+                  ? "calc(100vh - 200px)"
+                  : "",
               overflowY: "auto",
               "&::-webkit-scrollbar": { width: "6px" },
               "&::-webkit-scrollbar-thumb": {
@@ -579,17 +591,7 @@ export default function RunbookAddTaskForm({
               noColon
               disabled={isDisabled}
             />
-            {/* <FormInputTextV2
-              control={control}
-              name="Description"
-              type="text"
-              label="Description"
-              noColon
-              placeholder="Enter step Description"
-              disabled={runbookStatus === "READY"}
-            // rules={{ required: "Please enter step Description" }}
-
-            /> */}
+           
 
             <FormInputTextV2
               control={control}
@@ -691,12 +693,12 @@ export default function RunbookAddTaskForm({
                 label="Assigned To"
                 noColon
                 menus={assignedToMenu}
-                disabled={isStartSimulate || runbookStatus !== "READY"}
+                disabled={isStartSimulate || runbookStatus !== RUNBOOK_STATUS.READY}
               />
             ) : null}
 
             {/* --------------Attachment part---------------- */}
-            {runbookStatus === "DRAFT" ? (
+            {runbookStatus === RUNBOOK_STATUS.DRAFT ? (
               <FormInputFileV2
                 control={control}
                 name="attachments"
@@ -744,7 +746,7 @@ export default function RunbookAddTaskForm({
                       {file.fileName}
                       {/* </a> */}
                     </Button>
-                    {runbookStatus === "DRAFT" ? (
+                    {runbookStatus === RUNBOOK_STATUS.DRAFT ? (
                       <Button
                         color="error"
                         size="small"
@@ -783,7 +785,7 @@ export default function RunbookAddTaskForm({
             />
 
             {(dependencyFeedback || attachmentFromTask?.length > 0) &&
-              (runbookStatus === "ACTIVE" || runbookStatus === "COMPLETED") && (
+              (runbookStatus === RUNBOOK_STATUS.ACTIVE || runbookStatus === RUNBOOK_STATUS.COMPLETED) && (
                 <Box>
                   <Divider sx={{ pt: 2 }} />
                   <Typography mt={1} mb={1}>
@@ -793,16 +795,16 @@ export default function RunbookAddTaskForm({
               )}
             {/* {dependencyFeedback &&( runbookStatus === "ACTIVE"||runbookStatus === "COMPLETED") && ( */}
             {dependencyFeedback &&
-              (runbookStatus === "ACTIVE" || runbookStatus === "COMPLETED") && (
+              (runbookStatus === RUNBOOK_STATUS.ACTIVE || runbookStatus === RUNBOOK_STATUS.COMPLETED) && (
                 <Box>
-                
-
-                  <Box><b>Output: </b>&nbsp;{dependencyFeedback}</Box>
+                  <Box>
+                    <b>Output: </b>&nbsp;{dependencyFeedback}
+                  </Box>
                 </Box>
               )}
 
             {attachmentFromTask?.length > 0 &&
-              (runbookStatus === "ACTIVE" || runbookStatus === "COMPLETED") && (
+              (runbookStatus === RUNBOOK_STATUS.ACTIVE || runbookStatus === RUNBOOK_STATUS.COMPLETED) && (
                 <Box sx={{ mt: 2 }}>
                   <Typography variant="subtitle2">
                     <b>Attachments from assigned user :</b>
@@ -829,68 +831,71 @@ export default function RunbookAddTaskForm({
                 </Box>
               )}
           </Box>
-        
-        {(runbookStatus==="DRAFT"||runbookStatus==="READY")?
-          <Box>
-            <Box
-              sx={{
-                position: "fixed",
-                bottom: 0,
-                borderTop: 0,
-                boxShadow: "inset 0px 10px 15px -10px rgba(0,0,0,0.1)",
-                height: "10%",
-                width: {
-                  xs: "100vw",
-                  sm: 400,
-                },
-                visibility:
-                  isDisabled && isStartSimulate === true ? "hidden" : "visible",
-                p: 2,
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
-                bgcolor: "white",
-              }}
-            >
-              {IsEdit ? (
-                <Button
-                  variant="outlined"
-                  color="error"
-                  startIcon={<DeleteOutlineIcon />}
-                  onClick={() => setIsDeleteModalOpen(true)}
-                  sx={{
-                    textTransform: "none",
-                    borderColor: "#ffcccb",
-                    color: "#d32f2f",
-                    p: 0.5,
-                  }}
-                >
-                  Delete
-                </Button>
-              ) : (
-                <Button disabled></Button>
-              )}
 
-              <Box sx={{ display: "flex", gap: 1 }}>
-                <Button
-                  onClick={(e) => {
-                    (e.currentTarget as HTMLButtonElement).blur();
-                    onClose();
-                  }}
-                  sx={{ textTransform: "none", color: "black", p: 0.5 }}
-                >
-                  Cancel
-                </Button>
-                <Button
-                  type="submit"
-                  variant="contained"
-                  sx={{ textTransform: "none", borderRadius: 2, p: 0.5 }}
-                >
-                  {isCreating || isUpdating ? "Saving..." : "Save"}
-                </Button>
+          {runbookStatus === RUNBOOK_STATUS.DRAFT || runbookStatus === RUNBOOK_STATUS.READY ? (
+            <Box>
+              <Box
+                sx={{
+                  position: "fixed",
+                  bottom: 0,
+                  borderTop: 0,
+                  boxShadow: "inset 0px 10px 15px -10px rgba(0,0,0,0.1)",
+                  height: "10%",
+                  width: {
+                    xs: "100vw",
+                    sm: 400,
+                  },
+                  visibility:
+                    isDisabled && isStartSimulate === true
+                      ? "hidden"
+                      : "visible",
+                  p: 2,
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  bgcolor: "white",
+                }}
+              >
+                {IsEdit ? (
+                  <Button
+                    variant="outlined"
+                    color="error"
+                    startIcon={<DeleteOutlineIcon />}
+                    onClick={() => setIsDeleteModalOpen(true)}
+                    sx={{
+                      textTransform: "none",
+                      borderColor: "#ffcccb",
+                      color: "#d32f2f",
+                      p: 0.5,
+                    }}
+                  >
+                    Delete
+                  </Button>
+                ) : (
+                  <Button disabled></Button>
+                )}
+
+                <Box sx={{ display: "flex", gap: 1 }}>
+                  <Button
+                    onClick={(e) => {
+                      (e.currentTarget as HTMLButtonElement).blur();
+                      onClose();
+                    }}
+                    sx={{ textTransform: "none", color: "black", p: 0.5 }}
+                  >
+                    Cancel
+                  </Button>
+                  <Button
+                    type="submit"
+                    variant="contained"
+                    sx={{ textTransform: "none", borderRadius: 2, p: 0.5 }}
+                  >
+                    {isCreating || isUpdating ? "Saving..." : "Save"}
+                  </Button>
+                </Box>
               </Box>
             </Box>
-          </Box>:null}
+          ) : null}
         </form>
 
         <CommonFormModal

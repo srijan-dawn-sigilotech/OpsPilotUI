@@ -5,8 +5,9 @@ import { RunbookHeader } from "../../../components/UI/RunbookHeader/RunbookHeade
 import { getAllAssignedTasks } from "../../../services/task";
 import { getAllGates, editGateById } from "../../../services/gate";
 import { completeGateSimulation } from "../../../services/simulation";
-import { completeGate } from "../../../services/execution";
 import { RunbookStatus } from "../../../components/UI/runbookDataCards/RunbookStatus";
+import { useCompleteGate } from "../../../hooks/executions/useExecutionMutation";
+import { RUNBOOK_STATUS } from "../../../constants/constants";
 
 type Runbook = {
   runbookId: number;
@@ -31,7 +32,8 @@ export const MyTaskGateFeedback = () => {
   const [runbookData, setRunbookData] = useState<Runbook | null>(null);
   const [gate, setGate] = useState<any | null>(null);
   const [submitting, setSubmitting] = useState(false);
-  
+  const { mutateAsync: completeGate } = useCompleteGate();
+
   const refresh = async () => {
     if (!id || !gateId) return;
     try {
@@ -95,19 +97,19 @@ export const MyTaskGateFeedback = () => {
     return "";
   }, [gate, isSimulation]);
 
-  const canAct = useMemo(() => {
-    if (!gate) return false;
-    if (submitting) return false;
-    if (!currentStatus) return true;
-    const key = String(currentStatus).toUpperCase();
-    return key === "ACTIVE" || key === "RUNNING";
-  }, [currentStatus, gate, submitting]);
+  // const canAct = useMemo(() => {
+  //   if (!gate) return false;
+  //   if (submitting) return false;
+  //   if (!currentStatus) return true;
+  //   const key = String(currentStatus).toUpperCase();
+  //   return key === "ACTIVE" || key === "RUNNING";
+  // }, [currentStatus, gate, submitting]);
 
-  const showDecisionButtons = useMemo(() => {
-    if (!gate) return false;
-    if (!isSimulation) return true;
-    return String(gate?.simStatus || "").toUpperCase() === "ACTIVE";
-  }, [gate, isSimulation]);
+  // const showDecisionButtons = useMemo(() => {
+  //   if (!gate) return false;
+  //   if (!isSimulation) return true;
+  //   return String(gate?.simStatus || "").toUpperCase() === "ACTIVE";
+  // }, [gate, isSimulation]);
 
   const handleDecision = async (decision: "APPROVE" | "REJECT") => {
     if (!id || !gateId || !gate) return;
@@ -193,7 +195,7 @@ export const MyTaskGateFeedback = () => {
               <Chip label="-" />
             )}
           </Box>
-          {((currentStatus=== "ACTIVE" || gate?.gateStatus === "ACTIVE") && (
+          {((currentStatus=== RUNBOOK_STATUS.ACTIVE || gate?.gateStatus === RUNBOOK_STATUS.ACTIVE) && (
             <Box display="flex" gap={1.5}>
               <Button
                 variant="contained"
@@ -213,29 +215,7 @@ export const MyTaskGateFeedback = () => {
               </Button>
             </Box>
           ))}
-          {/* {showDecisionButtons 
-          && !runbookData?.executionPaused 
-          && gate?.gateStatus==="ACTIVE" 
-          ? (
-            <Box display="flex" gap={1.5}>
-              <Button
-                variant="contained"
-                color="success"
-                disabled={!canAct}
-                onClick={() => handleDecision("APPROVE")}
-              >
-                Approve
-              </Button>
-              <Button
-                variant="contained"
-                color="error"
-                disabled={!canAct}
-                onClick={() => handleDecision("REJECT")}
-              >
-                Reject
-              </Button>
-            </Box>
-          ) : null} */}
+         
         </Paper>
       </Box>
     </>

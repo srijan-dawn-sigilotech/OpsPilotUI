@@ -27,7 +27,6 @@ export default function ChangePasswordForm({
 
   const { control, handleSubmit, watch } = useForm();
   const userDetails = useAuthStore((state) => state.user);
-  console.log("userDetails", userDetails?.email);
   const [showPassword, setShowPassword] = useState(false);
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);

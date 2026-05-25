@@ -10,6 +10,7 @@ import CalendarMonthIcon from "@mui/icons-material/CalendarMonth";
 import KeyboardReturnIcon from "@mui/icons-material/KeyboardReturn";
 import ViewQuiltIcon from "@mui/icons-material/ViewQuilt";
 import type { ReactNode } from "react";
+import { RUNBOOK_STATUS } from "../../../constants/constants";
 
 export interface RunbookAction {
   label: string;
@@ -45,7 +46,7 @@ export const useRunbookActions = (props: Props): RunbookAction[] => {
       {
         label: "Start Simulate",
         show:
-          props.status === "READY" &&
+          props.status === RUNBOOK_STATUS.READY &&
           !props.startSimulate &&
           !props.isMyTaskView,
         icon: <AutoFixNormalIcon sx={{ color: "#2E7D32" }} />,
@@ -61,7 +62,7 @@ export const useRunbookActions = (props: Props): RunbookAction[] => {
       {
         label: "Stop Simulate",
         show:
-          props.status === "READY" &&
+          props.status === RUNBOOK_STATUS.READY &&
           props.startSimulate &&
           !props.isMyTaskView,
         icon: <StopCircleIcon sx={{ color: "#C62828" }} />,
@@ -76,12 +77,12 @@ export const useRunbookActions = (props: Props): RunbookAction[] => {
       },
       {
         label: "Back to Draft",
-        show: props.status === "READY" && !props.isMyTaskView,
+        show: props.status === RUNBOOK_STATUS.READY && !props.isMyTaskView,
         icon: <KeyboardReturnIcon />,
         onClick: () =>
           props.startSimulate
             ? props.setShowConfirmStop(true)
-            : props.handleStatus("DRAFT"),
+            : props.handleStatus(RUNBOOK_STATUS.DRAFT),
         sx: {
           bgcolor: "#fff",
           color: "#000",
@@ -92,7 +93,7 @@ export const useRunbookActions = (props: Props): RunbookAction[] => {
       },
       {
         label: "Schedule",
-        show: props.status === "READY" && !props.isMyTaskView,
+        show: props.status === RUNBOOK_STATUS.READY && !props.isMyTaskView,
         icon: <CalendarMonthIcon sx={{ color: "#EF6C00" }} />,
         onClick: () => props.setOpen(true),
         sx: {
@@ -106,14 +107,14 @@ export const useRunbookActions = (props: Props): RunbookAction[] => {
       {
         label: "Run",
         show:
-          (props.status === "READY" || props.status === "UPCOMING") &&
+          (props.status === RUNBOOK_STATUS.READY || props.status === RUNBOOK_STATUS.UPCOMING) &&
           !props.isMyTaskView,
         icon: <PlayArrowIcon sx={{ color: "#1565C0" }} />,
         onClick: async () => {
           if (props.startSimulate) {
             props.setActiveRunbook(true);
           } else {
-            await props.handleStatus("ACTIVE");
+            await props.handleStatus(RUNBOOK_STATUS.ACTIVE);
           }
         },
         sx: {
@@ -126,9 +127,9 @@ export const useRunbookActions = (props: Props): RunbookAction[] => {
       },
       {
         label: "Publish",
-        show: props.status === "DRAFT",
+        show: props.status === RUNBOOK_STATUS.DRAFT,
         icon: <RocketLaunchIcon />,
-        onClick: () => props.handleStatus("READY"),
+        onClick: () => props.handleStatus(RUNBOOK_STATUS.READY),
         sx: {
           bgcolor: { xs: "transparent", lg: "#1976d2" },
           color: { xs: "#1976d2", lg: "#fff" },
@@ -138,7 +139,7 @@ export const useRunbookActions = (props: Props): RunbookAction[] => {
       },
       {
         label: props.isPaused ? "Resume" : "Pause",
-        show: props.status === "ACTIVE" && !props.isMyTaskView,
+        show: props.status === RUNBOOK_STATUS.ACTIVE && !props.isMyTaskView,
         icon: props.isPaused ? (
           <PlayArrowIcon sx={{ color: "#2E7D32" }} />
         ) : (
@@ -159,7 +160,7 @@ export const useRunbookActions = (props: Props): RunbookAction[] => {
       },
       {
         label: "Abort",
-        show: props.status === "ACTIVE" && !props.isMyTaskView,
+        show: props.status === RUNBOOK_STATUS.ACTIVE && !props.isMyTaskView,
         icon: <CancelIcon sx={{ color: "#C62828" }} />,
         onClick: () => props.handleExecutionStop(props.runbookId),
         sx: {

@@ -15,14 +15,17 @@ import {
 import RunbookProgressBar from "../../components/UI/RunbookProgressBar";
 import { useRunbookStore } from "../../store/runbookStore";
 import { useSimulationStore } from "../../store/simulateStore";
+import { RUNBOOK_STATUS } from "../../constants/constants";
+
+import { useQueryClient } from "@tanstack/react-query";
 
 export const RunbookDetails = () => {
   const [data, setData] = useState<any>(null);
+  // const { data: users } = useUsers();
   const [runbookStatus, setRunbookStatus] = useState();
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { resetStartSimulate } = useSimulationStore();
-
   useEffect(() => {
     if (!id) return;
     setRunbookIds(Number(id));
@@ -62,6 +65,7 @@ export const RunbookDetails = () => {
           fetchUsers(),
           fetchCommender(),
         ]);
+        
       } catch (error) {
         console.error("Failed to fetch runbook details:", error);
       }
@@ -115,7 +119,7 @@ export const RunbookDetails = () => {
         />
       )}
 
-      {runbookStatus === "READY" && (
+      {runbookStatus === RUNBOOK_STATUS.READY && (
         <Box sx={{ px: 2, pt: 2 }}>
           <Typography
             variant="body2"
@@ -147,7 +151,7 @@ export const RunbookDetails = () => {
           );
         })}
 
-        {runbookStatus === "DRAFT" && (
+        {runbookStatus === RUNBOOK_STATUS.DRAFT && (
           <RunbookAddStage IsEdit={false} IsmodelOpen={false} />
         )}
       </Box>

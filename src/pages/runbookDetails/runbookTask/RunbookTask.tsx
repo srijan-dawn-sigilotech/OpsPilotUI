@@ -6,6 +6,7 @@ import { useRunbookStore } from "../../../store/runbookStore";
 import CommonFormModal from "../../../components/UI/CommonFormModal";
 import { useState } from "react";
 import { RunbookStatus } from "../../../components/UI/runbookDataCards/RunbookStatus";
+import { RUNBOOK_STATUS } from "../../../constants/constants";
 
 type FeedbackItem = {
   question: string;
@@ -22,12 +23,13 @@ export const RunbookTask = ({
   isGate,
 }: any) => {
   const { users } = useRunbookStore();
+ 
   const getDisplayName = () => {
     if (isGate) {
-      const user = users.find((u) => u.userId === gate?.assignedToId);
+      const user = users.find((u:any) => u.userId === gate?.assignedToId);
       return gate?.assignedToId ? user?.username : gate?.decisionMaker;
     } else {
-      const user = users.find((u) => u.userId === task?.assignedToId);
+      const user = users.find((u:any) => u.userId === task?.assignedToId);
       return task?.assignedToId ? user?.username : task?.department;
     }
   };
@@ -123,10 +125,9 @@ export const RunbookTask = ({
           </Stack>
         </Box>
       </Box>
-      {simStatus && runbookStatus === "READY" ? (
-        // <RunbookStatus status={simStatus}/>
+      {simStatus && runbookStatus === RUNBOOK_STATUS.READY ? (
         <>
-          {runbookStatus === "READY" ? (
+          {runbookStatus === RUNBOOK_STATUS.READY ? (
             <Button
               onClick={!isGate ? () => setOpenModel(true) : undefined}
               size="small"
@@ -146,27 +147,11 @@ export const RunbookTask = ({
           ) : null}
         </>
       ) : null}
-      {taskstatus && runbookStatus === "ACTIVE" ? (
+      {taskstatus && runbookStatus === RUNBOOK_STATUS.ACTIVE ? (
         <RunbookStatus status={taskstatus} />
       ) : null}
 
-      {/* {(simStatus !== "LOCKED" && simStatus !== "ACTIVE") && runbookStatus === "READY" ? (
-        <Button
-          onClick={!isGate ? () => setOpenModel(true) : undefined}
-          size="small"
-          sx={{
-            height: 22,
-            minWidth: "auto",
-            fontSize: "0.72rem",
-            borderRadius: "12px",
-            textTransform: "none",
-            px: 1.2,
-            ...statusChipSx(simStatus),
-          }}
-        >
-          {simStatus}
-        </Button>
-      ) : null} */}
+   
 
       <CommonFormModal
         open={openModel}

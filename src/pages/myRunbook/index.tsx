@@ -48,6 +48,7 @@ const MyRunbook = () => {
     defaultValues,
   });
   const [openModal, setOpenModal] = React.useState(false);
+  const {fetchRunbookDetails} = useRunbookStore()
   const [_loading, setLoading] = React.useState(false);
   const [runbooks, setRunbooks] = React.useState<Runbook[]>([]);
   const [completeRunbook, setCompleteRunbook] = React.useState<Runbook[]>([]);
@@ -128,7 +129,6 @@ const MyRunbook = () => {
 
     try {
       await useRunbookTemplate(pendingTemplateId);
-
       setSnack({
         open: true,
         message: "Runbook created successfully",
@@ -136,6 +136,7 @@ const MyRunbook = () => {
       });
 
       setStatusFilterRefreshToken((prev) => prev + 1);
+      handleRunbookFetch();
     } catch (err) {
       setSnack({
         open: true,

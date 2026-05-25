@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 import { Box, Paper, Typography, Stack, Button } from "@mui/material";
 import AddIcon from "@mui/icons-material/Add";
+import { useCreateStage, useUpdateStage } from "../../hooks/stages/useStageMutation";
 import {
   FormButtonV2,
-  FormInputFileV2,
   FormInputTextV2,
 } from "../../components/UI/InputFields";
 import { useForm } from "react-hook-form";
@@ -27,8 +27,10 @@ const RunbookAddStage = ({
   IsmodelOpen,
   initialData,
 }: RunbookAddStageProp) => {
-  const { fetchStages, createStage, updateStage, runbookId } =
+  const { fetchStages, runbookId } =
     useRunbookStore();
+const { mutateAsync: createStage } = useCreateStage();
+const { mutateAsync: updateStage } = useUpdateStage();
   const [open, setOpen] = useState(IsmodelOpen);
   const [loading, setLoading] = useState(Boolean);
 
@@ -61,7 +63,7 @@ const RunbookAddStage = ({
     try {
       if (IsEdit && stageId) {
         //Edit Stage
-        const success = await updateStage?.(stageId, payload);
+        const success = await updateStage?.({stageId, payload});
         if (success) {
           onClose?.();
           setLoading(false);
