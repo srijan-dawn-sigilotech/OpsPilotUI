@@ -3,6 +3,7 @@ import DragIndicatorIcon from "@mui/icons-material/DragIndicator";
 import PersonOutlineIcon from "@mui/icons-material/PersonOutline";
 import AccessTimeIcon from "@mui/icons-material/AccessTime";
 import { RunbookStatus } from "../../../components/UI/runbookDataCards/RunbookStatus";
+import { RUNBOOK_STATUS } from "../../../constants/constants";
 export const MyTaskStep = ({
   users,
   assignedTo,
@@ -94,27 +95,16 @@ export const MyTaskStep = ({
         </Stack>
       </Box>
 
-      {/* {simStatus ? (
-        <RunbookStatus status={simStatus}/>
-       ) : null}
-      {taskStatus && !simStatus ? (
-        <RunbookStatus status={taskStatus}/>
-      ) : null} */}
-      {/* {simStatus && runbookDetails?.runbookStatus?.statusName==="READY" ? (
-        <RunbookStatus status={simStatus}/>
-       ) : null}
-      {taskStatus  && runbookDetails?.runbookStatus?.statusName==="ACTIVE"? (
-        <RunbookStatus status={taskStatus}/>
-      ) : null} */}
-      {simStatus && runbookData?.runbookStatus?.statusName === "READY" ? (
+    
+      {simStatus && runbookData?.runbookStatus?.statusName === RUNBOOK_STATUS.READY ? (
         // <RunbookStatus status={simStatus}/>
         <>
-          {runbookData?.runbookStatus?.statusName === "READY" ? (
+          {runbookData?.runbookStatus?.statusName === RUNBOOK_STATUS.READY ? (
             <RunbookStatus status={simStatus} />
           ) : null}
         </>
       ) : null}
-      {taskStatus && runbookData?.runbookStatus?.statusName === "ACTIVE" ? (
+      {taskStatus && runbookData?.runbookStatus?.statusName === RUNBOOK_STATUS.ACTIVE ? (
         <RunbookStatus status={taskStatus} />
       ) : null}
     </Box>

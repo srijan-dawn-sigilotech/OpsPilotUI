@@ -56,14 +56,25 @@ const ReadyRunbookCard = ({ item,isMyTaskView }: { item: any,isMyTaskView:any })
                 </Box>
 
                 <Box sx={{ color: 'gray', marginBottom: 1 }}>
-                    <Box>{runbookDescription}</Box>
+                    <Box
+                        sx={{
+                            display: {xs:"-webkit-box",md:'block'},
+                            WebkitLineClamp: 1, // Forces text to stay on exactly 1 line
+                            WebkitBoxOrient: "vertical",
+                            overflow: "hidden", // Hides the text that overflows
+                            textOverflow: {xs:"ellipsis" ,md:'clip',lg:'clip'}, // Adds the "..." at the end
+                            width: "100%",
+                        }}
+                        >
+                        {runbookDescription}
+                        </Box>
                     <Box>Last simulated: {new Date(createdAt).toLocaleDateString("en-In", {
                         day: "2-digit",
                         month: "short", year: "numeric", hour: "2-digit", minute: "2-digit",
                     })}</Box>
                     <Box>Ready to run - awaiting trigger event</Box>
                 </Box>
-                <RunbookProgressBar />
+                {/* <RunbookProgressBar /> */}
 
                 <Box sx={{ display: { xs: "flex", sm: "flex", md: "none" }, alignItems: "center" }}>
                     <Box>Status:  &nbsp;</Box>

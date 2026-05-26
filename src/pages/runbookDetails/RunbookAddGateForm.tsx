@@ -9,6 +9,8 @@ import CommonFormModal from "../../components/UI/CommonFormModal";
 import {  useMemo, useState } from "react";
 import {useRunbookStore } from '../../store/runbookStore';
 import { useSimulationStore } from "../../store/simulateStore";
+import { useCreateGate, useDeleteGate, useUpdateGate } from "../../hooks/gates/useGateMutation";
+import { RUNBOOK_STATUS } from "../../constants/constants";
 
 
 type RunbookAddGateFormProp = {
@@ -37,7 +39,12 @@ export default function RunbookAddGateForm({
   
   // onDeleteGate
 }: RunbookAddGateFormProp) {
-  const {fetchGates:onGateAdded,createGate:onPostGate,updateGate:onPutGate, deleteGate:onDeleteGate} = useRunbookStore()
+  const {fetchGates:onGateAdded} = useRunbookStore();
+
+  const { mutateAsync: onPostGate } = useCreateGate();
+  const { mutateAsync: onPutGate } = useUpdateGate();
+  const { mutateAsync: onDeleteGate } = useDeleteGate();
+
   const { handleSubmit, control } = useForm({
     // 'values' replaces 'defaultValues' for reactive updates
     values: {
@@ -79,7 +86,7 @@ export default function RunbookAddGateForm({
         
             
       };
-        const success=await onPutGate?.(GateDetails.gateId,editPayload)
+        const success=await onPutGate?.( {gateId: GateDetails.gateId,payload: editPayload})
          if(success){
           onGateAdded();
           onClose();}
@@ -100,6 +107,7 @@ export default function RunbookAddGateForm({
     try {
       if (GateDetails?.gateId) {
         const success=await onDeleteGate?.(Number(GateDetails.gateId));
+        onGateAdded();
         setIsDeleteModalOpen(false);
         if(success){ onClose();}
       }
@@ -155,7 +163,7 @@ export default function RunbookAddGateForm({
             label="Assigned To"
             noColon
             menus={assignedToMenu}
-            disabled={isStartSimulate || (runbookStatus !== "READY")}
+            disabled={isStartSimulate || (runbookStatus !== RUNBOOK_STATUS.READY)}
           />):""}
 
          

@@ -22,19 +22,24 @@ import CommonFormModal from "../../components/UI/CommonFormModal";
 import { useEffect, useMemo, useState } from "react";
 import { useParams } from "react-router-dom";
 import {
+  assignUser,
   getAllTasksInsideAStage,
   getDependencyOptions,
+  getSameDepartment,
   getTaskDetailsById,
 } from "../../services/task";
 import { useRunbookStore } from "../../store/runbookStore";
 import { useSimulationStore } from "../../store/simulateStore";
 import DeleteIcon from "@mui/icons-material/Delete";
+
 import {
   useCreateTask,
+  useDeleteTask,
   useUpdateTask,
 } from "../../hooks/tasks/useTaskMutation";
 import { PdfViewerModal } from "../../components/UI/PdfViewerModal";
 import { useAuthStore } from "../../store/AuthStore";
+import { RUNBOOK_STATUS } from "../../constants/constants";
 
 export const ROLES = {
   ADMIN: "ADMIN",
@@ -56,7 +61,12 @@ export const DEPENDENCY_TYPES = {
   START_TO_FINISH: "START TO FINISH",
   FINISH_TO_FINISH: "FINISH TO FINISH",
 } as const;
-
+const dependencyTypeMap: Record<number, string> = {
+  1: "FINISH TO START",
+  2: "START TO START",
+  3: "FINISH TO FINISH",
+  4: "START TO FINISH",
+};
 const normalizeDependencyType = (value: any) => {
   if (!value) return "";
 
@@ -81,6 +91,8 @@ const normalizeDependencyType = (value: any) => {
     .toUpperCase();
 };
 
+// ✅ Utility to normalize dependency type
+
 type RunbookAddTaskFormProp = {
   onClose: () => void;
   stageId: number;
@@ -91,7 +103,7 @@ type RunbookAddTaskFormProp = {
     taskName?: string;
     department?: string;
     priority?: string;
-    duration?: number | string;
+    estimatedDuration?: number | string;
     description?: string;
     assignedToId?: number;
     attachments?: string;
@@ -112,15 +124,21 @@ export default function RunbookAddTaskForm({
     fetchRunbookDetails,
     fetchTasks: onTaskAdded,
     users,
-    deleteTask: onDeleteTask,
+    // deleteTask: onDeleteTask,
     multipleUserAssign,
   } = useRunbookStore();
   const params = useParams();
   const runbookIdFromRoute = Number(
     (params as any)?.runbookId ?? (params as any)?.id,
   );
-  const { mutateAsync: createTask, isPending: isCreating } = useCreateTask();
-  const { mutateAsync: updateTask, isPending: isUpdating } = useUpdateTask();
+  
+ 
+  const { mutateAsync: createTask, isPending: isCreating } =
+    useCreateTask(runbookIdFromRoute);
+  const { mutateAsync: updateTask, isPending: isUpdating } =
+    useUpdateTask(runbookIdFromRoute);
+  const { mutateAsync: deleteTask } = useDeleteTask();
+  
   const { isStartSimulate } = useSimulationStore();
   const { handleSubmit, control, setValue, getValues, reset } = useForm<any>({
     defaultValues: {
@@ -128,7 +146,7 @@ export default function RunbookAddTaskForm({
       Name: TaskDetails?.taskName || "",
       Description: TaskDetails?.description || "",
       Department: TaskDetails?.department || "",
-      estimatedDuration: TaskDetails?.duration || 0,
+      estimatedDuration: TaskDetails?.estimatedDuration || 0,
       assignedTo:
         TaskDetails?.assignedToId != null
           ? String(TaskDetails.assignedToId)
@@ -153,8 +171,10 @@ export default function RunbookAddTaskForm({
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const token = useAuthStore((state) => state.token);
   const [userAssignModalOpen, setUserAssignModalOpen] = useState(false);
+  const [dependencyFeedback, setDependencyFeedback] = useState("");
   const [existingAttachments, setExistingAttachments] = useState<any[]>([]);
-  const [assignUserDetails, _setAssignUserDetails] = useState({
+  const [attachmentFromTask, setAttachmentFromTask] = useState<any[]>([]);
+  const [assignUserDetails, setAssignUserDetails] = useState({
     userName: "",
     count: 0,
     role: "",
@@ -238,40 +258,45 @@ export default function RunbookAddTaskForm({
 
   useEffect(() => {
     let isMounted = true;
-
     const fetchTaskDetails = async () => {
       if (!IsEdit || !TaskDetails?.taskId) return;
+
       try {
         const res = await getTaskDetailsById(TaskDetails.taskId);
-        const task = res?.data as any;
-        if (!isMounted || !task) return;
-        const dependencyTypeFromDb = normalizeDependencyType(
-          task.dependency?.dependencyName,
-        );
+        const task = res?.data;
 
-        const matchedDependencyType =
-          dependencyTypeOptions.find(
-            (opt) => normalizeDependencyType(opt) === dependencyTypeFromDb,
-          ) || "";
+        if (!isMounted || !task) return;
+
         setExistingAttachments(task.attachments || []);
+        setAttachmentFromTask(task?.attachmentOutput || []);
+        setDependencyFeedback(task?.feedbackOutput || "");
         reset({
-          taskId: task.taskId ?? TaskDetails.taskId,
+          taskId: task.taskId ?? "",
           Name: task.taskName ?? "",
           Description: task.description ?? "",
           Department: task.department ?? "",
-          estimatedDuration: task.duration ?? 0,
-          dependencyType: matchedDependencyType,
+          estimatedDuration: task.estimatedDuration ?? 0,
+
+          // ✅ FIXED: USE dependencyId (NOT dependency object)
+          dependencyType: task.dependencyId
+            ? dependencyTypeMap[task.dependencyId]
+            : "No dependency",
+
+          dependencyTaskId: task.dependencyTaskId
+            ? String(task.dependencyTaskId)
+            : "",
+
           assignedTo:
             task.assignedToId != null ? String(task.assignedToId) : "",
-          dependencyTaskId:
-            task.dependencyTaskId != null ? String(task.dependencyTaskId) : "",
+
+          desiredOutput: task.desiredOutput ?? "",
+          attachments: [],
+          attachmentsToRemove: [],
         });
       } catch (error) {
-        // If the GET by id endpoint is unavailable, we still fall back to TaskDetails values.
         console.error(error);
       }
     };
-
     fetchTaskDetails();
 
     return () => {
@@ -387,7 +412,6 @@ export default function RunbookAddTaskForm({
   //   }
   // };
   // Path to your axiosClient file
-
   const onSubmitHandler = async (data: any): Promise<boolean> => {
     try {
       const formData = new FormData();
@@ -429,8 +453,7 @@ export default function RunbookAddTaskForm({
 
       if (!IsEdit) {
         await createTask(formData);
-
-        onClose();
+         onClose();
         onTaskAdded();
         return true;
       }
@@ -446,10 +469,39 @@ export default function RunbookAddTaskForm({
         });
       }
 
-      await updateTask({ taskId, formData });
+      if (runbookStatus === RUNBOOK_STATUS.DRAFT) {
+        await updateTask({ taskId, formData });
+       
+        onClose();
+      }
 
-      onClose();
+      if (runbookStatus === RUNBOOK_STATUS.READY) {
+        await assignUser({
+          taskId,
+          assigneeId: Number(data.assignedTo),
+        });
+        const res = await getSameDepartment(taskId);
+        const assignedUser = users.find(
+          (u:any) =>
+            u.userId === Number(data.assignedTo || TaskDetails?.assignedToId),
+        );
+
+        setAssignUserDetails({
+          userName: assignedUser?.username || "Unknown",
+          count: res.data,
+          role: TaskDetails?.department || "other",
+        });
+
+        if (res.data === 0) {
+          setUserAssignModalOpen(false);
+          onClose();
+        } else {
+          setUserAssignModalOpen(true);
+        }
+      }
+
       onTaskAdded();
+
       return true;
     } catch (error: any) {
       console.error("Request failed:", error?.response?.data || error.message);
@@ -459,14 +511,15 @@ export default function RunbookAddTaskForm({
 
   const handleAssignMultipleUser = async () => {
     try {
-      if (TaskDetails?.taskId) {
+      if (TaskDetails?.taskId && runbookStatus === RUNBOOK_STATUS.READY) {
         const res = await multipleUserAssign(Number(TaskDetails?.taskId));
         await fetchRunbookDetails(runbookIdFromRoute);
         await onTaskAdded();
         setUserAssignModalOpen(false);
-        if (res) {
-          onClose();
-        }
+        onClose();
+        // if (res) {
+        //   onClose();
+        // }
       }
     } catch (error) {
       console.error(error);
@@ -476,8 +529,8 @@ export default function RunbookAddTaskForm({
   const handleDeleteConfirm = async () => {
     try {
       if (TaskDetails?.taskId) {
-        const success = await onDeleteTask?.(Number(TaskDetails.taskId));
-
+        const success = await deleteTask(Number(TaskDetails.taskId));
+        await onTaskAdded();
         setIsDeleteModalOpen(false);
         if (success) {
           onClose();
@@ -507,9 +560,9 @@ export default function RunbookAddTaskForm({
               paddingLeft: 2,
               paddingRight: 2,
               maxHeight:
-                isDisabled || isStartSimulate
-                  ? "calc(100vh - 100px)"
-                  : "calc(100vh - 200px)",
+                runbookStatus === RUNBOOK_STATUS.DRAFT || runbookStatus === RUNBOOK_STATUS.READY
+                  ? "calc(100vh - 200px)"
+                  : "",
               overflowY: "auto",
               "&::-webkit-scrollbar": { width: "6px" },
               "&::-webkit-scrollbar-thumb": {
@@ -538,17 +591,7 @@ export default function RunbookAddTaskForm({
               noColon
               disabled={isDisabled}
             />
-            {/* <FormInputTextV2
-              control={control}
-              name="Description"
-              type="text"
-              label="Description"
-              noColon
-              placeholder="Enter step Description"
-              disabled={runbookStatus === "READY"}
-            // rules={{ required: "Please enter step Description" }}
-
-            /> */}
+           
 
             <FormInputTextV2
               control={control}
@@ -558,18 +601,7 @@ export default function RunbookAddTaskForm({
               noColon
               placeholder="Role"
               disabled={isDisabled}
-              // rules={{ required: "Please enter step Department" }}
             />
-
-            {/* <FormInputSelectV2
-            control={control}
-            name="Priority"
-            label="Priority"
-            noColon
-            menus={priorityOptions}
-            // rules={{ required: "Please select a role" }}
-            // required
-          /> */}
 
             <FormInputNumberV2
               control={control}
@@ -577,11 +609,6 @@ export default function RunbookAddTaskForm({
               label="Estimated duration (min)"
               placeholder="0"
               disabled={isDisabled}
-              // required
-              // rules={{
-              //   required: "Please enter duration",
-              //   min: { value: 0, message: "Duration cannot be negative" },
-              // }}
             />
 
             <FormInputSelectV2
@@ -666,22 +693,24 @@ export default function RunbookAddTaskForm({
                 label="Assigned To"
                 noColon
                 menus={assignedToMenu}
-                disabled={isStartSimulate || runbookStatus !== "READY"}
+                disabled={isStartSimulate || runbookStatus !== RUNBOOK_STATUS.READY}
               />
             ) : null}
-            {/* --------------Attachment part---------------- */}
 
-            <FormInputFileV2
-              control={control}
-              name="attachments"
-              label="Attachments"
-              existingAttachmentLen={existingAttachments.length}
-              multiple
-              runbookStatus={runbookStatus}
-            />
+            {/* --------------Attachment part---------------- */}
+            {runbookStatus === RUNBOOK_STATUS.DRAFT ? (
+              <FormInputFileV2
+                control={control}
+                name="attachments"
+                label="Attachments"
+                existingAttachmentLen={existingAttachments.length}
+                multiple
+                runbookStatus={runbookStatus}
+              />
+            ) : null}
 
             {existingAttachments.length > 0 && (
-              <Box sx={{ }}>
+              <Box sx={{}}>
                 <Typography variant="subtitle2">
                   Existing Attachments
                 </Typography>
@@ -717,18 +746,18 @@ export default function RunbookAddTaskForm({
                       {file.fileName}
                       {/* </a> */}
                     </Button>
-                    {runbookStatus==="DRAFT" ?
-                    <Button
-                      color="error"
-                      size="small"
-                      sx={{ borderRadius: 20, width: 5 }}
-                      onClick={() => {
-                        handleDeleteAttachment(file.fileId);
-                      }}
-                    >
-                      
-                      <DeleteIcon sx={{ color: "#e76d40", fontSize: 20 }} />
-                    </Button>:null}
+                    {runbookStatus === RUNBOOK_STATUS.DRAFT ? (
+                      <Button
+                        color="error"
+                        size="small"
+                        sx={{ borderRadius: 20, width: 5 }}
+                        onClick={() => {
+                          handleDeleteAttachment(file.fileId);
+                        }}
+                      >
+                        <DeleteIcon sx={{ color: "#e76d40", fontSize: 20 }} />
+                      </Button>
+                    ) : null}
                   </Box>
                 ))}
               </Box>
@@ -755,90 +784,118 @@ export default function RunbookAddTaskForm({
               disabled={isDisabled}
             />
 
-            {/* <FormInputSelectV2
-              control={control}
-              name="type"
-              label="Type"
-              noColon
-              menus={typeMenu}
-            />
-            <FormInputTextV2
-              control={control}
-              name="question"
-              type="text"
-              label="Label/Question"
-              noColon
-              placeholder="Enter question"
-            // rules={{ required: "Please enter step Description" }}
-
-            /> */}
-            {/* </>
-        )} */}
-          </Box>
-
-          <Box>
-            <Box
-              sx={{
-                position: "fixed",
-                bottom: 0,
-                borderTop: 0,
-                boxShadow: "inset 0px 10px 15px -10px rgba(0,0,0,0.1)",
-                height: "10%", // Changed to auto for better responsiveness
-                width: {
-                  xs: "100vw",
-                  sm: 400,
-                },
-                visibility:
-                  isDisabled && isStartSimulate === true ? "hidden" : "visible",
-                p: 2,
-                //  p: IsEdit?2:3,
-                //  pl:IsEdit?8:0,
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
-                bgcolor: "white", // Ensures content doesn't show behind it
-              }}
-            >
-              {IsEdit ? (
-                <Button
-                  variant="outlined"
-                  color="error"
-                  startIcon={<DeleteOutlineIcon />}
-                  onClick={() => setIsDeleteModalOpen(true)}
-                  sx={{
-                    textTransform: "none",
-                    borderColor: "#ffcccb",
-                    color: "#d32f2f",
-                    p: 0.5,
-                  }}
-                >
-                  Delete
-                </Button>
-              ) : (
-                <Button disabled></Button>
+            {(dependencyFeedback || attachmentFromTask?.length > 0) &&
+              (runbookStatus === RUNBOOK_STATUS.ACTIVE || runbookStatus === RUNBOOK_STATUS.COMPLETED) && (
+                <Box>
+                  <Divider sx={{ pt: 2 }} />
+                  <Typography mt={1} mb={1}>
+                    <b>Output from assigned user</b>
+                  </Typography>
+                </Box>
+              )}
+            {/* {dependencyFeedback &&( runbookStatus === "ACTIVE"||runbookStatus === "COMPLETED") && ( */}
+            {dependencyFeedback &&
+              (runbookStatus === RUNBOOK_STATUS.ACTIVE || runbookStatus === RUNBOOK_STATUS.COMPLETED) && (
+                <Box>
+                  <Box>
+                    <b>Output: </b>&nbsp;{dependencyFeedback}
+                  </Box>
+                </Box>
               )}
 
-              <Box sx={{ display: "flex", gap: 1 }}>
-                <Button
-                  onClick={(e) => {
-                    //to prevent the console warning(focus warning)
-                    (e.currentTarget as HTMLButtonElement).blur();
-                    onClose();
-                  }}
-                  sx={{ textTransform: "none", color: "black", p: 0.5 }}
-                >
-                  Cancel
-                </Button>
-                <Button
-                  type="submit"
-                  variant="contained"
-                  sx={{ textTransform: "none", borderRadius: 2, p: 0.5 }}
-                >
-                  {isCreating || isUpdating ? "Saving..." : "Save"}
-                </Button>
+            {attachmentFromTask?.length > 0 &&
+              (runbookStatus === RUNBOOK_STATUS.ACTIVE || runbookStatus === RUNBOOK_STATUS.COMPLETED) && (
+                <Box sx={{ mt: 2 }}>
+                  <Typography variant="subtitle2">
+                    <b>Attachments from assigned user :</b>
+                  </Typography>
+
+                  {attachmentFromTask.map((file: any) => (
+                    <Button
+                      key={file.fileId}
+                      sx={{
+                        display: "flex",
+                        justifyContent: "space-between",
+                        alignItems: "center",
+                        border: "1px solid #eee",
+                        p: 1,
+                        borderRadius: 1,
+                        mt: 1,
+                        width: "100%",
+                      }}
+                      onClick={() => handlePdfViewerModalOpen(file)}
+                    >
+                      {file.fileName}
+                    </Button>
+                  ))}
+                </Box>
+              )}
+          </Box>
+
+          {runbookStatus === RUNBOOK_STATUS.DRAFT || runbookStatus === RUNBOOK_STATUS.READY ? (
+            <Box>
+              <Box
+                sx={{
+                  position: "fixed",
+                  bottom: 0,
+                  borderTop: 0,
+                  boxShadow: "inset 0px 10px 15px -10px rgba(0,0,0,0.1)",
+                  height: "10%",
+                  width: {
+                    xs: "100vw",
+                    sm: 400,
+                  },
+                  visibility:
+                    isDisabled && isStartSimulate === true
+                      ? "hidden"
+                      : "visible",
+                  p: 2,
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  bgcolor: "white",
+                }}
+              >
+                {IsEdit ? (
+                  <Button
+                    variant="outlined"
+                    color="error"
+                    startIcon={<DeleteOutlineIcon />}
+                    onClick={() => setIsDeleteModalOpen(true)}
+                    sx={{
+                      textTransform: "none",
+                      borderColor: "#ffcccb",
+                      color: "#d32f2f",
+                      p: 0.5,
+                    }}
+                  >
+                    Delete
+                  </Button>
+                ) : (
+                  <Button disabled></Button>
+                )}
+
+                <Box sx={{ display: "flex", gap: 1 }}>
+                  <Button
+                    onClick={(e) => {
+                      (e.currentTarget as HTMLButtonElement).blur();
+                      onClose();
+                    }}
+                    sx={{ textTransform: "none", color: "black", p: 0.5 }}
+                  >
+                    Cancel
+                  </Button>
+                  <Button
+                    type="submit"
+                    variant="contained"
+                    sx={{ textTransform: "none", borderRadius: 2, p: 0.5 }}
+                  >
+                    {isCreating || isUpdating ? "Saving..." : "Save"}
+                  </Button>
+                </Box>
               </Box>
             </Box>
-          </Box>
+          ) : null}
         </form>
 
         <CommonFormModal

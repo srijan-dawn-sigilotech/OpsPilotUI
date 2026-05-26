@@ -134,26 +134,6 @@ export default function CompanyOnboardingSignIn() {
 
       <NotificationAppSnackbar openSnackbar={openSnackbar} onClose={() => setOpenSnackbar(false)} messageSnackBar={snackBarMessage} backgroundcolor={isSuccess ? "rgba(46, 125, 50, 0.95)" : "rgba(211, 47, 47, 0.95)"} icon={isSuccess ? CheckCircleOutlineIcon : CancelIcon} />
 
-      {/* <Snackbar
-        open={openSnackbar}
-        autoHideDuration={5000}
-        onClose={() => setOpenSnackbar(false)}
-        slots={{
-          transition:SlideTransition
-        }}
-        message={
-          <Box display="flex" alignItems="center" gap={1}>
-              {isSuccess?
-                <CheckCircleOutlineIcon fontSize="small"/>:<CancelIcon fontSize="small"/>}{snackBarMessage}
-          </Box>
-        }
-        anchorOrigin={{ vertical: "bottom", horizontal: "left" }}
-        slotProps={{
-          content:{ sx: {
-            backgroundColor:isSuccess? "rgba(46, 125, 50, 0.95)": "rgba(211, 47, 47, 0.95)",
-          },}
-        }}
-      /> */}
     </Box>
   );
 }

@@ -23,13 +23,11 @@ type RunbookDataCardProps = {
 const RunbookDataCard = ({ data, isMyTaskView,isSimulate }: RunbookDataCardProps) => {
    return (
   <>
+  <Box sx={{border:0,maxHeight: "calc(100vh - 200px)", overflowY: "auto", pt: 3, pb:5, pl:2, pr:2, m:2}}>
     {!data || data.length === 0 ? (
       <Box>
         <Box sx={{ p: 0 }}>
           <Box
-            fullWidth
-            variant="text"
-           
             sx={{
               py: 1.5,
               textTransform: "none",
@@ -67,6 +65,7 @@ const RunbookDataCard = ({ data, isMyTaskView,isSimulate }: RunbookDataCardProps
         })}
       </Box>
     )}
+    </Box>
   </>
 )}
 

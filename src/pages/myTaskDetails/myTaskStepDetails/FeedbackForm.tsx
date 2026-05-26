@@ -1,9 +1,33 @@
-import { Box, Typography, Paper, Chip, Button, Modal, Stepper,
-  Step, StepLabel, TextField, Divider } from "@mui/material";
-import { useState, useMemo } from "react";
+import {
+  Box,
+  Typography,
+  Paper,
+  Chip,
+  Button,
+  Modal,
+  Stepper,
+  Step,
+  StepLabel,
+  TextField,
+  Divider,
+} from "@mui/material";
+import { useState, useMemo, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { completeTaskSimulation } from "../../../services/simulation";
 import { FormInputTextArea } from "../../../components/UI/InputFields";
+import { getTaskDetailsById } from "../../../services/task";
+import type { Tasks } from "../../../store/runbookStore";
+import { PdfViewerModal } from "../../../components/UI/PdfViewerModal";
+import { useAuthStore } from "../../../store/AuthStore";
+import { RUNBOOK_STATUS } from "../../../constants/constants";
+
+type Attachment = {
+  fileId: number;
+  fileName: string;
+  mimeType: string;
+  size: string;
+  previewUrl: string;
+};
 
 const modalStyle = {
   position: "absolute",
@@ -42,8 +66,8 @@ const ToggleCard = ({ label, selected, onClick }: any) => (
       fontWeight: 600,
       transition: "all 0.15s ease",
       "&:hover": {
-        borderColor: "primary.main"
-      }
+        borderColor: "primary.main",
+      },
     }}
   >
     {label}
@@ -53,15 +77,20 @@ const ToggleCard = ({ label, selected, onClick }: any) => (
 export default function FeedbackForm({ task, refresh }: any) {
   const [open, setOpen] = useState(false);
   const [step, setStep] = useState(0);
+  const [taskDetails, setTaskDetails] = useState<Tasks>();
+  const [existingAttachments, setExistingAttachments] = useState<any[]>([]);
+  const [pdfViewerModalOpen, setPdfViewerModalOpen] = useState(false);
+  const [pdfFileLink, setPdfFileLink] = useState();
+  const token = useAuthStore((state) => state.token);
 
   const [answers, setAnswers] = useState({
     clarity: "",
-    clarityNote:"",
+    clarityNote: "",
     ownership: "",
-    ownershipNote:"",
+    ownershipNote: "",
     durationType: "",
     durationValue: "",
-    durationNote: ""
+    durationNote: "",
   });
 
   const [feedback, setFeedback] = useState("");
@@ -74,21 +103,17 @@ export default function FeedbackForm({ task, refresh }: any) {
       hour12: true,
       day: "2-digit",
       month: "2-digit",
-      year: "numeric"
+      year: "numeric",
     });
   };
 
   const buildFeedbackString = () => {
     const q1 = `Q1: The instructions are clear enough to execute — ${answers.clarity}${
-    answers.clarityNote?.trim()
-      ? ` (Note: ${answers.clarityNote})`
-      : ""
-  }`;
+      answers.clarityNote?.trim() ? ` (Note: ${answers.clarityNote})` : ""
+    }`;
     const q2 = `Q2: I am the right person for this step — ${answers.ownership}${
-    answers.ownershipNote?.trim()
-      ? ` (Note: ${answers.ownershipNote})`
-      : ""
-  }`;
+      answers.ownershipNote?.trim() ? ` (Note: ${answers.ownershipNote})` : ""
+    }`;
 
     let q3 = `Q3: Can this step be executed in estimated time — `;
     if (answers.durationType === "YES") q3 += "YES";
@@ -99,9 +124,7 @@ export default function FeedbackForm({ task, refresh }: any) {
     if (answers.durationType === "DEPENDS")
       q3 += `Depends — ${answers.durationNote}`;
 
-    const optional = feedback
-      ? `Optional Feedback note — ${feedback}`
-      : "";
+    const optional = feedback ? `Optional Feedback note — ${feedback}` : "";
 
     return [q1, q2, q3, optional].filter(Boolean).join("\n");
   };
@@ -109,7 +132,7 @@ export default function FeedbackForm({ task, refresh }: any) {
   const handleSubmit = async () => {
     await completeTaskSimulation({
       taskId: task.taskId,
-      feedback: buildFeedbackString()
+      feedback: buildFeedbackString(),
     });
 
     setOpen(false);
@@ -117,18 +140,37 @@ export default function FeedbackForm({ task, refresh }: any) {
     setFeedback("");
     setAnswers({
       clarity: "",
-      clarityNote:"",
+      clarityNote: "",
       ownership: "",
-      ownershipNote:"",
+      ownershipNote: "",
       durationType: "",
       durationValue: "",
-      durationNote: ""
+      durationNote: "",
     });
 
     task.simStatus = "DONE";
     task.simFeedback = buildFeedbackString();
     task.simCompletedAt = new Date().toISOString();
     refresh();
+  };
+
+  useEffect(() => {
+    const taskDetailsById = async () => {
+      try {
+        const res = await getTaskDetailsById(Number(task?.taskId));
+        setTaskDetails(res.data);
+        setExistingAttachments(res.data.attachments || []);
+      } catch (error) {
+        console.error(error);
+      }
+    };
+    taskDetailsById();
+    
+  }, []);
+  const handlePdfViewerModalOpen = (file: any) => {
+    if (!file?.previewUrl) return;
+    setPdfViewerModalOpen(true);
+    setPdfFileLink(file?.previewUrl);
   };
 
   const isNextDisabled = useMemo(() => {
@@ -142,8 +184,7 @@ export default function FeedbackForm({ task, refresh }: any) {
         ((answers.durationType === "FASTER" ||
           answers.durationType === "LONGER") &&
           !answers.durationValue) ||
-        (answers.durationType === "DEPENDS" &&
-          !answers.durationNote.trim())
+        (answers.durationType === "DEPENDS" && !answers.durationNote.trim())
       );
 
     return false;
@@ -153,27 +194,77 @@ export default function FeedbackForm({ task, refresh }: any) {
     <Box p={3}>
       <Paper sx={{ p: 3, borderRadius: 3 }}>
         <Typography variant="h5" fontWeight={700}>
-          {task.taskName}
+          {taskDetails?.taskName}
         </Typography>
 
         <Typography color="text.secondary" mt={1}>
-          {task.description || "No description"}
+          {taskDetails?.description || "No description"}
         </Typography>
 
         <Divider sx={{ my: 2 }} />
 
         <Box display="grid" gap={1}>
-          <Typography><b>Department:</b> {task.department || "-"}</Typography>
-          <Typography><b>Duration:</b> {task.duration || "-"} min</Typography>
-          <Typography><b>Attachments:</b> {task.attachments || "-"}</Typography>
-          <Typography><b>Required Output:</b> {task.desiredOutput || "-"}</Typography>
+          <Typography>
+            <b>Role:</b> {taskDetails?.department || "-"}
+          </Typography>
+          <Typography>
+            <b>Estimated Duration:</b> {taskDetails?.estimatedDuration || "-"} min
+          </Typography>
+          <Box>
+            <Typography>
+              <b>Attachments:</b>
+            </Typography>
+
+            {existingAttachments.length > 0 && (
+              <Box sx={{}}>
+                {existingAttachments.map((file) => (
+                  <Box
+                    sx={{
+                      display: "flex",
+                      border: "1px solid #eee",
+
+                      justifyContent: "space-between",
+                      alignItems: "center",
+
+                      p: 1,
+                      borderRadius: 1,
+                      mt: 1,
+                    }}
+                  >
+                    <Button
+                      key={file.fileId}
+                      sx={{
+                        display: "flex",
+                        justifyContent: "space-between",
+                        alignItems: "center",
+                        textAlign: "left",
+                        borderRadius: 1,
+                        mt: 0,
+                        width: "100%",
+                      }}
+                      onClick={() => handlePdfViewerModalOpen(file)}
+                    >
+                      {/* <a href={file.fileUrl} target="_blank" rel="noreferrer"> */}
+                      {file.fileName}
+                      {/* </a> */}
+                    </Button>
+                  </Box>
+                ))}
+              </Box>
+            )}
+          </Box>
+          <Typography>
+            <b>Required Output:</b> {task.desiredOutput || "-"}
+          </Typography>
           <Box display="flex" gap={1} alignItems="center">
-            <Typography><b>Simulation Status:</b></Typography>
+            <Typography>
+              <b>Simulation Status:</b>
+            </Typography>
             <Chip
               label={task.simStatus}
               sx={{
                 fontWeight: 600,
-                ...(task.simStatus === "ACTIVE" && {
+                ...(task.simStatus === RUNBOOK_STATUS.ACTIVE && {
                   backgroundColor: "#DBFCE7", // light green
                   color: "#1B5E20", // deep green text
                 }),
@@ -187,7 +278,8 @@ export default function FeedbackForm({ task, refresh }: any) {
 
           {task.simFeedback && (
             <Typography sx={{ whiteSpace: "pre-line" }}>
-              <b>Feedback:</b><br /> {task.simFeedback}
+              <b>Feedback:</b>
+              <br /> {task.simFeedback}
             </Typography>
           )}
 
@@ -198,8 +290,12 @@ export default function FeedbackForm({ task, refresh }: any) {
           )}
         </Box>
 
-        {task.simStatus === "ACTIVE" && (
-          <Button sx={{ mt: 3 }} variant="contained" onClick={() => setOpen(true)}>
+        {task.simStatus === RUNBOOK_STATUS.ACTIVE && (
+          <Button
+            sx={{ mt: 3 }}
+            variant="contained"
+            onClick={() => setOpen(true)}
+          >
             Feedback
           </Button>
         )}
@@ -209,96 +305,96 @@ export default function FeedbackForm({ task, refresh }: any) {
         <Box sx={modalStyle}>
           <Stepper activeStep={step} sx={{ mb: 3 }}>
             {["Clarity", "Ownership", "Duration", "Feedback"].map((_, i) => (
-              <Step key={i}><StepLabel /></Step>
+              <Step key={i}>
+                <StepLabel />
+              </Step>
             ))}
           </Stepper>
 
           <AnimatePresence mode="wait">
             {step === 0 && (
               <MotionBox key="s0">
-                <Typography mb={2}>Instructions are clear enough to execute this task</Typography>
-                
+                <Typography mb={2}>
+                  Instructions are clear enough to execute this task
+                </Typography>
+
                 <Box display="flex" gap={2}>
                   <ToggleCard
                     label="Yes"
                     selected={answers.clarity === "YES"}
-                    onClick={() =>
-                      setAnswers({ ...answers, clarity: "YES" })
-                    }
+                    onClick={() => setAnswers({ ...answers, clarity: "YES" })}
                   />
                   <ToggleCard
                     label="No"
                     selected={answers.clarity === "NO"}
-                    onClick={() =>
-                      setAnswers({ ...answers, clarity: "NO" })
-                    }
+                    onClick={() => setAnswers({ ...answers, clarity: "NO" })}
                   />
                 </Box>
-                <Box sx={{marginTop:2}}>
-                {answers.clarity==="NO"?
-                <FormInputTextArea
+                <Box sx={{ marginTop: 2 }}>
+                  {answers.clarity === "NO" ? (
+                    <FormInputTextArea
                       label=""
                       placeholder="Briefly state your concerns...(Optional)"
                       rows={2}
                       value={answers.clarityNote}
-                      onChange={(e:any) =>
+                      onChange={(e: any) =>
                         setAnswers({ ...answers, clarityNote: e.target.value })
                       }
-                    />:null
-                }
+                    />
+                  ) : null}
                 </Box>
-
-
               </MotionBox>
             )}
 
             {step === 1 && (
               <MotionBox key="s1">
-                <Typography mb={2}>I am the right person to execute this task</Typography>
-                
+                <Typography mb={2}>
+                  I am the right person to execute this task
+                </Typography>
+
                 <Box display="flex" gap={2}>
                   <ToggleCard
                     label="Yes"
                     selected={answers.ownership === "YES"}
-                    onClick={() =>
-                      setAnswers({ ...answers, ownership: "YES" })
-                    }
+                    onClick={() => setAnswers({ ...answers, ownership: "YES" })}
                   />
                   <ToggleCard
                     label="No"
                     selected={answers.ownership === "NO"}
-                    onClick={() =>
-                      setAnswers({ ...answers, ownership: "NO" })
-                    }
+                    onClick={() => setAnswers({ ...answers, ownership: "NO" })}
                   />
                 </Box>
-                 <Box sx={{marginTop:2}}>
-                  {answers.ownership==="NO"?
-                 <FormInputTextArea
+                <Box sx={{ marginTop: 2 }}>
+                  {answers.ownership === "NO" ? (
+                    <FormInputTextArea
                       label=""
                       placeholder="Briefly state your concerns...(Optional)"
                       rows={2}
                       value={answers.ownershipNote}
-                      onChange={(e:any) =>
-                        setAnswers({ ...answers, ownershipNote: e.target.value })
+                      onChange={(e: any) =>
+                        setAnswers({
+                          ...answers,
+                          ownershipNote: e.target.value,
+                        })
                       }
-                    />:null}
-                    </Box>
-
-
+                    />
+                  ) : null}
+                </Box>
               </MotionBox>
             )}
 
             {step === 2 && (
               <MotionBox key="s2">
-                <Typography mb={2}>Can it be completed in expected time ?</Typography>
+                <Typography mb={2}>
+                  Can it be completed in expected time ?
+                </Typography>
 
                 <Box display="flex" flexDirection="column" gap={2}>
                   {[
                     ["YES", "Yes"],
                     ["FASTER", "No, faster"],
                     ["LONGER", "No, longer"],
-                    ["DEPENDS", "It depends"]
+                    ["DEPENDS", "It depends"],
                   ].map(([value, label]) => (
                     <ToggleCard
                       key={value}
@@ -309,7 +405,7 @@ export default function FeedbackForm({ task, refresh }: any) {
                           ...answers,
                           durationType: value,
                           durationValue: "",
-                          durationNote: ""
+                          durationNote: "",
                         })
                       }
                     />
@@ -317,22 +413,25 @@ export default function FeedbackForm({ task, refresh }: any) {
 
                   {(answers.durationType === "FASTER" ||
                     answers.durationType === "LONGER") && (
-                      <TextField
-                        label="Minutes"
-                        type="number"
-                        value={answers.durationValue}
-                        onChange={(e) =>
-                          setAnswers({ ...answers, durationValue: e.target.value })
-                        }
-                      />
-                    )}
+                    <TextField
+                      label="Minutes"
+                      type="number"
+                      value={answers.durationValue}
+                      onChange={(e) =>
+                        setAnswers({
+                          ...answers,
+                          durationValue: e.target.value,
+                        })
+                      }
+                    />
+                  )}
 
                   {answers.durationType === "DEPENDS" && (
                     <FormInputTextArea
                       label="Explain"
                       rows={2}
                       value={answers.durationNote}
-                      onChange={(e:any) =>
+                      onChange={(e: any) =>
                         setAnswers({ ...answers, durationNote: e.target.value })
                       }
                     />
@@ -343,12 +442,14 @@ export default function FeedbackForm({ task, refresh }: any) {
 
             {step === 3 && (
               <MotionBox key="s3">
-                <Typography mb={1}>Do you want to give any additional feedback ?</Typography>
+                <Typography mb={1}>
+                  Do you want to give any additional feedback ?
+                </Typography>
                 <FormInputTextArea
                   placeholder="Feedback"
                   rows={3}
                   value={feedback}
-                  onChange={(e:any) => setFeedback(e.target.value)}
+                  onChange={(e: any) => setFeedback(e.target.value)}
                 />
               </MotionBox>
             )}
@@ -377,6 +478,12 @@ export default function FeedbackForm({ task, refresh }: any) {
           </Box>
         </Box>
       </Modal>
+      <PdfViewerModal
+        open={pdfViewerModalOpen}
+        onClose={() => setPdfViewerModalOpen(false)}
+        fileUrl={pdfFileLink}
+        token={token ?? undefined}
+      />
     </Box>
   );
 }

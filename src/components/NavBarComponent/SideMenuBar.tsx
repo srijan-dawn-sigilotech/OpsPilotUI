@@ -19,8 +19,9 @@ import DialogActions from '@mui/material/DialogActions';
 import Button from '@mui/material/Button';
 import { useTheme, useMediaQuery } from "@mui/material";
 import LogoutIcon from '@mui/icons-material/Logout';
-
+import { useLocation } from "react-router-dom";
 import { menuConfig } from './MenuConfig/MenuConfig';
+import type { MenuItem } from './MenuConfig/MenuConfig';
 import { NavLink, useNavigate } from 'react-router-dom';
 
 import { ROUTES } from '../../routes/Routes';
@@ -81,6 +82,7 @@ const Drawer = styled(MuiDrawer, {
 
 export default function MiniDrawer() {
   const theme = useTheme();
+  const location = useLocation();
   const isTabletOrBelow = useMediaQuery(theme.breakpoints.down("md"));
   const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
   const [open, setOpen] = React.useState(!isMobile);
@@ -121,12 +123,31 @@ React.useEffect(() => {
  const userDetails =  useAuthStore((state)=>state.user);
  const userRole = (userDetails as any)?.role as Role | undefined;
 
-  // const filteredMenu = menuConfig.filter(menu =>
-  //   menu.roles.includes(userRole as string)
-  // );
-    const filteredMenu = menuConfig.filter((item) =>
-    hasAccess(userRole, item.path)
+ const filteredMenu = React.useMemo(() => {
+  if (!userRole) return [];
+
+  return menuConfig.filter((menu) =>
+    hasAccess(userRole, menu.path)
   );
+}, [userRole]);
+
+  const isActiveMenu = (menu: MenuItem) => {
+  // ✅ handle HOME separately
+  if (menu.path === "/") {
+    return location.pathname === "/";
+  }
+
+  // ✅ check custom active paths
+  if (menu.activePaths) {
+    return menu.activePaths.some((path) =>
+      location.pathname.startsWith(path)
+    );
+  }
+
+  // ✅ normal matching
+  return location.pathname.startsWith(menu.path);
+};
+ 
 
   return (
     <Box>
@@ -182,45 +203,59 @@ React.useEffect(() => {
 
           {/* Menu Items */}
           <Box sx={{ flexGrow: 1 }}>
+           
             <List>
-              {filteredMenu.map((menu) => (
-                <NavLink
-                  to={menu.path}
-                  key={menu.index}
-                  style={{ textDecoration: 'none' }}
-                >
-                  {({ isActive }) => ( 
-                  <ListItem disablePadding sx={{ display: 'block', color: 'white' }}>
-                    <ListItemButton
-                      sx={{
-                        minHeight: 48,
-                        px: 2.5,
-                        justifyContent: open ? 'initial' : 'center',
-                        borderLeft: isActive ? '4px solid white' : '4px solid transparent',
-                        backgroundColor:isActive?'#0162ad':'transparent'
-                      }}
-                    >
-                      <ListItemIcon
-                        sx={{
-                          minWidth: 0,
-                          justifyContent: 'center',
-                          color: 'white',
-                          mr: open ? 3 : 'auto',
-                        }}
-                      >
-                        <menu.icon />
-                      </ListItemIcon>
+          {filteredMenu.map((menu) => {
+            const Icon = menu.icon;
+            const isActive = isActiveMenu(menu);
 
-                      <ListItemText
-                        primary={menu.label}
-                        sx={{ opacity: open ? 1 : 0 }}
-                      />
-                    </ListItemButton>
-                  </ListItem>
-                  )}
-                </NavLink>
-              ))}
-            </List>
+            return (
+              <ListItem key={menu.index} disablePadding sx={{ display: 'block', color: 'white' }}>
+                <ListItemButton
+                  onClick={() => navigate(menu.path)}
+                  sx={{
+                    minHeight: 48,
+                    px: 2.5,
+                    justifyContent: open ? "initial" : "center",
+
+                    // ✅ ACTIVE STYLE
+                    borderLeft: isActive
+                      ? "4px solid white"
+                      : "4px solid transparent",
+
+                    backgroundColor: isActive
+                      ? "#0162ad"
+                      : "transparent",
+
+                    "&:hover": {
+                      backgroundColor: "#0162adb8",
+                    },
+                  }}
+                >
+                  {/* ICON */}
+                  <ListItemIcon
+                    sx={{
+                      minWidth: 0,
+                      mr: open ? 3 : "auto",
+                      justifyContent: "center",
+                      color: "inherit",
+                    }}
+                  >
+                    <Icon />
+                  </ListItemIcon>
+
+                  {/* TEXT */}
+                  <ListItemText
+                    primary={menu.label}
+                    sx={{
+                      opacity: open ? 1 : 0,
+                    }}
+                  />
+                </ListItemButton>
+              </ListItem>
+            );
+          })}
+        </List>
           </Box>
 
           {/* Logout at Bottom */}

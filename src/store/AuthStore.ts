@@ -2,11 +2,19 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { meService } from "../services/login";
 import type { Role } from "../constants/roles";
-
+import { useQueryClient } from "@tanstack/react-query";
+interface Company {
+  companyId: number;
+  companyName: string;
+  adminEmail?: string;
+  description?: string;
+}
 interface User {
+  userId: number;
   username: string;
-  role: Role;
   email?: string;
+  role: Role;
+  company: Company;   
 }
 interface AuthStore {
   token: string | null;

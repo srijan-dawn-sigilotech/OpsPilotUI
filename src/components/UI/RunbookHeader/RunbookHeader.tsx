@@ -2,8 +2,8 @@ import { Box, Typography, Stack, Tooltip, Alert } from "@mui/material";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import { FormButtonV2 } from "../InputFields";
 import { RunbookStatus } from "../runbookDataCards/RunbookStatus";
-import { publishRunbook,getRunbookTemplates } from "../../../services/runbook";
-import { useNavigate } from "react-router-dom";
+import { publishRunbook, getRunbookTemplates } from "../../../services/runbook";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { useEffect, useState } from "react";
 import { startSimulation, stopSimulation } from "../../../services/simulation";
@@ -23,6 +23,22 @@ import { StopSimulationModal } from "./modals/StopSimulationModal";
 import { BackToDraftModal } from "./modals/BackToDraftModal";
 import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
 import { DeleteRunbookModal } from "./modals/DeleteRunbookModal";
+import {
+  executionStart,
+  pauseResumeRunbook,
+} from "../../../services/execution";
+import HistoryIcon from "@mui/icons-material/History";
+import RunbookDrawer from "../RunbookDrawer";
+import ActivitylogDrawer from "./modals/ActivityLogDrawer";
+import { getActivitylog } from "../../../services/activitylog";
+import { useTasks } from "../../../hooks/tasks/useTasks";
+import {
+  useCreateRunbookTemplate,
+  useDeleteRunbook,
+  useScheduleRunbook,
+  useUpdateRunbook,
+} from "../../../hooks/runbooks/useRunbookMutation";
+import { useExecutionStop } from "../../../hooks/executions/useExecutionMutation";
 
 type RunbookHeaderProps = {
   runbookId: string | undefined;
@@ -37,14 +53,14 @@ type RunbookHeaderProps = {
   scheduleRunbook?: (payload: any) => void;
 };
 export interface Runbook {
-  createdAt: string;        // ISO date string
+  createdAt: string; // ISO date string
   createdById: number;
   deletedAt: string | null;
   endDate: string | null;
   executionPaused: boolean;
   isDeleted: boolean;
   isSimulating: boolean;
-  modifiedAt: string;       // ISO date string
+  modifiedAt: string; // ISO date string
   modifiedById: number;
   runbookDescription: string;
   runbookId: number;
@@ -62,7 +78,6 @@ export const RunbookHeader = ({
   isMyTaskView,
   isSimulating,
 }: RunbookHeaderProps) => {
-
   const { control, handleSubmit } = useForm({
     defaultValues: {
       scheduleDate: null, // Default to today
@@ -78,6 +93,8 @@ export const RunbookHeader = ({
       runbookDescription: "",
     },
   });
+  const location = useLocation();
+  const isRunbookPage = location.pathname.includes("/myrunbook");
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   //const [startSimulate, setStartSimulate] = useState(isSimulating);
@@ -85,24 +102,40 @@ export const RunbookHeader = ({
   const [showConfirmStop, setShowConfirmStop] = useState(false);
   const [activeRunbook, setActiveRunbook] = useState(false);
   const { setIsStartSimulate, resetStartSimulate } = useSimulationStore();
-  const [openRunbookDeleteModal,setOpenRunbookDeleteModal] = useState(false)
+  const [openRunbookDeleteModal, setOpenRunbookDeleteModal] = useState(false);
+  const { data: tasks, refetch: fetchTasks } = useTasks(Number(runbookId));
   const {
-    executionStart,
-    executionStop,
+    // executionStart,
+    // executionStop,
     closeExecutionSnack,
-    toggleRunbookPause,
   } = useExecutionStore();
-
-  const scheduleRunbook = useRunbookStore((s) => s.scheduleRunbook);
+  const { mutateAsync: executionStop } = useExecutionStop();
+  // const scheduleRunbook = useRunbookStore((s) => s.scheduleRunbook);
+  const { mutateAsync: scheduleRunbook, isPending } = useScheduleRunbook();
   const runbookDataStore = useRunbookStore((s) => s.runbookData);
-  const [isRunbookTemplate,setIsRunbookTemplate] = useState(false);
-  const { fetchRunbookDetails, fetchGates, fetchTasks, updateRunbook,deleteRunbook,createRunbookTemplate } =
-    useRunbookStore();
+  const [isRunbookTemplate, setIsRunbookTemplate] = useState(false);
+  const [activityLogs, setActivityLogs] = useState<any[]>([]);
+  const [activityDrawerOpen, setActivityDrawerOpen] = useState(false);
+  const {
+    fetchRunbookDetails,
+    fetchGates,
+    // fetchTasks,
+    // createRunbookTemplate,
+    setSelectedFilterStatus,
+  } = useRunbookStore();
+  const { mutateAsync: updateRunbook } = useUpdateRunbook();
+  const { mutateAsync: deleteRunbook } = useDeleteRunbook();
+  const { mutateAsync: createRunbookTemplate } = useCreateRunbookTemplate();
   //const [isPaused, setIsPaused] = useState(runbookData?.executionPaused);
   const [isPaused, setIsPaused] = useState(
     Boolean(runbookData?.executionPaused),
   );
   const [snack, setSnack] = useState({
+    open: false,
+    message: "",
+    isSuccess: false,
+  });
+  const [executionSnack, setExecutionSnack] = useState({
     open: false,
     message: "",
     isSuccess: false,
@@ -116,60 +149,108 @@ export const RunbookHeader = ({
     closeExecutionSnack();
   }, []);
 
-
   const handleSnackClose = () => setSnack((prev) => ({ ...prev, open: false }));
+  const handleExecutionSnackClose = () =>
+    setExecutionSnack((prev) => ({ ...prev, open: false }));
   const [openCreateManualModal, setOpenCreateManualModal] = useState(false);
   useEffect(() => {
     setIsStartSimulate(Boolean(isSimulating));
   }, [runbookId]);
 
+  const handleGetActivityLogs = async () => {
+    try {
+      const res = await getActivitylog(Number(runbookId));
+      setActivityLogs(res?.data || []);
+    } catch (error) {
+      console.error("Failed to fetch activity logs", error);
+      setActivityLogs([]); // fallback
+    }
+  };
   const onSchedule = async (data: any) => {
     const formattedDate = data.scheduleDate.format("YYYY-MM-DD");
     const payload = {
       runbookId: runbookId,
       startDate: formattedDate,
     };
-    const success = await scheduleRunbook?.(payload);
-    if (success) {
+    try {
+      await scheduleRunbook(payload);
+
+      setSnack({
+        open: true,
+        message: "Runbook scheduled successfully!",
+        isSuccess: true,
+      });
+
       setOpen(false);
-      navigate(-1);
+      setSelectedFilterStatus(RUNBOOK_STATUS.UPCOMING);
+      navigate(-1)
+
+    } catch (error: any) {
+      console.error(error);
+
+      const message =
+        error?.response?.data?.message || "Failed to schedule runbook";
+
+      setSnack({
+        open: true,
+        message,
+        isSuccess: false,
+      });
     }
   };
 
   const handlePause = async (runbookId: number, isPaused: boolean) => {
     if (!runbookId) return;
     try {
-      await toggleRunbookPause(runbookId, isPaused);
+      //const res= await toggleRunbookPause(runbookId, isPaused);
+      const res = await pauseResumeRunbook(runbookId);
       setIsPaused((prev: any) => !prev);
+      setSnack({
+        open: true,
+        message: isPaused
+          ? "Runbook resumed successfully!"
+          : "Runbook paused successfully!",
+        isSuccess: true,
+      });
+    } catch (error) {
+      console.error(error);
+      setSnack({
+        open: true,
+        message: "Failed!",
+        isSuccess: false,
+      });
+    }
+  };
+
+  const handleGetCompleteTemplate = async () => {
+    try {
+      //const res = await getAllRunbooks(statusCom);
+      const res = await getRunbookTemplates();
+      const targetRunbook = res.data.find(
+        (runbook: Runbook) => runbook.runbookId === Number(runbookId),
+      );
+      setIsRunbookTemplate(!!targetRunbook);
     } catch (error) {
       console.error(error);
     }
   };
 
-  const handleGetCompleteTemplate = async () => {
-      try {
-        //const res = await getAllRunbooks(statusCom);
-        const res = await getRunbookTemplates()
-        const targetRunbook = res.data.find((runbook:Runbook) => runbook.runbookId === Number(runbookId));
-        setIsRunbookTemplate(!!targetRunbook);
-      } catch (error) {
-        console.error(error);
-      }
-    };
-
   const handleStatus = async (status: any) => {
     if (!runbookId) return;
     try {
-      if (status === "DRAFT" || status === "READY") {
+      if (status === RUNBOOK_STATUS.DRAFT || status === RUNBOOK_STATUS.READY) {
         await publishRunbook(Number(runbookId));
+        setSelectedFilterStatus(status);
+        navigate(-1);
       }
-      if (status === "ACTIVE") {
+      if (status === RUNBOOK_STATUS.ACTIVE) {
         await handleExecutionStart(runbookId);
+        setSelectedFilterStatus(status);
       }
     } catch (error) {
       console.error("Failed to update status:", error);
     }
-    navigate(-1);
+    //navigate(-1);
   };
 
   const handleStartSimulate = async (runbookId: number | string) => {
@@ -190,7 +271,7 @@ export const RunbookHeader = ({
     } catch (error: any) {
       console.error(error);
       const errorMessage =
-        error?.response?.data?.message || 
+        error?.response?.data?.message ||
         error?.message || // fallback
         "Failed to start simulation";
 
@@ -207,25 +288,26 @@ export const RunbookHeader = ({
     try {
       await stopSimulation(runbookId);
       await executionStart(Number(runbookId));
-      setSnack({
+      setExecutionSnack({
         open: true,
         message: "Execution started successfully!",
         isSuccess: true,
       });
+      navigate(-1);
     } catch (error: any) {
       console.error(error);
       const errorMessage =
-        error?.response?.data?.message || 
+        error?.response?.data?.message ||
         error?.message || // fallback
         "Failed to start execution";
 
-      setSnack({
+      setExecutionSnack({
         open: true,
         message: errorMessage,
         isSuccess: false,
       });
     }
-  }
+  };
   const handleExecutionStop = async (runbookId: number | string) => {
     try {
       await executionStop(Number(runbookId));
@@ -264,7 +346,7 @@ export const RunbookHeader = ({
         description: data.runbookDescription,
         runbookStatus: RUNBOOK_STATUS.DRAFT,
       };
-      const success = await updateRunbook(Number(runbookId), payload);
+      const success = await updateRunbook({ runbookId, payload });
       if (success) {
         setOpenCreateManualModal(false);
         await fetchRunbookDetails(Number(runbookId));
@@ -274,13 +356,19 @@ export const RunbookHeader = ({
     }
   };
 
-  const handleDeleteRunbook = async (runbookId: number) =>{
+  const handleDeleteRunbook = async (runbookId: number) => {
     try {
       await deleteRunbook(Number(runbookId));
+      fetchRunbookDetails(Number(runbookId));
     } catch (error) {
       console.error("Delete failed", error);
     }
-  }
+  };
+  const createRunbookTemplateHandler = async (id: number): Promise<void> => {
+  await createRunbookTemplate(id);
+  fetchRunbookDetails(Number(runbookId));
+  
+};
 
   const actions = useRunbookActions({
     status,
@@ -294,7 +382,8 @@ export const RunbookHeader = ({
     handleStatus,
     handlePause,
     handleExecutionStop,
-    createRunbookTemplate,
+    // createRunbookTemplate,
+    createRunbookTemplate: createRunbookTemplateHandler,
     setShowConfirmStop,
     setOpen,
     setActiveRunbook,
@@ -358,7 +447,7 @@ export const RunbookHeader = ({
             </Typography>
 
             <RunbookStatus status={status} />
-            {status === "DRAFT" ? (
+            {status === RUNBOOK_STATUS.DRAFT ? (
               <Box
                 sx={{
                   border: 1,
@@ -383,8 +472,8 @@ export const RunbookHeader = ({
                 <EditOutlinedIcon sx={{ fontSize: 18, color: "#898f90f7" }} />
               </Box>
             ) : null}
-           
-            {status === "DRAFT" ? (
+
+            {status === RUNBOOK_STATUS.DRAFT ? (
               <Box
                 sx={{
                   border: 1,
@@ -408,7 +497,36 @@ export const RunbookHeader = ({
               >
                 <DeleteOutlineIcon sx={{ fontSize: 18, color: "#df5353" }} />
               </Box>
-            ) : null} 
+            ) : null}
+
+            {isRunbookPage && (
+              <Box
+                sx={{
+                  border: 1,
+                  borderColor: "#898f90f7",
+                  borderRadius: 2,
+                  padding: "5px",
+                  display: "flex",
+                  justifyContent: "center",
+                  alignItems: "center",
+                  cursor: "pointer",
+                  transition: "all 0.3s ease",
+                  "&:hover": {
+                    borderColor: "#1976d2",
+                    backgroundColor: "#f0f7ff",
+                    "& .MuiSvgIcon-root": {
+                      color: "#1976d2",
+                    },
+                  },
+                }}
+                onClick={() => {
+                  setActivityDrawerOpen(true);
+                  handleGetActivityLogs();
+                }}
+              >
+                <HistoryIcon sx={{ fontSize: 18, color: "#898f90f7" }} />
+              </Box>
+            )}
           </Stack>
 
           <Stack direction="row" spacing={3} alignItems="center">
@@ -472,7 +590,8 @@ export const RunbookHeader = ({
             open={showConfirmStop}
             onClose={() => setShowConfirmStop(false)}
             onConfirm={() => {
-              handleStatus("DRAFT");
+              handleStatus(RUNBOOK_STATUS.DRAFT);
+              stopSimulation(Number(runbookId));
               setShowConfirmStop(false);
             }}
           />
@@ -480,12 +599,11 @@ export const RunbookHeader = ({
             open={openRunbookDeleteModal}
             onClose={() => setOpenRunbookDeleteModal(false)}
             onConfirm={() => {
-              handleDeleteRunbook(Number(runbookId))
+              handleDeleteRunbook(Number(runbookId));
               setOpenRunbookDeleteModal(false);
-              navigate(-1)
+              navigate(-1);
             }}
           />
-
 
           <CreateRunbook
             open={openCreateManualModal}
@@ -499,6 +617,16 @@ export const RunbookHeader = ({
             isEdit={true}
             defaultData={runbookDataStore}
           />
+
+          <RunbookDrawer
+            isOpen={activityDrawerOpen}
+            onClose={() => setActivityDrawerOpen(false)}
+          >
+            <ActivitylogDrawer
+              data={activityLogs}
+              onClose={() => setActivityDrawerOpen(false)}
+            />
+          </RunbookDrawer>
         </Box>
       </Box>
       <NotificationAppSnackbar
@@ -508,26 +636,14 @@ export const RunbookHeader = ({
         backgroundcolor={snack.isSuccess ? "#2e7d32" : "#d32f2f"}
         icon={snack.isSuccess ? CheckCircleOutlineIcon : CancelIcon}
       />
-      {/* <NotificationAppSnackbar
-        openSnackbar={snack.open || executionSnack.open}
-        onClose={handleSnackClose || closeExecutionSnack}
-        messageSnackBar={snack.message || executionSnack.message}
-        backgroundcolor={
-          snack.isSuccess || executionSnack.isSuccess ? "#2e7d32" : "#d32f2f"
-        }
-        icon={
-          snack.isSuccess || executionSnack.isSuccess
-            ? CheckCircleOutlineIcon
-            : CancelIcon
-        }
-      /> */}
-      {/* <NotificationAppSnackbar
+    
+      <NotificationAppSnackbar
         openSnackbar={executionSnack.open}
-        onClose={closeExecutionSnack}
+        onClose={handleExecutionSnackClose}
         messageSnackBar={executionSnack.message}
-        backgroundcolor={ executionSnack.isSuccess ? "#2e7d32" : "#d32f2f"}
-        icon={ executionSnack.isSuccess ? CheckCircleOutlineIcon : CancelIcon}
-      /> */}
+        backgroundcolor={executionSnack.isSuccess ? "#2e7d32" : "#d32f2f"}
+        icon={executionSnack.isSuccess ? CheckCircleOutlineIcon : CancelIcon}
+      />
     </Box>
   );
 };

@@ -24,6 +24,8 @@ import RunbookAddGateForm from "../RunbookAddGateForm";
 import { useRunbookStore } from '../../../store/runbookStore';
 import ViewCompactIcon from '@mui/icons-material/ViewCompact';
 import { getTaskDetailsById } from "../../../services/task";
+import { useDeleteStage } from "../../../hooks/stages/useStageMutation";
+import { RUNBOOK_STATUS } from "../../../constants/constants";
 
 type StageModalProp = {
   stageData: {
@@ -40,7 +42,8 @@ export const RunbookStage = ({
   stageId,
 }: StageModalProp) => {
 
-  const { tasks: taskData, deleteStage, gates: gateData, users } = useRunbookStore()
+  const { tasks: taskData, gates: gateData, fetchStages } = useRunbookStore()
+  const { mutateAsync: deleteStage } = useDeleteStage();
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const handleCloseDrawer = () => setIsDrawerOpen(false);
   const [drawerContent, setDrawerContent] = useState<React.ReactNode>(null);
@@ -54,6 +57,7 @@ export const RunbookStage = ({
   };
   const handleDeleteConfirm = async () => {
     await deleteStage(stageId);
+    fetchStages();
     setIsDeleteModalOpen(false);
   };
   useEffect(() => {
@@ -63,7 +67,7 @@ export const RunbookStage = ({
   }, [stageId, taskData, gateData]);
 
 
-  const isDraft = runbookStatus === "DRAFT";
+  const isDraft = runbookStatus === RUNBOOK_STATUS.DRAFT;
   const actions = isDraft
     ? [
       {
@@ -74,6 +78,7 @@ export const RunbookStage = ({
             <Box sx={{ display: "flex", flexDirection: "column", gap: 2, p: 0 }}>
               <RunbookAddTaskForm
                 onClose={handleCloseDrawer}
+                runbookStatus={runbookStatus}
                 stageId={stageId}
                 IsEdit={false}
               />
@@ -238,7 +243,7 @@ export const RunbookStage = ({
                 simStatus={task?.simStatus}
                 runbookStatus={runbookStatus}
                 startIcon={<ViewCompactIcon sx={{ fontSize: 15, marginRight: 2 }} />}
-                users={users || []}
+                //users={users || []}
                 isFeedback={task?.simFeedback}
                 onClick={() =>
                   handleOpenDrawer(
