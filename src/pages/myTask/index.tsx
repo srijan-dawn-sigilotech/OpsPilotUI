@@ -9,7 +9,6 @@ import { getSimulateRunbooks } from "../../services/simulation";
 const MyTask = () => {
   const [runbooks, setRunbooks] = React.useState([]);
   const {myTaskFilterStatus,setMyTaskFilterStatus} = useMyTaskStore();
-  // const [selectedStatus, setSelectedStatus] = React.useState<string>(RUNBOOK_STATUS.ACTIVE);
   const [statusCounts, setStatusCounts] = React.useState<Record<string, number>>({});
   const runbookFetchIdRef = React.useRef(0);
   const setRunbookDetails = useMyTaskStore((state) => state.setRunbookDetails);
@@ -48,7 +47,6 @@ const MyTask = () => {
       setRunbooks(response.data);
       setRunbookDetails(response.data);
 
-      // Update just the active filter count immediately to avoid extra refetch/jitter.
       setStatusCounts((prev) => ({
         ...prev,
         [status === "Simulate" ? "Simulate" : status]: response.data.length,
@@ -71,8 +69,6 @@ const MyTask = () => {
   return (
     <>
       <MyTaskStatusFilter
-        // selectedStatus={selectedStatus}
-        // onStatusChange={setSelectedStatus}
         selectedStatus={myTaskFilterStatus}
         onStatusChange={setMyTaskFilterStatus}
         statusCounts={statusCounts}

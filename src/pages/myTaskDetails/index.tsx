@@ -28,17 +28,7 @@ export const MyTaskDetails = () => {
   const isSimulation = searchParams.get("simulate") === "true";
   const navigate = useNavigate();
   const {fetchUsers,users}=useRunbookStore()
-  // const fetchUsers = async () => {
-  //   try {
-  //     const meRes = await meService();
-  //     const companyId = meRes.data.user.company.companyId;
-  //     setMeUserId(meRes.data.user.userId);
-  //     const usersRes = await getUsersByCompanyId(companyId);
-  //     setUsers(usersRes.data);
-  //   } catch (error) {
-  //     console.error("Failed to fetch users:", error);
-  //   }
-  // };
+
 
   useEffect(() => {
     const runbookDetails = async () => {

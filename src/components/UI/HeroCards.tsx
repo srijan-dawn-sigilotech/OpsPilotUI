@@ -38,19 +38,7 @@ const HeroCards = ({
       }}
     >
       <CardContent>
-        {/* <Box className="grid grid-rows-2 gap-4">
-          
-          <Box className="flex justify-between items-center">
-            <Typography>{title}</Typography>
-
-            <Box className="rounded-full h-8 w-8 flex justify-center items-center " sx={{backgroundColor:bgColorIcon}}>
-              <IconComponent sx={{ fontSize: 18, color:colorIcon }} />
-            </Box>
-          </Box>
-
-          <Box className="text-2xl font-bold">0</Box>
-
-        </Box> */}
+       
         <Box
           sx={{
             border: 0,
@@ -95,12 +83,7 @@ const HeroCards = ({
               >
                 {description}
               </Box>
-            ) : // <Typography
-            //   variant="body1" color="text.secondary"
-            //   sx={{ fontWeight: "", paddingTop: 2 }}
-            // >
-            //   {description}
-            // </Typography>
+            ) : 
             null}
             {count === null ? null : (
               <Typography

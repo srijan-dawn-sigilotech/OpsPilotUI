@@ -79,17 +79,7 @@ export const MyTaskStage = ({
         {/* TASK LIST */}
         <AccordionDetails sx={{ p: 0 }}>
           {taskData.map((task, index) => {
-            // const isCompleted =
-            //   runbookData?.runbookStatus?.statusName === "COMPLETED";
-            // const isPaused = runbookData?.executionPaused;
             return (
-              // <Box
-              //   key={task.taskId}
-              //   sx={{
-              //     cursor: isPaused ? "not-allowed" : "pointer",
-              //     opacity: isPaused ? 0.7 : 1,
-              //   }}
-              // >
                 <MyTaskStep
                   index={index}
                   title={task?.taskName}

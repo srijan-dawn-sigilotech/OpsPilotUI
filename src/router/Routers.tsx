@@ -21,7 +21,7 @@ import SettingsLayout from "../pages/settingsUser";
 export function Routers(){
     return(
        <Routes>
-        {/* <Route path="/" element={}/> */}
+        
         <Route path={ROUTES.login} element={<LoginForm/>}/>
         <Route path={ROUTES.forgetPassword} element={<ForgotPassword/>}/>
         <Route path={ROUTES.onBoarding} element={<CompanyOnboardingSignIn /> } />
@@ -32,7 +32,6 @@ export function Routers(){
             <Route  element={<MainLayout/>}>
                 <Route path={ROUTES.home} element={<Home/>}/>
                 <Route path={ROUTES.myRunbook} element={<MyRunbook/>}/>
-                {/* <Route path={ROUTES.settings} element={<Settings/>}/> */}
                 <Route element={<SettingsLayout/>}>
                     <Route path={ROUTES.settingsGeneral} element={<GeneralSettingsForm/>}/>
                     <Route path={ROUTES.settingsPassword} element={<ChangePasswordForm settingsView={true}/>}/>

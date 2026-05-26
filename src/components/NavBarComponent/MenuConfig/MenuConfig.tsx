@@ -18,7 +18,7 @@ export type MenuItem={
   icon:React.ElementType;
   path:string;
   activePaths?: string[];
-  // roles:string[];
+  
 }
 
 
@@ -29,16 +29,13 @@ export const menuConfig:MenuItem[] = [
     index:1,
     label: "Home",
     icon: HomeOutlined,
-    path: ROUTES.home,
-    // roles: [ROLES.COMMANDER],
-    
+    path: ROUTES.home, 
   },
   {
     index:2,
     label: "My Runbooks",
     icon: ImportContactsOutlined,
     path: ROUTES.myRunbook,
-    // roles: [ROLES.COMMANDER],
   },
 
   {
@@ -46,7 +43,6 @@ export const menuConfig:MenuItem[] = [
     label: "My Tasks",
     icon: ListOutlined,
     path: ROUTES.myTasks,
-    // roles: [ROLES.COMMANDER,ROLES.OPERATOR,ROLES.MANAGER],
   },
   {
     index:4,
@@ -54,7 +50,6 @@ export const menuConfig:MenuItem[] = [
     icon: SettingsOutlined,
     path: ROUTES.settingsGeneral,
     activePaths: [ROUTES.settingsGeneral, ROUTES.settingsPassword],
-    // roles: [ROLES.COMMANDER,ROLES.OPERATOR,ROLES.MANAGER],
     
   },
   {
@@ -62,8 +57,6 @@ export const menuConfig:MenuItem[] = [
     label: "User Onboarding",
     icon: SupervisedUserCircleIcon,
     path: ROUTES.userOnBoarding,
-    // roles: [ROLES.ADMIN],
-    
   }
 ];
 

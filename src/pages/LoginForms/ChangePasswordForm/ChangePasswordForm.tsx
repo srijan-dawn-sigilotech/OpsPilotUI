@@ -206,12 +206,12 @@ export default function ChangePasswordForm({
                 <Typography
                   onClick={() => handleForgetPassword()}
                   sx={{
-                    color: "primary.main", // Normal color (Blue)
-                    cursor: "pointer", // Hand cursor on hover
-                    userSelect: "none", // Prevents text selection on double-click
+                    color: "primary.main", 
+                    cursor: "pointer", 
+                    userSelect: "none", 
                     "&:hover": {
-                      color: "primary.dark", // Hover color (Deep Blue)
-                      textDecoration: "underline", // Optional: highlights it as a link
+                      color: "primary.dark", 
+                      textDecoration: "underline",
                     },
                   }}
                 >

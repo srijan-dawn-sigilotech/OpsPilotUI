@@ -52,14 +52,7 @@ type Runbook = {
     tasks?: Array<{ taskId: number }>;
   }>;
 };
-// const StatusEnum = {
-//   NOT_STARTED: "NOT STARTED",
-//   IN_PROGRESS: "IN PROGRESS",
-//   BLOCKED: "BLOCKED",
-//   DONE: "DONE",
-//   SKIPPED: "SKIPPED",
-//   FAILED: "FAILED",
-// };
+
 
 const BUTTON_CONFIG = [
   {
@@ -100,20 +93,15 @@ export const MyTaskStepDetails = () => {
   const [pdfFileLink, setPdfFileLink] = useState();
   const token = useAuthStore((state) => state.token);
   const { mutateAsync: startTask } = useStartTask();
-  // const [isStartTask, setIsStartTask] = useState(false);
-  // const [isCompleteTask, setIsCompleteTask] = useState(false);
+  
   const navigate = useNavigate();
   const [runbookData, setRunbookData] = useState<Runbook | null>(null);
   const [task, setTask] = useState<any | null>(null);
   const [simTask, setSimTask] = useState<any | null>(null);
-  //const [users, setUsers] = useState<User[]>([]);
-  // const { startTask } = useExecutionStore();
-  //const { data: users } = useUsers()
+  
   const { fetchUsers, users } = useRunbookStore();
   const { control, getValues } = useForm({
-    // defaultValues: {
-    //   status: StatusEnum.NOT_STARTED,
-    // },
+    
   });
 
 

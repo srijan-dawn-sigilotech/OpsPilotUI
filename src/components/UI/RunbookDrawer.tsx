@@ -11,18 +11,7 @@ export default function RunbookDrawer({
   onClose,
   children,
 }: RunbookDrawerProp) {
-  // const handleInternalClick = (
-  //   event: React.KeyboardEvent | React.MouseEvent,
-  // ) => {
-  //   if (
-  //     event.type === "keydown" &&
-  //     ((event as React.KeyboardEvent).key === "Tab" ||
-  //       (event as React.KeyboardEvent).key === "Shift")
-  //   ) {
-  //     return;
-  //   }
-  //   // onClose();
-  // };
+  
 
   const list = (
     <Box
@@ -30,56 +19,10 @@ export default function RunbookDrawer({
       xs: 'calc(100vw - 0px)', 
       sm: 400 
     },}}
-      // onClick={handleInternalClick}
-      // onKeyDown={handleInternalClick}
+      
     >
       <List sx={{padding:0}}>{children}</List>
 
-      {/* <Box
-        sx={{
-          position: "fixed",
-          bottom: 0,
-          borderTop: 0,
-          boxShadow: "inset 0px 10px 15px -10px rgba(0,0,0,0.1)",
-          height: "10%",
-          width: 450,
-          p: 2,
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          bgcolor: "white", // Ensures content doesn't show behind it
-        }}
-      >
-       
-        <Button
-          variant="outlined"
-          color="error"
-          startIcon={<DeleteOutlineIcon />}
-          sx={{
-            textTransform: "none",
-            borderColor: "#ffcccb",
-            color: "#d32f2f",
-          }}
-        >
-          Delete
-        </Button>
-
-       
-        <Box sx={{ display: "flex", gap: 1 }}>
-          <Button
-            onClick={onClose}
-            sx={{ textTransform: "none", color: "black" }}
-          >
-            Cancel
-          </Button>
-          <Button
-            variant="contained"
-            sx={{ textTransform: "none", borderRadius: 2, px: 3 }}
-          >
-            Save
-          </Button>
-        </Box>
-      </Box> */}
     </Box>
   );
 

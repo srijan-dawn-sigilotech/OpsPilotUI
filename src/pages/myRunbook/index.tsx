@@ -55,9 +55,7 @@ const MyRunbook = () => {
   const [openCreateManualModal, setOpenCreateManualModal] =
     React.useState(false);
   const [openTemplateModal, setOpenTemplateModal] = React.useState(false);
-  // const [selectedStatus, setSelectedStatus] = React.useState<RunbookStatusKey>(
-  //   RUNBOOK_STATUS.ACTIVE,
-  // );
+
   const [statusFilterRefreshToken, setStatusFilterRefreshToken] =
     React.useState(0);
   const runbookFetchIdRef = React.useRef(0);
@@ -78,10 +76,8 @@ const MyRunbook = () => {
         runbookName: data.runbookName,
         description: data.runbookDescription,
         startDate: data.startDate ? dayjs(data.startDate).toISOString() : null,
-        //estimatedEndDate: data.estimatedEndDate?.toISOString(),
       };
       const res = await createRunbook(payload);
-      //handleRunbookFetch(selectedStatus);
       handleRunbookFetch(selectedFilterStatus);
       setStatusFilterRefreshToken((prev) => prev + 1);
       setOpenModal(false);
@@ -159,7 +155,6 @@ const MyRunbook = () => {
 
   const handleGetCompleteTemplate = async () => {
     try {
-      //const res = await getAllRunbooks(statusCom);
       const res = await getRunbookTemplates()
       setCompleteRunbook(res.data);
     } catch (error) {
@@ -194,8 +189,6 @@ const MyRunbook = () => {
       />
 
       <RunbookStatusFilter
-        // selectedStatus={selectedStatus}
-        // onStatusChange={setSelectedStatus}
         selectedStatus={selectedFilterStatus}
         onStatusChange={setSelectedFilterStatus}
         refreshToken={statusFilterRefreshToken}
@@ -228,9 +221,9 @@ const MyRunbook = () => {
         <Box
           sx={{
             display: "grid",
-            gridTemplateColumns: "repeat(2, 1fr)", // Fixed width columns (adjust 200px as needed)
-            gap: 2, // Space between cards
-            justifyContent: "center", // Centers the whole grid in the modal
+            gridTemplateColumns: "repeat(2, 1fr)", 
+            gap: 2, 
+            justifyContent: "center", 
             alignItems: "stretch",
             p: 4,
           }}
@@ -318,12 +311,12 @@ const MyRunbook = () => {
           sx={{
             display: "grid",
             gridTemplateColumns: {
-              xs: "1fr",            // mobile
-              sm: "repeat(2, 1fr)", // tablet
-              md: "repeat(3, 1fr)", // laptop
+              xs: "1fr",            
+              sm: "repeat(2, 1fr)", 
+              md: "repeat(3, 1fr)", 
             },
             "@media (min-width: 1920px)": {
-              gridTemplateColumns: "repeat(4, 1fr)", // 4 Columns
+              gridTemplateColumns: "repeat(4, 1fr)", 
             },
             gap: 2,
             p: 2,

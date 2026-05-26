@@ -30,7 +30,7 @@ export default function CreateRunbook({
   defaultData
 }: Props) {
    useEffect(() => {
-  if (!open||!reset) return; // Exit if reset is undefined
+  if (!open||!reset) return; 
 
   if (isEdit && defaultData) {
     reset(defaultData);
