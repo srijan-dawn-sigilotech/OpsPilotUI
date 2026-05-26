@@ -123,6 +123,14 @@ React.useEffect(() => {
  const userDetails =  useAuthStore((state)=>state.user);
  const userRole = (userDetails as any)?.role as Role | undefined;
 
+ const filteredMenu = React.useMemo(() => {
+  if (!userRole) return [];
+
+  return menuConfig.filter((menu) =>
+    hasAccess(userRole, menu.path)
+  );
+}, [userRole]);
+
   const isActiveMenu = (menu: MenuItem) => {
   // ✅ handle HOME separately
   if (menu.path === "/") {
@@ -195,47 +203,9 @@ React.useEffect(() => {
 
           {/* Menu Items */}
           <Box sx={{ flexGrow: 1 }}>
-            {/* <List>
-              {menuConfig.map((menu) => (
-                <NavLink
-                  to={menu.path}
-                  key={menu.index}
-                  style={{ textDecoration: 'none' }}
-                >
-                  {({ isActive }) => ( 
-                  <ListItem disablePadding sx={{ display: 'block', color: 'white' }}>
-                    <ListItemButton
-                      sx={{
-                        minHeight: 48,
-                        px: 2.5,
-                        justifyContent: open ? 'initial' : 'center',
-                        borderLeft: isActive ? '4px solid white' : '4px solid transparent',
-                        backgroundColor:isActive?'#0162ad':'transparent'
-                      }}
-                    >
-                      <ListItemIcon
-                        sx={{
-                          minWidth: 0,
-                          justifyContent: 'center',
-                          color: 'white',
-                          mr: open ? 3 : 'auto',
-                        }}
-                      >
-                        <menu.icon />
-                      </ListItemIcon>
-
-                      <ListItemText
-                        primary={menu.label}
-                        sx={{ opacity: open ? 1 : 0 }}
-                      />
-                    </ListItemButton>
-                  </ListItem>
-                  )}
-                </NavLink>
-              ))}
-            </List> */}
+           
             <List>
-          {menuConfig.map((menu) => {
+          {filteredMenu.map((menu) => {
             const Icon = menu.icon;
             const isActive = isActiveMenu(menu);
 

@@ -17,7 +17,8 @@ export const ROLE_PERMISSIONS: Record<Role, string[]> = {
   ],
   [ROLES.OPERATOR]: [
     ROUTES.myTasks,
-    ROUTES.settingsGeneral
+    ROUTES.settingsGeneral,
+    ROUTES.settingsPassword
   ],
   [ROLES.MANAGER]: [
     ROUTES.home,

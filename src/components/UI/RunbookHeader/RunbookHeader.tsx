@@ -636,19 +636,7 @@ export const RunbookHeader = ({
         backgroundcolor={snack.isSuccess ? "#2e7d32" : "#d32f2f"}
         icon={snack.isSuccess ? CheckCircleOutlineIcon : CancelIcon}
       />
-      {/* <NotificationAppSnackbar
-        openSnackbar={snack.open || executionSnack.open}
-        onClose={handleSnackClose || closeExecutionSnack}
-        messageSnackBar={snack.message || executionSnack.message}
-        backgroundcolor={
-          snack.isSuccess || executionSnack.isSuccess ? "#2e7d32" : "#d32f2f"
-        }
-        icon={
-          snack.isSuccess || executionSnack.isSuccess
-            ? CheckCircleOutlineIcon
-            : CancelIcon
-        }
-      /> */}
+    
       <NotificationAppSnackbar
         openSnackbar={executionSnack.open}
         onClose={handleExecutionSnackClose}

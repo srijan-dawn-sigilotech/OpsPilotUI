@@ -40,18 +40,7 @@ export const menuConfig:MenuItem[] = [
     path: ROUTES.myRunbook,
     // roles: [ROLES.COMMANDER],
   },
-  // {
-  //   label: "My Runbooks",
-  //   icon: ImportContactsOutlined,
-  //   roles:  [ROLES.COMMANDER],
-  //   children: [
-  //     { label: "Active", path: "/runbooks/active", icon:PlayArrowOutlined },
-  //     { label: "Upcoming", path: "/runbooks/upcoming", icon:CalendarMonth},
-  //     { label: "Draft", path: "/runbooks/draft", icon:EditOutlined },
-  //     { label: "Ready", path: "/runbooks/ready", icon:CheckCircleOutline },
-  //     { label: "Completed", path: "/runbooks/completed", icon:DoneAllOutlined },
-  //   ],
-  // },
+
   {
     index:3,
     label: "My Tasks",
