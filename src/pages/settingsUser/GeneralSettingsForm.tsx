@@ -24,12 +24,16 @@ export const GeneralSettingsForm = () => {
       component="form"
       onSubmit={handleSubmit(onSubmit)}
       sx={{ 
+        
         display: "flex", 
         flexDirection: "column", 
         gap: {xs:0,sm:3}, 
         p: { xs: 0, sm: 3, md: 4 },
+        height:'100%',
+        //maxHeight:'150%',
         maxWidth: "700px", 
-        width: "100%"
+        width: "100%",
+        overflowY:"scroll"
       }}
     >
       

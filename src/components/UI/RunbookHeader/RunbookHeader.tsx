@@ -23,6 +23,7 @@ import { StopSimulationModal } from "./modals/StopSimulationModal";
 import { BackToDraftModal } from "./modals/BackToDraftModal";
 import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
 import { DeleteRunbookModal } from "./modals/DeleteRunbookModal";
+import CommonFormModal from "../CommonFormModal";
 import {
   executionStart,
   pauseResumeRunbook,
@@ -101,6 +102,7 @@ export const RunbookHeader = ({
   const [startSimulate, setStartSimulate] = useState(Boolean(isSimulating));
   const [showConfirmStop, setShowConfirmStop] = useState(false);
   const [activeRunbook, setActiveRunbook] = useState(false);
+  const [openTemplateDeleteModal, setOpenTemplateDeleteModal] = useState(false);
   const { setIsStartSimulate, resetStartSimulate } = useSimulationStore();
   const [openRunbookDeleteModal, setOpenRunbookDeleteModal] = useState(false);
   const { data: tasks, refetch: fetchTasks } = useTasks(Number(runbookId));
@@ -111,7 +113,7 @@ export const RunbookHeader = ({
   } = useExecutionStore();
   const { mutateAsync: executionStop } = useExecutionStop();
   // const scheduleRunbook = useRunbookStore((s) => s.scheduleRunbook);
-  const { mutateAsync: scheduleRunbook, isPending } = useScheduleRunbook();
+  const { mutateAsync: scheduleRunbook } = useScheduleRunbook();
   const runbookDataStore = useRunbookStore((s) => s.runbookData);
   const [isRunbookTemplate, setIsRunbookTemplate] = useState(false);
   const [activityLogs, setActivityLogs] = useState<any[]>([]);
@@ -370,6 +372,14 @@ export const RunbookHeader = ({
   
 };
 
+  const handleDeleteTemplateConfirm = async () => {
+    if (!runbookId) return;
+
+    await createRunbookTemplateHandler(Number(runbookId));
+    setOpenTemplateDeleteModal(false);
+    navigate(-1);
+  };
+
   const actions = useRunbookActions({
     status,
     startSimulate: Boolean(startSimulate),
@@ -387,6 +397,7 @@ export const RunbookHeader = ({
     setShowConfirmStop,
     setOpen,
     setActiveRunbook,
+    setOpenTemplateDeleteModal,
   });
 
   return (
@@ -604,6 +615,20 @@ export const RunbookHeader = ({
               navigate(-1);
             }}
           />
+
+          <CommonFormModal
+            open={openTemplateDeleteModal}
+            title="Delete Template"
+            onClose={() => setOpenTemplateDeleteModal(false)}
+            onSubmit={handleDeleteTemplateConfirm}
+            width={450}
+            okText="Yes, delete"
+            cancelText="Cancel"
+          >
+            <Typography>
+              Do you want to delete this runbook as a template?
+            </Typography>
+          </CommonFormModal>
 
           <CreateRunbook
             open={openCreateManualModal}

@@ -40,6 +40,7 @@ import {
 import { PdfViewerModal } from "../../components/UI/PdfViewerModal";
 import { useAuthStore } from "../../store/AuthStore";
 import { RUNBOOK_STATUS } from "../../constants/constants";
+import { useTasks } from "../../hooks/tasks/useTasks";
 
 export const ROLES = {
   ADMIN: "ADMIN",
@@ -122,15 +123,17 @@ export default function RunbookAddTaskForm({
 }: RunbookAddTaskFormProp) {
   const {
     fetchRunbookDetails,
-    fetchTasks: onTaskAdded,
     users,
-    // deleteTask: onDeleteTask,
     multipleUserAssign,
+    runbookId
   } = useRunbookStore();
-  const params = useParams();
-  const runbookIdFromRoute = Number(
-    (params as any)?.runbookId ?? (params as any)?.id,
-  );
+  const {  refetch: onTaskAdded } = useTasks(Number(runbookId));
+  const {id} = useParams<{ id: string }>();
+  const runbookIdFromRoute=Number(id)
+  // const params = useParams();
+  // const runbookIdFromRoute = Number(
+  //   (params as any)?.runbookId ?? (params as any)?.id,
+  // );
   
  
   const { mutateAsync: createTask, isPending: isCreating } =

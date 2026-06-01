@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import PlayArrowIcon from "@mui/icons-material/PlayArrow";
 import PauseIcon from "@mui/icons-material/Pause";
@@ -36,12 +36,15 @@ type Props = {
   setShowConfirmStop: (val: boolean) => void;
   setOpen: (val: boolean) => void;
   setActiveRunbook: (val: boolean) => void;
+  setOpenTemplateDeleteModal: (val: boolean) => void;
 };
 
 export const useRunbookActions = (props: Props): RunbookAction[] => {
   const navigate = useNavigate();
-
+  const [isRunbookTemplateDelete, setIsRunbookTemplateDelete] = useState(false);
   return useMemo(() => {
+    const showDeleteTemplate = props.isRunbookTemplate || isRunbookTemplateDelete;
+
     return [
       {
         label: "Start Simulate",
@@ -172,32 +175,38 @@ export const useRunbookActions = (props: Props): RunbookAction[] => {
         },
       },
       {
-        label: props.isRunbookTemplate ? "Saved Template" : "Use as template",
+        label: showDeleteTemplate ? "Delete Template" : "Use as template",
         show: props.status === "COMPLETED" && !props.isMyTaskView,
         icon: (
           <ViewQuiltIcon
-            sx={{ color: props.isRunbookTemplate ? "#328f6c" : "#1565C0" }}
+            sx={{ color: showDeleteTemplate ? "#C62828" : "#1565C0" }}
           />
         ),
         onClick: () => {
+          if (showDeleteTemplate) {
+            props.setOpenTemplateDeleteModal(true);
+            return;
+          }
+
           if (!props.isRunbookTemplate) {
             props.createRunbookTemplate(props.runbookId);
+            setIsRunbookTemplateDelete(true);
             navigate(-1);
           }
         },
         sx: {
           bgcolor: {
             xs: "transparent",
-            lg: props.isRunbookTemplate ? "#99dbc2" : "#E3F2FD",
+            lg: showDeleteTemplate ? "#FFEBEE" : "#E3F2FD",
           },
-          color: props.isRunbookTemplate ? "#328f6c" : "#1565C0",
+          color: showDeleteTemplate ? "#C62828" : "#1565C0",
           border: {
             xs: "transparent",
-            lg: props.isRunbookTemplate ? "#99dbc2" : "1px solid #1565C0",
+            lg: showDeleteTemplate ? "1px solid #C62828" : "1px solid #1565C0",
           },
           fontWeight: "bold",
           "&:hover": {
-            bgcolor: props.isRunbookTemplate ? "#99dbc2" : "#BBDEFB",
+            bgcolor: showDeleteTemplate ? "#FFCDD2" : "#BBDEFB",
           },
         },
       },
@@ -218,6 +227,8 @@ export const useRunbookActions = (props: Props): RunbookAction[] => {
     props.setShowConfirmStop,
     props.setOpen,
     props.setActiveRunbook,
+    props.setOpenTemplateDeleteModal,
+    isRunbookTemplateDelete,
     navigate,
   ]);
 };

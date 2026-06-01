@@ -21,11 +21,13 @@ import CropSquareIcon from "@mui/icons-material/CropSquare";
 import CommonFormModal from "../../../components/UI/CommonFormModal";
 import RunbookAddStage from "../RunbookAddStageForm";
 import RunbookAddGateForm from "../RunbookAddGateForm";
-import { useRunbookStore } from '../../../store/runbookStore';
+import { useRunbookStore, type Tasks } from '../../../store/runbookStore';
 import ViewCompactIcon from '@mui/icons-material/ViewCompact';
 import { getTaskDetailsById } from "../../../services/task";
 import { useDeleteStage } from "../../../hooks/stages/useStageMutation";
 import { RUNBOOK_STATUS } from "../../../constants/constants";
+import { useTasks } from "../../../hooks/tasks/useTasks";
+import { useParams } from "react-router-dom";
 
 type StageModalProp = {
   stageData: {
@@ -42,15 +44,19 @@ export const RunbookStage = ({
   stageId,
 }: StageModalProp) => {
 
-  const { tasks: taskData, gates: gateData, fetchStages } = useRunbookStore()
+  const { 
+    tasks: taskData, 
+  gates: gateData, fetchStages } = useRunbookStore()
   const { mutateAsync: deleteStage } = useDeleteStage();
+  // const { id } = useParams<{ id: string }>();
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const handleCloseDrawer = () => setIsDrawerOpen(false);
   const [drawerContent, setDrawerContent] = useState<React.ReactNode>(null);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [countLength, setCountLength] = useState({ taskDataLen: 0, gateDataLen: 0 })
-
+  //const { data: taskData,refetch:fetchTask } = useTasks(Number(id));
+  
   const handleOpenDrawer = (content: React.ReactNode) => {
     setDrawerContent(content);
     setIsDrawerOpen(true);
@@ -61,7 +67,7 @@ export const RunbookStage = ({
     setIsDeleteModalOpen(false);
   };
   useEffect(() => {
-    const lengthTaskData = taskData.filter((task) => task.stageId === stageId).length;
+    const lengthTaskData = (taskData||[]).filter((task:Tasks) => task.stageId === stageId).length;
     const lengthGateData = gateData.filter((gate) => gate.stageId === stageId).length;
     setCountLength({ taskDataLen: lengthTaskData, gateDataLen: lengthGateData })
   }, [stageId, taskData, gateData]);
@@ -231,9 +237,9 @@ export const RunbookStage = ({
         )}
 
         <AccordionDetails sx={{ p: 0 }}>
-          {taskData
-            .filter((task) => task.stageId === stageId)
-            .map((task:any, index) => (
+          {(taskData || [])
+            .filter((task:Tasks) => task.stageId === stageId)
+            .map((task:Tasks, index:any) => (
               <RunbookTask
                 key={index}
                 index={index}
@@ -321,7 +327,7 @@ export const RunbookStage = ({
           Are you sure you want to delete the stage{" "}
           <strong>"{stageData.title}"</strong>?
           <Typography variant="body2" sx={{ mt: 1, color: "#8c8c8c" }}>
-            This action will permanently delete all <strong>{taskData.filter((task) => task.stageId === stageId).length} steps</strong> within this stage. This cannot be undone.
+            This action will permanently delete all <strong>{(taskData||[]).filter((task:Tasks) => task.stageId === stageId).length} steps</strong> within this stage. This cannot be undone.
           </Typography>
         </Typography>
       </CommonFormModal>
@@ -329,15 +335,6 @@ export const RunbookStage = ({
       <RunbookDrawer isOpen={isDrawerOpen} onClose={handleCloseDrawer}>
         {drawerContent}
       </RunbookDrawer>
-
-      {/* <NotificationAppSnackbar
-        key={snack.message} // Prevents animation reset
-        openSnackbar={snack.open}
-        onClose={closeSnack}
-        messageSnackBar={snack.message}
-        backgroundcolor={snack.isSuccess ? "#2e7d32" : "#d32f2f"}
-        icon={snack.isSuccess ? CheckCircleOutlineIcon : CancelIcon}
-      /> */}
     </Box>
   );
 };

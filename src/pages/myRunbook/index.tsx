@@ -4,7 +4,7 @@ import { useForm } from "react-hook-form";
 import AddIcon from "@mui/icons-material/Add";
 import CreateRunbook from "./CreateRunbookForm";
 import dayjs, { Dayjs } from "dayjs";
-import { createRunbook, getAllRunbooks, getRunbookTemplates } from "../../services/runbook";
+import { createRunbook, getAllRunbooks, getRunbookTemplates, useRunbookTemplate } from "../../services/runbook";
 import RunbookDataCard from "../../components/UI/runbookDataCards";
 import { RUNBOOK_STATUS } from "../../constants/constants";
 import RunbookStatusFilter from "./RunbookStatusFilter";
@@ -68,7 +68,7 @@ const MyRunbook = () => {
   const handleClose = () => setSnack((prev) => ({ ...prev, open: false }));
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [pendingTemplateId, setPendingTemplateId] = useState<number | null>(null);
-  const { useRunbookTemplate, selectedFilterStatus, setSelectedFilterStatus } = useRunbookStore();
+  const {  selectedFilterStatus, setSelectedFilterStatus } = useRunbookStore();
   const onCreateRunbook = async (data: RunbookFormValues) => {
     try {
       if (!data.runbookName) return;

@@ -1,84 +1,82 @@
-import * as React from 'react';
-import { styled } from '@mui/material/styles';
-import type { CSSObject, Theme } from '@mui/material/styles';
-import Box from '@mui/material/Box';
-import MuiDrawer from '@mui/material/Drawer';
-import List from '@mui/material/List';
-import Typography from '@mui/material/Typography';
-import IconButton from '@mui/material/IconButton';
-import MenuIcon from '@mui/icons-material/Menu';
-import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
-import ListItem from '@mui/material/ListItem';
-import ListItemButton from '@mui/material/ListItemButton';
-import ListItemIcon from '@mui/material/ListItemIcon';
-import ListItemText from '@mui/material/ListItemText';
-import Dialog from '@mui/material/Dialog';
-import DialogTitle from '@mui/material/DialogTitle';
-import DialogContent from '@mui/material/DialogContent';
-import DialogActions from '@mui/material/DialogActions';
-import Button from '@mui/material/Button';
+import * as React from "react";
+import { styled } from "@mui/material/styles";
+import type { CSSObject, Theme } from "@mui/material/styles";
+import Box from "@mui/material/Box";
+import MuiDrawer from "@mui/material/Drawer";
+import List from "@mui/material/List";
+import Typography from "@mui/material/Typography";
+import IconButton from "@mui/material/IconButton";
+import MenuIcon from "@mui/icons-material/Menu";
+import ChevronLeftIcon from "@mui/icons-material/ChevronLeft";
+import ListItem from "@mui/material/ListItem";
+import ListItemButton from "@mui/material/ListItemButton";
+import ListItemIcon from "@mui/material/ListItemIcon";
+import ListItemText from "@mui/material/ListItemText";
+import Dialog from "@mui/material/Dialog";
+import DialogTitle from "@mui/material/DialogTitle";
+import DialogContent from "@mui/material/DialogContent";
+import DialogActions from "@mui/material/DialogActions";
+import Button from "@mui/material/Button";
 import { useTheme, useMediaQuery } from "@mui/material";
-import LogoutIcon from '@mui/icons-material/Logout';
+import LogoutIcon from "@mui/icons-material/Logout";
 import { useLocation } from "react-router-dom";
-import { menuConfig } from './MenuConfig/MenuConfig';
-import type { MenuItem } from './MenuConfig/MenuConfig';
-import { NavLink, useNavigate } from 'react-router-dom';
+import { menuConfig } from "./MenuConfig/MenuConfig";
+import type { MenuItem } from "./MenuConfig/MenuConfig";
+import { NavLink, useNavigate } from "react-router-dom";
 
-import { ROUTES } from '../../routes/Routes';
-import { hasAccess } from '../../utils/hasAccess';
-import type { Role } from '../../constants/roles';
-import { useAuthStore } from '../../store/AuthStore';
-import { showAuthSnackbar } from '../Auth/AuthFeedback';
+import { ROUTES } from "../../routes/Routes";
+import { hasAccess } from "../../utils/hasAccess";
+import type { Role } from "../../constants/roles";
+import { useAuthStore } from "../../store/AuthStore";
+import { showAuthSnackbar } from "../Auth/AuthFeedback";
 
 const drawerWidth = 240;
 
 const openedMixin = (theme: Theme): CSSObject => ({
   width: drawerWidth,
-  transition: theme.transitions.create('width', {
+  transition: theme.transitions.create("width", {
     easing: theme.transitions.easing.sharp,
     duration: theme.transitions.duration.enteringScreen,
   }),
-  overflowX: 'hidden',
+  overflowX: "hidden",
 });
 
 const closedMixin = (theme: Theme): CSSObject => ({
-  transition: theme.transitions.create('width', {
+  transition: theme.transitions.create("width", {
     easing: theme.transitions.easing.sharp,
     duration: theme.transitions.duration.leavingScreen,
   }),
-  overflowX: 'hidden',
+  overflowX: "hidden",
   width: `calc(${theme.spacing(7)} + 1px)`,
-  [theme.breakpoints.up('sm')]: {
+  [theme.breakpoints.up("sm")]: {
     width: `calc(${theme.spacing(8)} + 1px)`,
   },
 });
 
 const Drawer = styled(MuiDrawer, {
-  shouldForwardProp: (prop) => prop !== 'open',
+  shouldForwardProp: (prop) => prop !== "open",
 })(({ theme }) => ({
   width: drawerWidth,
   flexShrink: 0,
-  whiteSpace: 'nowrap',
-  boxSizing: 'border-box',
+  whiteSpace: "nowrap",
+  boxSizing: "border-box",
   variants: [
     {
       props: ({ open }) => open,
       style: {
         ...openedMixin(theme),
-        '& .MuiDrawer-paper': openedMixin(theme),
+        "& .MuiDrawer-paper": openedMixin(theme),
       },
     },
     {
       props: ({ open }) => !open,
       style: {
         ...closedMixin(theme),
-        '& .MuiDrawer-paper': closedMixin(theme),
+        "& .MuiDrawer-paper": closedMixin(theme),
       },
     },
   ],
 }));
-
-
 
 export default function MiniDrawer() {
   const theme = useTheme();
@@ -89,15 +87,15 @@ export default function MiniDrawer() {
   const [logoutDialogOpen, setLogoutDialogOpen] = React.useState(false);
   const navigate = useNavigate();
 
-React.useEffect(() => {
-  if (isMobile) {
-    setOpen(false);        // mobile → closed
-  } else if (isTabletOrBelow) {
-    setOpen(false);        // tablet → collapsed
-  } else {
-    setOpen(true);         // desktop → open
-  }
-}, [isMobile, isTabletOrBelow]);
+  React.useEffect(() => {
+    if (isMobile) {
+      setOpen(false); // mobile → closed
+    } else if (isTabletOrBelow) {
+      setOpen(false); // tablet → collapsed
+    } else {
+      setOpen(true); // desktop → open
+    }
+  }, [isMobile, isTabletOrBelow]);
 
   const handleDrawerToggle = () => {
     setOpen((prev) => !prev);
@@ -120,34 +118,31 @@ React.useEffect(() => {
     setLogoutDialogOpen(false);
   };
 
- const userDetails =  useAuthStore((state)=>state.user);
- const userRole = (userDetails as any)?.role as Role | undefined;
+  const userDetails = useAuthStore((state) => state.user);
+  const userRole = (userDetails as any)?.role as Role | undefined;
 
- const filteredMenu = React.useMemo(() => {
-  if (!userRole) return [];
+  const filteredMenu = React.useMemo(() => {
+    if (!userRole) return [];
 
-  return menuConfig.filter((menu) =>
-    hasAccess(userRole, menu.path)
-  );
-}, [userRole]);
+    return menuConfig.filter((menu) => hasAccess(userRole, menu.path));
+  }, [userRole]);
 
   const isActiveMenu = (menu: MenuItem) => {
-  // ✅ handle HOME separately
-  if (menu.path === "/") {
-    return location.pathname === "/";
-  }
+    // ✅ handle HOME separately
+    if (menu.path === "/") {
+      return location.pathname === "/";
+    }
 
-  // ✅ check custom active paths
-  if (menu.activePaths) {
-    return menu.activePaths.some((path) =>
-      location.pathname.startsWith(path)
-    );
-  }
+    // ✅ check custom active paths
+    if (menu.activePaths) {
+      return menu.activePaths.some((path) =>
+        location.pathname.startsWith(path),
+      );
+    }
 
-  // ✅ normal matching
-  return location.pathname.startsWith(menu.path);
-};
- 
+    // ✅ normal matching
+    return location.pathname.startsWith(menu.path);
+  };
 
   return (
     <Box>
@@ -163,19 +158,35 @@ React.useEffect(() => {
       >
         <Box
           sx={{
-            backgroundColor: '#0077D4',
-            height: '100vh',
-            display: 'flex',
-            flexDirection: 'column',
+            backgroundColor: "#0077D4",
+            height: "100vh",
+            display: "flex",
+            flexDirection: "column",
           }}
         >
           {/* Logo */}
           <Box>
-            <Box className="border-0 p-0 h-18.5 border-b border-blue-500">
-              <Box sx={{ paddingTop: 3, paddingLeft: 1.5, display: 'flex', gap: 1 }}>
+            <Box
+              // className="border-0 p-0 h-18.5 border-b border-blue-500"
+              sx={{
+                //border: 1,
+                p: 0,
+                height: "74px",
+                borderBottom: 1,
+                borderColor: "#0f85fa", // or "blue"
+              }}
+            >
+              <Box
+                sx={{
+                  paddingTop: 3,
+                  paddingLeft: 1.5,
+                  display: "flex",
+                  gap: 1,
+                }}
+              >
                 <Box className="w-10 h-7 rounded-md bg-linear-to-r from-lime-400 to-emerald-400" />
                 {open && (
-                  <Typography variant="h6" sx={{ color: 'white' }}>
+                  <Typography variant="h6" sx={{ color: "white" }}>
                     Riyaso
                   </Typography>
                 )}
@@ -186,105 +197,106 @@ React.useEffect(() => {
           {/* Toggle Button */}
           <Box
             sx={{
-              display: 'flex',
-              justifyContent: open ? 'end' : 'center',
+              paddingTop:'10%',
+              display: "flex",
+              justifyContent: open ? "end" : "center",
             }}
           >
-            {(isMobile || isTabletOrBelow)?"":
-                <IconButton onClick={handleDrawerToggle}>
-                  {!open ? (
-                    <MenuIcon sx={{ color: 'white' }} />
-                  ) : (
-                    <ChevronLeftIcon sx={{ color: 'white' }} />
-                  )}
-                </IconButton>
-            }
+            {isMobile || isTabletOrBelow ? (
+              ""
+            ) : (
+              <IconButton onClick={handleDrawerToggle}>
+                {!open ? (
+                  <MenuIcon sx={{ color: "white" }} />
+                ) : (
+                  <ChevronLeftIcon sx={{ color: "white" }} />
+                )}
+              </IconButton>
+            )}
           </Box>
 
           {/* Menu Items */}
           <Box sx={{ flexGrow: 1 }}>
-           
             <List>
-          {filteredMenu.map((menu) => {
-            const Icon = menu.icon;
-            const isActive = isActiveMenu(menu);
+              {filteredMenu.map((menu) => {
+                const Icon = menu.icon;
+                const isActive = isActiveMenu(menu);
 
-            return (
-              <ListItem key={menu.index} disablePadding sx={{ display: 'block', color: 'white' }}>
-                <ListItemButton
-                  onClick={() => navigate(menu.path)}
-                  sx={{
-                    minHeight: 48,
-                    px: 2.5,
-                    justifyContent: open ? "initial" : "center",
-
-                    // ✅ ACTIVE STYLE
-                    borderLeft: isActive
-                      ? "4px solid white"
-                      : "4px solid transparent",
-
-                    backgroundColor: isActive
-                      ? "#0162ad"
-                      : "transparent",
-
-                    "&:hover": {
-                      backgroundColor: "#0162adb8",
-                    },
-                  }}
-                >
-                  {/* ICON */}
-                  <ListItemIcon
-                    sx={{
-                      minWidth: 0,
-                      mr: open ? 3 : "auto",
-                      justifyContent: "center",
-                      color: "inherit",
-                    }}
+                return (
+                  <ListItem
+                    key={menu.index}
+                    disablePadding
+                    sx={{ display: "block", color: "white" }}
                   >
-                    <Icon />
-                  </ListItemIcon>
+                    <ListItemButton
+                      onClick={() => navigate(menu.path)}
+                      sx={{
+                        minHeight: 48,
+                        px: 2.5,
+                        justifyContent: open ? "initial" : "center",
 
-                  {/* TEXT */}
-                  <ListItemText
-                    primary={menu.label}
-                    sx={{
-                      opacity: open ? 1 : 0,
-                    }}
-                  />
-                </ListItemButton>
-              </ListItem>
-            );
-          })}
-        </List>
+                        // ✅ ACTIVE STYLE
+                        borderLeft: isActive
+                          ? "4px solid white"
+                          : "4px solid transparent",
+
+                        backgroundColor: isActive ? "#0162ad" : "transparent",
+
+                        "&:hover": {
+                          backgroundColor: "#0162adb8",
+                        },
+                      }}
+                    >
+                      {/* ICON */}
+                      <ListItemIcon
+                        sx={{
+                          minWidth: 0,
+                          mr: open ? 3 : "auto",
+                          justifyContent: "center",
+                          color: "inherit",
+                        }}
+                      >
+                        <Icon />
+                      </ListItemIcon>
+
+                      {/* TEXT */}
+                      <ListItemText
+                        primary={menu.label}
+                        sx={{
+                          opacity: open ? 1 : 0,
+                        }}
+                      />
+                    </ListItemButton>
+                  </ListItem>
+                );
+              })}
+            </List>
           </Box>
 
           {/* Logout at Bottom */}
-          <Box sx={{ borderTop: '1px solid rgba(255,255,255,0.2)' }}>
-            <ListItem disablePadding sx={{ display: 'block', color: 'white' }}>
+          <Box sx={{ borderTop: "1px solid rgba(255,255,255,0.2)" }}>
+            <ListItem disablePadding sx={{ display: "block", color: "white" }}>
               <ListItemButton
                 onClick={handleLogout}
                 sx={{
                   minHeight: 48,
                   px: 2.5,
-                  justifyContent: open ? 'initial' : 'center',
+                  justifyContent: open ? "initial" : "center",
                 }}
               >
                 <ListItemIcon
                   sx={{
                     minWidth: 0,
-                    justifyContent: 'center',
-                    color: 'white',
-                    mr: open ? 3 : 'auto',
+                    justifyContent: "center",
+                    color: "white",
+                    mr: open ? 3 : "auto",
                   }}
                   onClick={handleLogout}
                 >
                   <LogoutIcon />
                 </ListItemIcon>
 
-                <ListItemText
-                  primary="Logout"
-                  sx={{ opacity: open ? 1 : 0 }}
-                />
+                <ListItemText primary="Logout" sx={{ opacity: open ? 1 : 0 }} />
               </ListItemButton>
             </ListItem>
           </Box>

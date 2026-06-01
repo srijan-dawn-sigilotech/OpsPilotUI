@@ -6,6 +6,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { queryClient } from "./utils/queryClient";
 import { useAuthStore } from "./store/AuthStore";
 import AppLoader from "./components/AppLoader/AppLoader";
+import NotificationDrawer from "./components/Header/NotificationDrawer";
 
 function OpsPilot() {
   const isHydrated = useAuthStore((state) => state._hasHydrated);
@@ -20,6 +21,7 @@ function OpsPilot() {
         <Routers />
       </LocalizationProvider>
     </QueryClientProvider>
+
   );
 }
 

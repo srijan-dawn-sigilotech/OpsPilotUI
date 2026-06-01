@@ -19,7 +19,7 @@ import type { Role } from "../constants/roles";
 import {
   countRunbooksByStatus,
   getRunbookDetailsById,
-  useRunbookTemplate as useRunbookTemplateAPI,
+  // useRunbookTemplate as useRunbookTemplateAPI,
 } from "../services/runbook";
 
 type RunbookStatus = "ACTIVE" | "COMPLETED" | "DRAFT" | "READY" | "UPCOMING";
@@ -180,6 +180,7 @@ interface RunbookStore {
   setSnack: (message: string, isSuccess: boolean) => void;
   closeSnack: () => void;
 
+
   runbookId: number | null;
   setRunbookIds: (id: number) => void;
   runbookCounts: RunbookCounts;
@@ -197,16 +198,16 @@ interface RunbookStore {
   fetchStages: () => Promise<void>;
 
   // Task Actions
-  fetchTasks: () => Promise<void>;
-  getSameDepartment: (taskId: number) => Promise<void>;
+  // fetchTasks: () => Promise<void>;
+  // getSameDepartment: (taskId: number) => Promise<void>;
   multipleUserAssign: (taskId: number) => Promise<boolean>;
-
+  setTasks: (tasks:Tasks[]) => void;
   // Gate Actions
   fetchGates: () => Promise<void>;
 
   //schedule runbook
  
-  useRunbookTemplate: (runbookId: number) => Promise<void>;
+  // useRunbookTemplate: (runbookId: number) => Promise<void>;
   fetchCounts: () => Promise<void>;
 }
 
@@ -222,6 +223,8 @@ export const useRunbookStore = create<RunbookStore>((set, get) => ({
   runbookId: null,
   setRunbookIds: (id: number) => set({ runbookId: id }),
   runbookCounts: {},
+  
+  setTasks: (tasks) => set({ tasks }),
   // ---------------- USERS ----------------
   fetchUsers: async () => {
     try {
@@ -270,16 +273,16 @@ export const useRunbookStore = create<RunbookStore>((set, get) => ({
     })),
   
 
-  useRunbookTemplate: async (runbookId: number) => {
-    try {
-      await useRunbookTemplateAPI(runbookId);
-      await get().fetchCounts();
-      get().setSnack("Create Runbook successfully!", true);
-    } catch (error) {
-      console.error(error);
-      get().setSnack("Failed to Create Runbook", false);
-    }
-  },
+  // useRunbookTemplate: async (runbookId: number) => {
+  //   try {
+  //     await useRunbookTemplateAPI(runbookId);
+  //     await get().fetchCounts();
+  //     get().setSnack("Create Runbook successfully!", true);
+  //   } catch (error) {
+  //     console.error(error);
+  //     get().setSnack("Failed to Create Runbook", false);
+  //   }
+  // },
 
 
   // ---------------- STAGES ----------------
@@ -297,25 +300,27 @@ export const useRunbookStore = create<RunbookStore>((set, get) => ({
   },
 
   // ---------------- TASKS ----------------
-  fetchTasks: async () => {
-    const runbookId = get().runbookId;
-    if (!runbookId) return;
-    try {
-      const res = await getAllTask(runbookId);
-      set({ tasks: res.data });
-    } catch (error) {
-      console.error(error);
-    }
-  },
+  // fetchTasks: async () => {
+  //   const runbookId = get().runbookId;
+  //   if (!runbookId) return;
+  //   try {
+  //     const res = await getAllTask(runbookId);
+  //     set({ tasks: res.data });
+      
+  //   } catch (error) {
+  //     console.error(error);
+  //   }
+  // },
 
   //----------------User Assign---------------
-  getSameDepartment: async (taskId: number) => {
-    try {
-      await getSameDepartmentAPI(taskId);
-    } catch (error) {
-      console.error(error);
-    }
-  },
+  // getSameDepartment: async (taskId: number) => {
+  //   try {
+  //     await getSameDepartmentAPI(taskId);
+  //   } catch (error) {
+  //     console.error(error);
+  //   }
+  // },
+
   multipleUserAssign: async (taskId: number) => {
     if (!taskId) return false;
     try {

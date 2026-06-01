@@ -35,7 +35,7 @@ export const MyTaskStage = ({
 }: MyTaskStageProp) => {
   const navigate = useNavigate();
   const location = useLocation();
-
+  //const { data: taskData, isLoading, refetch: refetchTaskData } = useTasks(Number(id));
   const totalItems = (taskData?.length ?? 0) + (gateData?.length ?? 0);
 
   return (

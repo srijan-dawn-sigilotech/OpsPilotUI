@@ -21,6 +21,7 @@ import {
   FormInputTextArea,
 } from "../../../components/UI/InputFields";
 import { useForm } from "react-hook-form";
+import { useQueryClient } from "@tanstack/react-query";
 import { Grid } from "@mui/material";
 import { RunbookStatus } from "../../../components/UI/runbookDataCards/RunbookStatus";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
@@ -32,6 +33,7 @@ import { useRunbookStore } from "../../../store/runbookStore";
 import { PdfViewerModal } from "../../../components/UI/PdfViewerModal";
 import { useAuthStore } from "../../../store/AuthStore";
 import { completeTask } from "../../../services/execution";
+import { syncUserNotification } from "../../../services/notification";
 import { useStartTask } from "../../../hooks/executions/useExecutionMutation";
 import { RUNBOOK_STATUS } from "../../../constants/constants";
 import type { User } from "../../UserOnbording";
@@ -93,6 +95,7 @@ export const MyTaskStepDetails = () => {
   const [pdfFileLink, setPdfFileLink] = useState();
   const token = useAuthStore((state) => state.token);
   const { mutateAsync: startTask } = useStartTask();
+  const queryClient = useQueryClient();
   
   const navigate = useNavigate();
   const [runbookData, setRunbookData] = useState<Runbook | null>(null);
@@ -128,6 +131,8 @@ export const MyTaskStepDetails = () => {
       const res = await completeTask(formData);
 
       if (res) {
+        await syncUserNotification();
+        await queryClient.invalidateQueries({ queryKey: ["notifications"] });
         await fetchTask();
       }
     } catch (error) {

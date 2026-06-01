@@ -16,8 +16,7 @@ import RunbookProgressBar from "../../components/UI/RunbookProgressBar";
 import { useRunbookStore } from "../../store/runbookStore";
 import { useSimulationStore } from "../../store/simulateStore";
 import { RUNBOOK_STATUS } from "../../constants/constants";
-
-import { useQueryClient } from "@tanstack/react-query";
+import { useTasks } from "../../hooks/tasks/useTasks";
 
 export const RunbookDetails = () => {
   const [data, setData] = useState<any>(null);
@@ -26,6 +25,7 @@ export const RunbookDetails = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { resetStartSimulate } = useSimulationStore();
+   const { data: taskData, refetch: refetchTaskData } = useTasks(Number(id));
   useEffect(() => {
     if (!id) return;
     setRunbookIds(Number(id));
@@ -37,12 +37,13 @@ export const RunbookDetails = () => {
     stages: allStage,
     fetchStages,
     setRunbookIds,
-    fetchTasks,
+    //fetchTasks,
     fetchGates,
     fetchCommender,
+    
   } = useRunbookStore();
-  // const { executionSnack, closeExecutionSnack } = useExecutionStore();
-  //runbook Schedule
+  const setTasks = useRunbookStore((s) => s.setTasks);
+  
   const handleSchedule = async (payload: any) => {
     try {
       await scheduleUpcomingRunbook(payload);
@@ -60,11 +61,13 @@ export const RunbookDetails = () => {
         setRunbookStatus(response.data.runbookStatus.statusName);
         Promise.all([
           fetchStages(),
-          fetchTasks(),
+          //fetchTasks(),
           fetchGates(),
           fetchUsers(),
           fetchCommender(),
         ]);
+        refetchTaskData();
+        
         
       } catch (error) {
         console.error("Failed to fetch runbook details:", error);
@@ -72,6 +75,13 @@ export const RunbookDetails = () => {
     };
     runbookDetails();
   }, [id]);
+
+  useEffect(() => {
+  if (taskData) {
+    setTasks(taskData); 
+  }
+  
+}, [taskData]);
 
   const { tasks, snack, closeSnack, setSnack } = useRunbookStore();
 
