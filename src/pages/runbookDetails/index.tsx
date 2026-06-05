@@ -8,42 +8,30 @@ import RunbookAddStage from "./RunbookAddStageForm";
 import NotificationAppSnackbar from "../../components/UI/NotificationAppSnackbar";
 import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
 import CancelIcon from "@mui/icons-material/Cancel";
-import {
-  getRunbookDetailsById,
-  scheduleUpcomingRunbook,
-} from "../../services/runbook";
+import { getRunbookDetailsById, scheduleUpcomingRunbook } from "../../services/runbook";
 import RunbookProgressBar from "../../components/UI/RunbookProgressBar";
 import { useRunbookStore } from "../../store/runbookStore";
 import { useSimulationStore } from "../../store/simulateStore";
 import { RUNBOOK_STATUS } from "../../constants/constants";
 import { useTasks } from "../../hooks/tasks/useTasks";
+import { RunbookAIChat } from "./RunbookAIChatbot";
 
 export const RunbookDetails = () => {
   const [data, setData] = useState<any>(null);
-  // const { data: users } = useUsers();
   const [runbookStatus, setRunbookStatus] = useState();
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { resetStartSimulate } = useSimulationStore();
-   const { data: taskData, refetch: refetchTaskData } = useTasks(Number(id));
+  const { data: taskData, refetch: refetchTaskData } = useTasks(Number(id));
   useEffect(() => {
     if (!id) return;
     setRunbookIds(Number(id));
   }, [id]);
-
-  const {
-    fetchUsers,
-    users,
-    stages: allStage,
-    fetchStages,
-    setRunbookIds,
-    //fetchTasks,
-    fetchGates,
-    fetchCommender,
-    
-  } = useRunbookStore();
+  const [isTaskDrawerOpen, setIsTaskDrawerOpen] = useState(false);
+  const { fetchUsers, users, stages: allStage, fetchStages,
+    setRunbookIds, fetchGates, fetchCommender } = useRunbookStore();
   const setTasks = useRunbookStore((s) => s.setTasks);
-  
+
   const handleSchedule = async (payload: any) => {
     try {
       await scheduleUpcomingRunbook(payload);
@@ -60,15 +48,10 @@ export const RunbookDetails = () => {
         setData(response.data);
         setRunbookStatus(response.data.runbookStatus.statusName);
         Promise.all([
-          fetchStages(),
-          //fetchTasks(),
-          fetchGates(),
-          fetchUsers(),
-          fetchCommender(),
+          fetchStages(), fetchGates(),
+          fetchUsers(), fetchCommender(),
         ]);
         refetchTaskData();
-        
-        
       } catch (error) {
         console.error("Failed to fetch runbook details:", error);
       }
@@ -77,12 +60,10 @@ export const RunbookDetails = () => {
   }, [id]);
 
   useEffect(() => {
-  if (taskData) {
-    setTasks(taskData); 
-  }
-  
-}, [taskData]);
-
+    if (taskData) {
+      setTasks(taskData);
+    }
+  }, [taskData]);
   const { tasks, snack, closeSnack, setSnack } = useRunbookStore();
 
   const readiness = useMemo(() => {
@@ -105,7 +86,7 @@ export const RunbookDetails = () => {
 
   return (
     <>
-     <Box
+      <Box
         sx={{
           p: 2,
           height: "100%",
@@ -113,89 +94,70 @@ export const RunbookDetails = () => {
           overflowY: "auto",
         }}
       >
-      {data && users && (
-        <RunbookHeader
-          runbookId={id}
-          runbookData={data}
-          title={data.runbookName}
-          status={data.runbookStatus.statusName}
-          description={data.description}
-          onBack={() => {
-            navigate(-1);
-            resetStartSimulate();
-          }}
-          scheduleRunbook={handleSchedule}
-          isSimulating={data.isSimulating}
-        />
-      )}
-
-      {runbookStatus === RUNBOOK_STATUS.READY && (
-        <Box sx={{ px: 2, pt: 2 }}>
-          <Typography
-            variant="body2"
-            sx={{ mb: 1, fontWeight: 600, color: "#262626" }}
-          >
-            Simulation Readiness :{" "}
-            <Box component="span" sx={{ display: "inline-flex", ml: 1 }}>
-              <RunbookProgressBar value={readiness} />
-            </Box>
-          </Typography>
-        </Box>
-      )}
-
-      <Box>
-        {allStage.map((item) => {
-          return (
-            <>
-              <Box>
-                <RunbookStage
-                  stageData={{
-                    title: item.stageName,
-                    description: item.stageDescription,
-                  }}
-                  stageId={item.stageId}
-                  runbookStatus={runbookStatus}
-                />
-              </Box>
-            </>
-          );
-        })}
-
-        {runbookStatus === RUNBOOK_STATUS.DRAFT && (
-          <RunbookAddStage IsEdit={false} IsmodelOpen={false} />
+        {data && users && (
+          <RunbookHeader
+            runbookId={id}
+            runbookData={data}
+            title={data.runbookName}
+            status={data.runbookStatus.statusName}
+            description={data.description}
+            onBack={() => {
+              navigate(-1);
+              resetStartSimulate();
+            }}
+            scheduleRunbook={handleSchedule}
+            isSimulating={data.isSimulating}
+          />
         )}
+
+        {runbookStatus === RUNBOOK_STATUS.READY && (
+          <Box sx={{ px: 2, pt: 2 }}>
+            <Typography
+              variant="body2"
+              sx={{ mb: 1, fontWeight: 600, color: "#262626" }}
+            >
+              Simulation Readiness :{" "}
+              <Box component="span" sx={{ display: "inline-flex", ml: 1 }}>
+                <RunbookProgressBar value={readiness} />
+              </Box>
+            </Typography>
+          </Box>
+        )}
+
+        <Box>
+          {allStage.map((item) => {
+            return (
+              <>
+                <Box>
+                  <RunbookStage
+                    stageData={{
+                      title: item.stageName,
+                      description: item.stageDescription,
+                    }}
+                    stageId={item.stageId}
+                    runbookStatus={runbookStatus}
+                    setIsTaskDrawerOpen={setIsTaskDrawerOpen}
+                  />
+                </Box>
+              </>
+            );
+          })}
+
+          {runbookStatus === RUNBOOK_STATUS.DRAFT && (
+            <RunbookAddStage IsEdit={false} IsmodelOpen={false} />
+          )}
+        </Box>
+        {!isTaskDrawerOpen && (
+          <RunbookAIChat runbookId={Number(id)} />
+        )}
+        <NotificationAppSnackbar
+          openSnackbar={snack.open}
+          onClose={closeSnack}
+          messageSnackBar={snack.message}
+          backgroundcolor={snack.isSuccess ? "#2e7d32" : "#d32f2f"}
+          icon={snack.isSuccess ? CheckCircleOutlineIcon : CancelIcon}
+        />
       </Box>
-      {/* <NotificationAppSnackbar
-        openSnackbar={snack.open || executionSnack.open}
-        onClose={closeSnack || closeExecutionSnack}
-        messageSnackBar={snack.message || executionSnack.message}
-        backgroundcolor={
-          snack.open
-            ? snack.isSuccess
-              ? "#2e7d32"
-              : "#d32f2f"
-            : executionSnack.isSuccess
-              ? "#2e7d32"
-              : "#d32f2f"
-        }
-        icon={
-          snack.open
-            ? snack.isSuccess
-              ? CheckCircleOutlineIcon
-              : CancelIcon
-            : executionSnack.isSuccess
-              ? CheckCircleOutlineIcon
-              : CancelIcon
-        }
-      /> */}
-      <NotificationAppSnackbar
-  openSnackbar={snack.open}
-  onClose={closeSnack}
-  messageSnackBar={snack.message}
-  backgroundcolor={snack.isSuccess ? "#2e7d32" : "#d32f2f"}
-  icon={snack.isSuccess ? CheckCircleOutlineIcon : CancelIcon}
-/>
-</Box>
     </>
   );
 };

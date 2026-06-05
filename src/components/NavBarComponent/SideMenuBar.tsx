@@ -22,8 +22,8 @@ import LogoutIcon from "@mui/icons-material/Logout";
 import { useLocation } from "react-router-dom";
 import { menuConfig } from "./MenuConfig/MenuConfig";
 import type { MenuItem } from "./MenuConfig/MenuConfig";
-import { NavLink, useNavigate } from "react-router-dom";
-
+import { useNavigate } from "react-router-dom";
+import Logo from "../../assets/Riyaso Logo.png";
 import { ROUTES } from "../../routes/Routes";
 import { hasAccess } from "../../utils/hasAccess";
 import type { Role } from "../../constants/roles";
@@ -179,12 +179,12 @@ export default function MiniDrawer() {
               <Box
                 sx={{
                   paddingTop: 3,
-                  paddingLeft: 1.5,
+                  paddingLeft: 2.5,
                   display: "flex",
                   gap: 1,
                 }}
               >
-                <Box className="w-10 h-7 rounded-md bg-linear-to-r from-lime-400 to-emerald-400" />
+                <img src={Logo} width={30} />
                 {open && (
                   <Typography variant="h6" sx={{ color: "white" }}>
                     Riyaso
@@ -197,7 +197,7 @@ export default function MiniDrawer() {
           {/* Toggle Button */}
           <Box
             sx={{
-              paddingTop:'10%',
+              paddingTop: '10%',
               display: "flex",
               justifyContent: open ? "end" : "center",
             }}

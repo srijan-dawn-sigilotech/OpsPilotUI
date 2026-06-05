@@ -1,17 +1,6 @@
-import {
-  Box,
-  Popover,
-  Avatar,
-  Typography,
-  Button,
-  Divider,
-  Link,
-  Dialog,
-  DialogContent,
-  DialogTitle,
-  DialogActions,
-} from "@mui/material";
-import { PersonAddOutlined, MoreHoriz } from "@mui/icons-material";
+import { Popover, Box, Button, Avatar, Typography, Divider, Dialog,
+  DialogTitle, DialogContent, DialogActions } from "@mui/material";
+import { PersonAddOutlined } from "@mui/icons-material";
 import { useAuthStore } from "../../store/AuthStore";
 import { ROUTES } from "../../routes/Routes";
 import { useNavigate } from "react-router-dom";
@@ -19,25 +8,15 @@ import React from "react";
 
 type AccountPopoverProps = {
   open: boolean;
-  //anchorEl: HTMLElement | null;
   onClose: () => void;
   stringAvatar: (name: string) => string;
 };
 
-const AccountPopover = ({
-  open,
-  onClose,
-  stringAvatar,
-}: AccountPopoverProps) => {
+const AccountPopover = ({ open, onClose, stringAvatar }: AccountPopoverProps) => {
   const userDetails = useAuthStore((state) => state.user);
-  //   const open = Boolean(anchorEl);
   const logout = useAuthStore((state) => state.logout);
   const [logoutDialogOpen, setLogoutDialogOpen] = React.useState(false);
   const navigate = useNavigate();
-  const handleSignOut = () => {
-    // Add your logout logic here
-    onClose();
-  };
 
   const handleLogoutClick = () => {
     setLogoutDialogOpen(true);
@@ -47,7 +26,6 @@ const AccountPopover = ({
     logout();
     setLogoutDialogOpen(false);
     onClose();
-    // showAuthSnackbar("success", "Logged out successfully.");
     navigate(ROUTES.login, { replace: true });
   };
 
@@ -56,13 +34,12 @@ const AccountPopover = ({
   };
 
   return (
-     <Popover
-      
+    <Popover
+
       open={open}
       onClose={onClose}
-      // Fixes the floating alignment relative to screen bounds
       anchorReference="anchorPosition"
-      anchorPosition={{ top: 74, left: window.innerWidth - 0 }} 
+      anchorPosition={{ top: 74, left: window.innerWidth - 0 }}
       transformOrigin={{
         vertical: "top",
         horizontal: "right",
@@ -70,23 +47,20 @@ const AccountPopover = ({
       slotProps={{
         paper: {
           sx: {
-            visibility:{xs:'hidden',sm:'hidden', md:'visible',lg:'visible'},
-            width:360,
+            visibility: { xs: 'hidden', sm: 'hidden', md: 'visible', lg: 'visible' },
+            width: 360,
             borderRadius: "4px",
             boxShadow: "0px 4px 16px rgba(0, 0, 0, 0.15)",
           },
         },
       }}
     >
-     
 
-      {/* Profile Details Section */}
       <Box display="flex" px={3} py={2} gap={3} alignItems="flex-start">
-        {/* Large Monogram Avatar */}
         <Avatar
           sx={{
-            bgcolor: "#DFF6DD", 
-            color: "#107C41", 
+            bgcolor: "#DFF6DD",
+            color: "#107C41",
             width: 72,
             height: 72,
             fontSize: "24px",
@@ -95,8 +69,6 @@ const AccountPopover = ({
         >
           {userDetails?.username ? stringAvatar(userDetails.username) : "RD"}
         </Avatar>
-
-        {/* Text Details */}
         <Box display="flex" flexDirection="column" gap={0.5}>
           <Typography
             fontSize="18px"
@@ -109,13 +81,16 @@ const AccountPopover = ({
           <Typography fontSize="13px" color="#605E5C">
             {userDetails?.email || "riya@sigilotech.com"}
           </Typography>
+          <Typography fontSize="13px" color="#605E5C">
+            ROLE — {userDetails?.role || "ADMIN"}
+          </Typography>
 
           <Box
             sx={{
               fontSize: "13px",
               color: "#0078D4",
               textDecoration: "underline",
-              display: "inline-block", // Ensures margin and width behaviors apply properly
+              display: "inline-block",
               mt: 0.5,
               width: "fit-content",
               "&:hover": {
@@ -136,7 +111,6 @@ const AccountPopover = ({
             alignItems="center"
             justifyContent="space-between"
             width="100%"
-          
           >
           </Box>
         </Box>
@@ -154,7 +128,6 @@ const AccountPopover = ({
         </DialogActions>
       </Dialog>
 
-      {/* Bottom Footer Section */}
       <Box
         display="flex"
         alignItems="center"

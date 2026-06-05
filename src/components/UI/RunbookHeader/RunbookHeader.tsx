@@ -367,10 +367,10 @@ export const RunbookHeader = ({
     }
   };
   const createRunbookTemplateHandler = async (id: number): Promise<void> => {
-  await createRunbookTemplate(id);
-  fetchRunbookDetails(Number(runbookId));
-  
-};
+    await createRunbookTemplate(id);
+    fetchRunbookDetails(Number(runbookId));
+
+  };
 
   const handleDeleteTemplateConfirm = async () => {
     if (!runbookId) return;
@@ -438,19 +438,31 @@ export const RunbookHeader = ({
         }}
       >
         {/* LEFT BOX: Title, Version, Progress, Issues */}
-        <Box sx={{ width: "50%" }}>
+        <Box sx={{ width: { xs: "80%", lg: "50%" } }}>
           <Stack
-            direction={{ xs: "column", md: "row" }}
-            alignItems={{ xs: "flex-start", md: "center" }}
-            spacing={{ xs: 0.5, md: 1.5 }}
-            sx={{ mb: 1.5, width: "50%" }}
+            direction="row"
+            alignItems="center"
+            spacing={1}
+            flexWrap="wrap"
+            sx={{
+              mb: 1.5,
+              width: "100%",
+              rowGap: 1,
+            }}
           >
             <Typography
               variant="h5"
               sx={{
                 fontWeight: 700,
                 color: "#1a1a1a",
-                fontSize: { xs: "1.1rem", md: "1.5rem" },
+                fontSize: {
+                  xs: "1rem",
+                  sm: "1.15rem",
+                  md: "1.35rem",
+                  lg: "1.5rem",
+                },
+                lineHeight: 1.3,
+                overflowWrap: "break-word",
               }}
             >
               {runbookDataStore?.runbookName}
@@ -661,7 +673,7 @@ export const RunbookHeader = ({
         backgroundcolor={snack.isSuccess ? "#2e7d32" : "#d32f2f"}
         icon={snack.isSuccess ? CheckCircleOutlineIcon : CancelIcon}
       />
-    
+
       <NotificationAppSnackbar
         openSnackbar={executionSnack.open}
         onClose={handleExecutionSnackClose}

@@ -8,26 +8,20 @@ import { meService } from "../services/login";
 import type { Role } from "../constants/roles";
 import NotificationDrawer from "../components/Header/NotificationDrawer";
 import { Box } from "@mui/material";
+import NotificationPopupContainer from "../components/Header/NotificationPopupContainer";
+import NotificationSyncProvider from "../hooks/notifications/useNotifications";
 
 const MainLayout = () => {
   const navigate = useNavigate();
   const token = useAuthStore((state) => state.token);
-
   useEffect(() => {
     const fetchUser = async () => {
       const { token, setUser } = useAuthStore.getState();
-
       if (!token) return;
-
       try {
         const res = await meService();
         const newUser = res.data.user;
         setUser(newUser);
-
-        // if(user){
-        //   const redirectPath = ROLE_REDIRECT[newUser.role as Role];
-        //   navigate(redirectPath);
-        // }
         if (location.pathname === "/" || location.pathname === "/login") {
           const redirectPath = ROLE_REDIRECT[newUser.role as Role];
           navigate(redirectPath, { replace: true });
@@ -36,33 +30,31 @@ const MainLayout = () => {
         console.error("fetchMe failed:", error);
       }
     };
-
     fetchUser();
-  }, [token]);
-
+  }, [navigate, token]);
   const [drawerOpen, setDrawerOpen] = useState(false);
 
-  const handleDrawer = (open: boolean) => {
-    setDrawerOpen(open);
-  };
   return (
     <>
+      <NotificationSyncProvider />
+      <NotificationPopupContainer />
       <div className="flex h-screen overflow-hidden">
         <Navbar />
         <div className="w-full ">
-          <Header onOpenDrawer={() => handleDrawer(!drawerOpen)} />
+          <Header onOpenDrawer={() => setDrawerOpen(!drawerOpen)} />
           <main className="flex-1  px-1 py-5 w-full h-full bg-[#f5f5f5]">
             <Outlet />
           </main>
         </div>
         <Box sx={{ display: "flex", mt: "74px" }}>
-        <NotificationDrawer
-          open={drawerOpen}
-          onClose={() => handleDrawer(false)}
-        />
-      </Box>
+          {drawerOpen && (
+            <NotificationDrawer
+              open={drawerOpen}
+              onClose={() => setDrawerOpen(false)}
+            />
+          )}
+        </Box>
       </div>
-      
     </>
   );
 };

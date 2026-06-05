@@ -1,74 +1,23 @@
-import {
-  Box,
-  IconButton,
-  Typography,
-  Avatar,
-  Badge,
-} from "@mui/material";
+import { Box, IconButton, Typography, Avatar, Badge } from "@mui/material";
 import { NotificationsOutlined, Person } from "@mui/icons-material";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { useAuthStore } from "../../store/AuthStore";
-import {
-  useNotifications,
-  useSyncNotifications,
-} from "../../hooks/notifications/useNotifications";
-import notificationSound from "../../assets/notificationSound.mp3";
+import { useNotificationPopupStore } from "../../store/notificationPopupStore";
 import AccountPopover from "./AccountPopover";
 
-
-
-type HeaderType = {
-  onOpenDrawer: () => void;
-};
-
-const Header = ({ onOpenDrawer }: HeaderType) => {
+const Header = ({ onOpenDrawer }: { onOpenDrawer: () => void; }) => {
   const userDetails = useAuthStore((state) => state.user);
-  const previousUnseenCountRef = useRef<number | null>(null);
-  const audioRef = useRef<HTMLAudioElement | null>(null);
-  const [accountPopup, setAccountPopUp]= useState(false)
-
-  useSyncNotifications(true);
-
-  const handleOnClose = () =>{
-    setAccountPopUp(false)
-  }
-  const { data: unseenNotifications } = useNotifications({
-    isRead: false,
-    cursor: null,
-  }, true, 20000);
-
-  const unseenCount =
-    unseenNotifications?.counts?.unread ??
-    unseenNotifications?.unreadCount ??
-    unseenNotifications?.items?.length ??
-    0;
-
-  useEffect(() => {
-    audioRef.current = new Audio(notificationSound);
-  }, []);
-
-  useEffect(() => {
-    const previousUnseenCount = previousUnseenCountRef.current;
-    previousUnseenCountRef.current = unseenCount;
-
-    if (previousUnseenCount === null || unseenCount <= previousUnseenCount) {
-      return;
-    }
-    if (audioRef.current) {
-      audioRef.current.currentTime = 0;
-    }
-    audioRef.current?.play().catch(() => {
-    });
-  }, [unseenCount]);
+  const unreadCount = useNotificationPopupStore((state) => state.unreadCount);
+  const [accountPopup, setAccountPopUp] = useState(false);
 
   const stringAvatar = (name: string) => {
-  if (!name) return "";
-  const nameParts = name.trim().split(/\s+/); 
-  if (nameParts.length >= 2) {
-    return `${nameParts[0][0]}${nameParts[1][0]}`.toUpperCase();
-  }
-  return nameParts[0].slice(0, 2).toUpperCase();
-};
+    if (!name) return "";
+    const nameParts = name.trim().split(/\s+/);
+    if (nameParts.length >= 2) {
+      return `${nameParts[0][0]}${nameParts[1][0]}`.toUpperCase();
+    }
+    return nameParts[0].slice(0, 2).toUpperCase();
+  };
 
   return (
     <Box
@@ -82,16 +31,16 @@ const Header = ({ onOpenDrawer }: HeaderType) => {
         height: "74px",
         position: "sticky",
         top: 0,
-        zIndex: {xs:100,md:1400,lg:1400},
+        zIndex: { xs: 100, md: 1400, lg: 1400 },
         backgroundColor: "white",
-        boxShadow:'0px 2px 8px rgba(0, 0, 0, 0.05)'
+        boxShadow: '0px 2px 8px rgba(0, 0, 0, 0.05)'
       }}
     >
       <Box />
 
       {/* Right Section */}
       <Box display="flex" alignItems="center" gap={2}>
-        
+
         {/*  Notification */}
         <Box onClick={onOpenDrawer}>
           <IconButton
@@ -103,10 +52,10 @@ const Header = ({ onOpenDrawer }: HeaderType) => {
             }}
           >
             <Badge
-              badgeContent={unseenCount}
+              badgeContent={unreadCount}
               color="error"
               max={99}
-              invisible={unseenCount === 0}
+              invisible={unreadCount === 0}
             >
               <NotificationsOutlined sx={{ color: "gray" }} />
             </Badge>
@@ -121,12 +70,12 @@ const Header = ({ onOpenDrawer }: HeaderType) => {
               color: "#708090",
               height: 45,
               width: 45,
-              cursor:"pointer"
+              cursor: "pointer"
             }}
-             onClick={() => setAccountPopUp(!accountPopup)}
+            onClick={() => setAccountPopUp(!accountPopup)}
           >
             {/* <Person /> */}
-             {userDetails?.username ? stringAvatar(userDetails.username) : <Person />}
+            {userDetails?.username ? stringAvatar(userDetails.username) : <Person />}
           </Avatar>
 
           <Box>
@@ -140,7 +89,7 @@ const Header = ({ onOpenDrawer }: HeaderType) => {
           </Box>
         </Box>
       </Box>
-      <AccountPopover open={accountPopup} onClose={()=>handleOnClose()}  stringAvatar={stringAvatar}/>
+      <AccountPopover open={accountPopup} onClose={() => setAccountPopUp(false)} stringAvatar={stringAvatar} />
     </Box>
   );
 };
