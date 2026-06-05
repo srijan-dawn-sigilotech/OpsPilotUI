@@ -41,7 +41,10 @@ import { PdfViewerModal } from "../../components/UI/PdfViewerModal";
 import { useAuthStore } from "../../store/AuthStore";
 import { RUNBOOK_STATUS } from "../../constants/constants";
 import { useTasks } from "../../hooks/tasks/useTasks";
-
+import { useMultipleUserAssign } from "../../hooks/users/useUserMutation";
+import NotificationAppSnackbar from "../../components/UI/NotificationAppSnackbar";
+import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
+import CancelIcon from "@mui/icons-material/Cancel";
 export const ROLES = {
   ADMIN: "ADMIN",
   COMMANDER: "COMMANDER",
@@ -124,16 +127,19 @@ export default function RunbookAddTaskForm({
   const {
     fetchRunbookDetails,
     users,
-    multipleUserAssign,
     runbookId
   } = useRunbookStore();
   const {  refetch: onTaskAdded } = useTasks(Number(runbookId));
   const {id} = useParams<{ id: string }>();
   const runbookIdFromRoute=Number(id)
-  // const params = useParams();
-  // const runbookIdFromRoute = Number(
-  //   (params as any)?.runbookId ?? (params as any)?.id,
-  // );
+ const [snack, setSnack] = useState({
+  open: false,
+  message: "",
+  isSuccess: true,
+});
+const closeSnack = () => {
+  setSnack((prev) => ({ ...prev, open: false }));
+};
   
  
   const { mutateAsync: createTask, isPending: isCreating } =
@@ -141,7 +147,7 @@ export default function RunbookAddTaskForm({
   const { mutateAsync: updateTask, isPending: isUpdating } =
     useUpdateTask(runbookIdFromRoute);
   const { mutateAsync: deleteTask } = useDeleteTask();
-  
+  const { mutateAsync: assignMultipleUser } = useMultipleUserAssign();
   const { isStartSimulate } = useSimulationStore();
   const { handleSubmit, control, setValue, getValues, reset } = useForm<any>({
     defaultValues: {
@@ -330,90 +336,7 @@ export default function RunbookAddTaskForm({
     setPdfViewerModalOpen(true);
     setPdfFileLink(file?.previewUrl);
   };
-  // const onSubmitHandler = async (data: any) => {
-  //   try {
-  //     const dependencyTypeNormalized = normalizeDependencyType(
-  //       data.dependencyType,
-  //     );
-
-  //     const payload: any = {
-  //       taskName: data.Name,
-  //       description: data.Description || "",
-  //       stageId: Number(stageId),
-  //       //priority: data.Priority,
-  //       duration: Number(data.estimatedDuration),
-  //       department: data.Department || "",
-  //       assignedToId: data.assignedTo ? Number(data.assignedTo) : null,
-  //       desiredOutput: data.desiredOutput || "",
-  //       files:data.attachments,
-  //     };
-
-  //     if (
-  //       !dependencyTypeNormalized ||
-  //       dependencyTypeNormalized === "NO DEPENDENCY"
-  //     ) {
-  //       payload.dependency = null;
-  //       payload.dependencyTaskId = null;
-  //     } else {
-  //       payload.dependency = dependencyTypeNormalized;
-  //       payload.dependencyTaskId = Number(data.dependencyTaskId);
-  //     }
-
-  //     if (IsEdit && TaskDetails?.taskId) {
-  //       const editPayload: any = {
-  //         taskName: data.Name,
-  //         assignedToId: data.assignedTo ? Number(data.assignedTo) : null,
-  //         description: data.Description || "",
-  //         stageId: Number(stageId),
-  //         // priority: data.Priority || null,
-  //         duration: Number(data.estimatedDuration) || null,
-  //         department: data.Department,
-  //         desiredOutput: data.desiredOutput || "",
-  //       };
-
-  //       if (
-  //         !dependencyTypeNormalized ||
-  //         dependencyTypeNormalized === "NO DEPENDENCY"
-  //       ) {
-  //         editPayload.dependency = null;
-  //         editPayload.dependencyTaskId = null;
-  //       } else {
-  //         editPayload.dependency = dependencyTypeNormalized;
-  //         editPayload.dependencyTaskId = Number(data.dependencyTaskId);
-  //       }
-
-  //       const success = await onPutTasks?.(TaskDetails.taskId, editPayload);
-  //       const res = await getSameDepartment(TaskDetails.taskId);
-
-  //       const assignedUser = users.find(
-  //         (u) =>
-  //           u.userId === Number(data.assignedTo || TaskDetails?.assignedToId),
-  //       );
-
-  //       setAssignUserDetails({
-  //         userName: assignedUser?.username || "Unknown",
-  //         count: res.data,
-  //         role: TaskDetails?.department || "other",
-  //       });
-  //       if (res.data === 0) {
-  //         setUserAssignModalOpen(false);
-  //         onClose();
-  //       } else {
-  //         setUserAssignModalOpen(true);
-  //       }
-
-  //       //if(success){onClose();}
-  //     } else {
-  //       const success = await onPostTasks?.(payload);
-  //       if (success) {
-  //         onClose();
-  //       }
-  //     }
-  //     onTaskAdded();
-  //   } catch (error) {
-  //     console.error(error);
-  //   }
-  // };
+ 
   // Path to your axiosClient file
   const onSubmitHandler = async (data: any): Promise<boolean> => {
     try {
@@ -515,17 +438,24 @@ export default function RunbookAddTaskForm({
   const handleAssignMultipleUser = async () => {
     try {
       if (TaskDetails?.taskId && runbookStatus === RUNBOOK_STATUS.READY) {
-        const res = await multipleUserAssign(Number(TaskDetails?.taskId));
+        await assignMultipleUser(Number(TaskDetails?.taskId));
         await fetchRunbookDetails(runbookIdFromRoute);
         await onTaskAdded();
         setUserAssignModalOpen(false);
         onClose();
-        // if (res) {
-        //   onClose();
-        // }
+         setSnack({
+        open: true,
+        message: "Users assigned successfully",
+        isSuccess: true,
+      });
       }
     } catch (error) {
       console.error(error);
+       setSnack({
+      open: true,
+      message: "Failed to assign users",
+      isSuccess: false,
+    });
     }
   };
 
@@ -938,13 +868,13 @@ export default function RunbookAddTaskForm({
           token={token ?? undefined}
         />
       </Box>
-      {/* <NotificationAppSnackbar
+      <NotificationAppSnackbar
         openSnackbar={snack.open}
         onClose={closeSnack}
         messageSnackBar={snack.message}
         backgroundcolor={snack.isSuccess ? "#2e7d32" : "#d32f2f"}
         icon={snack.isSuccess ? CheckCircleOutlineIcon : CancelIcon}
-      /> */}
+      />
     </Box>
   );
 }

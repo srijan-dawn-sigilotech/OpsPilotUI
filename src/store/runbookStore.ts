@@ -195,15 +195,17 @@ interface RunbookStore {
   fetchRunbookDetails: (id: number) => Promise<void>;
 
   // Stage Actions
-  fetchStages: () => Promise<void>;
+  // fetchStages: () => Promise<void>;
 
   // Task Actions
   // fetchTasks: () => Promise<void>;
   // getSameDepartment: (taskId: number) => Promise<void>;
-  multipleUserAssign: (taskId: number) => Promise<boolean>;
+  // multipleUserAssign: (taskId: number) => Promise<boolean>;
   setTasks: (tasks:Tasks[]) => void;
+  setGates: (gates:Gates[]) => void;
+  setStages: (stages:Stages[]) => void;
   // Gate Actions
-  fetchGates: () => Promise<void>;
+  // fetchGates: () => Promise<void>;
 
   //schedule runbook
  
@@ -225,6 +227,8 @@ export const useRunbookStore = create<RunbookStore>((set, get) => ({
   runbookCounts: {},
   
   setTasks: (tasks) => set({ tasks }),
+  setGates: (gates) => set({ gates }),
+  setStages: (stages) =>set({ stages }),
   // ---------------- USERS ----------------
   fetchUsers: async () => {
     try {
@@ -273,31 +277,21 @@ export const useRunbookStore = create<RunbookStore>((set, get) => ({
     })),
   
 
-  // useRunbookTemplate: async (runbookId: number) => {
-  //   try {
-  //     await useRunbookTemplateAPI(runbookId);
-  //     await get().fetchCounts();
-  //     get().setSnack("Create Runbook successfully!", true);
-  //   } catch (error) {
-  //     console.error(error);
-  //     get().setSnack("Failed to Create Runbook", false);
-  //   }
-  // },
 
 
   // ---------------- STAGES ----------------
-  fetchStages: async () => {
-    const runbookId = get().runbookId;
+  // fetchStages: async () => {
+  //   const runbookId = get().runbookId;
 
-    if (!runbookId) return;
+  //   if (!runbookId) return;
 
-    try {
-      const res = await getAllStage(runbookId);
-      set({ stages: res.data });
-    } catch (error) {
-      console.error(error);
-    }
-  },
+  //   try {
+  //     const res = await getAllStage(runbookId);
+  //     set({ stages: res.data });
+  //   } catch (error) {
+  //     console.error(error);
+  //   }
+  // },
 
   // ---------------- TASKS ----------------
   // fetchTasks: async () => {
@@ -321,29 +315,29 @@ export const useRunbookStore = create<RunbookStore>((set, get) => ({
   //   }
   // },
 
-  multipleUserAssign: async (taskId: number) => {
-    if (!taskId) return false;
-    try {
-      await multipleUserAssign(taskId);
-      get().setSnack("Assigned user successfully", true);
-      return true;
-    } catch (error) {
-      get().setSnack("Failed to assign user", true);
-      return false;
-    }
-  },
+  // multipleUserAssign: async (taskId: number) => {
+  //   if (!taskId) return false;
+  //   try {
+  //     await multipleUserAssign(taskId);
+  //     get().setSnack("Assigned user successfully", true);
+  //     return true;
+  //   } catch (error) {
+  //     get().setSnack("Failed to assign user", true);
+  //     return false;
+  //   }
+  // },
 
   // ---------------- GATES ----------------
-  fetchGates: async () => {
-    const runbookId = get().runbookId;
-    if (!runbookId) return;
-    try {
-      const res = await getAllGates(runbookId);
-      set({ gates: res.data });
-    } catch (error) {
-      console.error(error);
-    }
-  },
+  // fetchGates: async () => {
+  //   const runbookId = get().runbookId;
+  //   if (!runbookId) return;
+  //   try {
+  //     const res = await getAllGates(runbookId);
+  //     set({ gates: res.data });
+  //   } catch (error) {
+  //     console.error(error);
+  //   }
+  // },
 
   //snackbar code
   snack: { open: false, message: "", isSuccess: false },
@@ -353,4 +347,4 @@ export const useRunbookStore = create<RunbookStore>((set, get) => ({
 
   closeSnack: () =>
     set((state) => ({ snack: { ...state.snack, open: false } })),
-}));
+ }));

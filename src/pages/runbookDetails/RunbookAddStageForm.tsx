@@ -8,6 +8,8 @@ import {
 } from "../../components/UI/InputFields";
 import { useForm } from "react-hook-form";
 import { useRunbookStore } from "../../store/runbookStore";
+import { useStages } from "../../hooks/stages/useStages";
+import { useParams } from "react-router-dom";
 
 type RunbookAddStageProp = {
   IsEdit?: boolean;
@@ -27,8 +29,10 @@ const RunbookAddStage = ({
   IsmodelOpen,
   initialData,
 }: RunbookAddStageProp) => {
-  const { fetchStages, runbookId } =
+  const {  runbookId } =
     useRunbookStore();
+  const {id} = useParams<{ id: string }>();
+  const { refetch: fetchStages } = useStages(Number(id));
 const { mutateAsync: createStage } = useCreateStage();
 const { mutateAsync: updateStage } = useUpdateStage();
   const [open, setOpen] = useState(IsmodelOpen);

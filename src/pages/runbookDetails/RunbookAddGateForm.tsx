@@ -11,6 +11,8 @@ import {useRunbookStore } from '../../store/runbookStore';
 import { useSimulationStore } from "../../store/simulateStore";
 import { useCreateGate, useDeleteGate, useUpdateGate } from "../../hooks/gates/useGateMutation";
 import { RUNBOOK_STATUS } from "../../constants/constants";
+import { useGates } from "../../hooks/gates/useGates";
+import { useParams } from "react-router-dom";
 
 
 type RunbookAddGateFormProp = {
@@ -39,8 +41,9 @@ export default function RunbookAddGateForm({
   
   // onDeleteGate
 }: RunbookAddGateFormProp) {
-  const {fetchGates:onGateAdded} = useRunbookStore();
-
+  // const {fetchGates:onGateAdded} = useRunbookStore();
+  const {id} = useParams<{ id: string }>();
+  const {  refetch: onGateAdded } = useGates(Number(id));
   const { mutateAsync: onPostGate } = useCreateGate();
   const { mutateAsync: onPutGate } = useUpdateGate();
   const { mutateAsync: onDeleteGate } = useDeleteGate();

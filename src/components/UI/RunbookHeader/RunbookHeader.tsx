@@ -106,6 +106,8 @@ export const RunbookHeader = ({
   const { setIsStartSimulate, resetStartSimulate } = useSimulationStore();
   const [openRunbookDeleteModal, setOpenRunbookDeleteModal] = useState(false);
   const { data: tasks, refetch: fetchTasks } = useTasks(Number(runbookId));
+  const { data: gates, refetch: fetchGates } = useTasks(Number(runbookId));
+ 
   const {
     // executionStart,
     // executionStop,
@@ -120,11 +122,12 @@ export const RunbookHeader = ({
   const [activityDrawerOpen, setActivityDrawerOpen] = useState(false);
   const {
     fetchRunbookDetails,
-    fetchGates,
+    // fetchGates,
     // fetchTasks,
     // createRunbookTemplate,
     setSelectedFilterStatus,
   } = useRunbookStore();
+ 
   const { mutateAsync: updateRunbook } = useUpdateRunbook();
   const { mutateAsync: deleteRunbook } = useDeleteRunbook();
   const { mutateAsync: createRunbookTemplate } = useCreateRunbookTemplate();

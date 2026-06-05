@@ -28,6 +28,7 @@ import { useDeleteStage } from "../../../hooks/stages/useStageMutation";
 import { RUNBOOK_STATUS } from "../../../constants/constants";
 import { useTasks } from "../../../hooks/tasks/useTasks";
 import { useParams } from "react-router-dom";
+import { useStages } from "../../../hooks/stages/useStages";
 
 type StageModalProp = {
   stageData: {
@@ -46,9 +47,10 @@ export const RunbookStage = ({
 
   const { 
     tasks: taskData, 
-  gates: gateData, fetchStages } = useRunbookStore()
+  gates: gateData } = useRunbookStore()
   const { mutateAsync: deleteStage } = useDeleteStage();
-  // const { id } = useParams<{ id: string }>();
+  const { id } = useParams<{ id: string }>();
+  const { refetch: refetchStageData } = useStages(Number(id));
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const handleCloseDrawer = () => setIsDrawerOpen(false);
   const [drawerContent, setDrawerContent] = useState<React.ReactNode>(null);
@@ -63,7 +65,8 @@ export const RunbookStage = ({
   };
   const handleDeleteConfirm = async () => {
     await deleteStage(stageId);
-    fetchStages();
+    // fetchStages();
+    refetchStageData();
     setIsDeleteModalOpen(false);
   };
   useEffect(() => {

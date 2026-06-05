@@ -17,6 +17,8 @@ import { useRunbookStore } from "../../store/runbookStore";
 import { useSimulationStore } from "../../store/simulateStore";
 import { RUNBOOK_STATUS } from "../../constants/constants";
 import { useTasks } from "../../hooks/tasks/useTasks";
+import { useGates } from "../../hooks/gates/useGates";
+import { useStages } from "../../hooks/stages/useStages";
 
 export const RunbookDetails = () => {
   const [data, setData] = useState<any>(null);
@@ -25,7 +27,9 @@ export const RunbookDetails = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { resetStartSimulate } = useSimulationStore();
+   const { data: stageData, refetch: refetchStageData } = useStages(Number(id));
    const { data: taskData, refetch: refetchTaskData } = useTasks(Number(id));
+   const { data: gateData, refetch: refetchGateData } = useGates(Number(id));
   useEffect(() => {
     if (!id) return;
     setRunbookIds(Number(id));
@@ -35,15 +39,16 @@ export const RunbookDetails = () => {
     fetchUsers,
     users,
     stages: allStage,
-    fetchStages,
+    // fetchStages,
     setRunbookIds,
     //fetchTasks,
-    fetchGates,
+    // fetchGates,
     fetchCommender,
     
   } = useRunbookStore();
   const setTasks = useRunbookStore((s) => s.setTasks);
-  
+  const setGates = useRunbookStore((s) => s.setGates);
+  const setStages = useRunbookStore((s) => s.setStages)
   const handleSchedule = async (payload: any) => {
     try {
       await scheduleUpcomingRunbook(payload);
@@ -60,15 +65,15 @@ export const RunbookDetails = () => {
         setData(response.data);
         setRunbookStatus(response.data.runbookStatus.statusName);
         Promise.all([
-          fetchStages(),
+          // fetchStages(),
           //fetchTasks(),
-          fetchGates(),
+          // fetchGates(),
           fetchUsers(),
           fetchCommender(),
         ]);
         refetchTaskData();
-        
-        
+        refetchGateData();
+        refetchStageData();
       } catch (error) {
         console.error("Failed to fetch runbook details:", error);
       }
@@ -80,8 +85,19 @@ export const RunbookDetails = () => {
   if (taskData) {
     setTasks(taskData); 
   }
-  
 }, [taskData]);
+
+ useEffect(() => {
+  if (gateData) {
+    setGates(gateData); 
+  }
+}, [gateData]);
+
+ useEffect(() => {
+  if (stageData) {
+    setStages(stageData); 
+  }
+}, [stageData]);
 
   const { tasks, snack, closeSnack, setSnack } = useRunbookStore();
 
@@ -165,29 +181,7 @@ export const RunbookDetails = () => {
           <RunbookAddStage IsEdit={false} IsmodelOpen={false} />
         )}
       </Box>
-      {/* <NotificationAppSnackbar
-        openSnackbar={snack.open || executionSnack.open}
-        onClose={closeSnack || closeExecutionSnack}
-        messageSnackBar={snack.message || executionSnack.message}
-        backgroundcolor={
-          snack.open
-            ? snack.isSuccess
-              ? "#2e7d32"
-              : "#d32f2f"
-            : executionSnack.isSuccess
-              ? "#2e7d32"
-              : "#d32f2f"
-        }
-        icon={
-          snack.open
-            ? snack.isSuccess
-              ? CheckCircleOutlineIcon
-              : CancelIcon
-            : executionSnack.isSuccess
-              ? CheckCircleOutlineIcon
-              : CancelIcon
-        }
-      /> */}
+     
       <NotificationAppSnackbar
   openSnackbar={snack.open}
   onClose={closeSnack}
