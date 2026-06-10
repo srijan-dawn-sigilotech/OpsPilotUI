@@ -25,14 +25,12 @@ const ProtectedRoute=()=>{
     }
   }
  
-  return token ? (
+  return (
     <>
       <AuthFeedback />
       <Outlet/>
     </>
-  ) : (
-    <Navigate to={ROUTES.login} replace />
-  );
+  ) 
 };
  
 export default ProtectedRoute;

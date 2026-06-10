@@ -313,21 +313,32 @@ export const RunbookHeader = ({
       });
     }
   };
-  const handleExecutionStop = async (runbookId: number | string) => {
-    try {
-      await executionStop(Number(runbookId));
-      navigate(-1);
-    } catch (error) {
-      console.error(error);
-    }
+ const handleExecutionStop = async (runbookId: number | string) => {
+  try {
+    await executionStop(Number(runbookId));
+
     setSnack({
       open: true,
       message: "Execution stopped successfully!",
       isSuccess: true,
     });
-  };
 
-  const handleStopSimulate = async (runbookId: number | string) => {
+    navigate(-1);
+  } catch (error: any) {
+    console.error(error);
+
+    setSnack({
+      open: true,
+      message:
+        error?.response?.data?.message ||
+        "Failed to stop execution. Please try again.",
+      isSuccess: false,
+    });
+  }
+};
+
+ const handleStopSimulate = async (runbookId: number | string) => {
+  try {
     await stopSimulation(runbookId);
     await Promise.all([
       fetchRunbookDetails(Number(runbookId)),
@@ -341,8 +352,19 @@ export const RunbookHeader = ({
       message: "Simulation stopped successfully!",
       isSuccess: true,
     });
-    //navigate(-1)
-  };
+    // navigate(-1);
+  } catch (error: any) {
+    console.error("Error stopping simulation:", error);
+
+    setSnack({
+      open: true,
+      message:
+        error?.response?.data?.message ||
+        "Failed to stop simulation. Please try again.",
+      isSuccess: false,
+    });
+  }
+};
   const onUpdateRunbook = async (runbookId: number, data: any) => {
     try {
       if (!runbookId) return;
