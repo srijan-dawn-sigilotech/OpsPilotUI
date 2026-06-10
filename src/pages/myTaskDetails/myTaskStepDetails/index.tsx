@@ -36,7 +36,7 @@ import { completeTask } from "../../../services/execution";
 import { syncUserNotification } from "../../../services/notification";
 import { useStartTask } from "../../../hooks/executions/useExecutionMutation";
 import { RUNBOOK_STATUS } from "../../../constants/constants";
-import type { User } from "../../UserOnbording";
+import type { User } from "../../userOnbording";
 //import { useUsers } from "../../../hooks/users/useUsers";
 
 type Runbook = {

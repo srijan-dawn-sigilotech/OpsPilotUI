@@ -14,6 +14,8 @@ import { useRunbookStore } from "../../store/runbookStore";
 import { useSimulationStore } from "../../store/simulateStore";
 import { RUNBOOK_STATUS } from "../../constants/constants";
 import { useTasks } from "../../hooks/tasks/useTasks";
+import { useGates } from "../../hooks/gates/useGates";
+import { useStages } from "../../hooks/stages/useStages";
 import { RunbookAIChat } from "./RunbookAIChatbot";
 
 export const RunbookDetails = () => {
@@ -22,16 +24,29 @@ export const RunbookDetails = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { resetStartSimulate } = useSimulationStore();
+   const { data: stageData, refetch: refetchStageData } = useStages(Number(id));
   const { data: taskData, refetch: refetchTaskData } = useTasks(Number(id));
+   const { data: gateData, refetch: refetchGateData } = useGates(Number(id));
   useEffect(() => {
     if (!id) return;
     setRunbookIds(Number(id));
   }, [id]);
   const [isTaskDrawerOpen, setIsTaskDrawerOpen] = useState(false);
-  const { fetchUsers, users, stages: allStage, fetchStages,
-    setRunbookIds, fetchGates, fetchCommender } = useRunbookStore();
-  const setTasks = useRunbookStore((s) => s.setTasks);
 
+  const {
+    fetchUsers,
+    users,
+    stages: allStage,
+    // fetchStages,
+    setRunbookIds,
+    //fetchTasks,
+    // fetchGates,
+    fetchCommender,
+    
+  } = useRunbookStore();
+  const setTasks = useRunbookStore((s) => s.setTasks);
+  const setGates = useRunbookStore((s) => s.setGates);
+  const setStages = useRunbookStore((s) => s.setStages)
   const handleSchedule = async (payload: any) => {
     try {
       await scheduleUpcomingRunbook(payload);
@@ -48,10 +63,15 @@ export const RunbookDetails = () => {
         setData(response.data);
         setRunbookStatus(response.data.runbookStatus.statusName);
         Promise.all([
-          fetchStages(), fetchGates(),
-          fetchUsers(), fetchCommender(),
+          // fetchStages(),
+          //fetchTasks(),
+          // fetchGates(),
+          fetchUsers(),
+          fetchCommender(),
         ]);
         refetchTaskData();
+        refetchGateData();
+        refetchStageData();
       } catch (error) {
         console.error("Failed to fetch runbook details:", error);
       }
@@ -60,10 +80,23 @@ export const RunbookDetails = () => {
   }, [id]);
 
   useEffect(() => {
-    if (taskData) {
-      setTasks(taskData);
-    }
-  }, [taskData]);
+  if (taskData) {
+    setTasks(taskData); 
+  }
+}, [taskData]);
+
+ useEffect(() => {
+  if (gateData) {
+    setGates(gateData); 
+  }
+}, [gateData]);
+
+ useEffect(() => {
+  if (stageData) {
+    setStages(stageData); 
+  }
+}, [stageData]);
+
   const { tasks, snack, closeSnack, setSnack } = useRunbookStore();
 
   const readiness = useMemo(() => {

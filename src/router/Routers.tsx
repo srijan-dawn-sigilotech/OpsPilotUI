@@ -7,14 +7,14 @@ import LoginForm from "../pages/sign-in";
 import Settings from "../pages/settingsUser";
 import MyTask from "../pages/myTask";
 import MyRunbook from "../pages/myRunbook"
-import ChangePasswordForm from "../pages/LoginForms/ChangePasswordForm/ChangePasswordForm";
-import CompanyOnboardingSignIn from "../pages/LoginForms/CompanyOnboardingSignIN/CompanyOnboardingSignIN";
-import UserOnboarding from "../pages/UserOnbording";
+import ChangePasswordForm from "../pages/LoginForms/changePasswordForm/ChangePasswordForm";
+import CompanyOnboardingSignIn from "../pages/LoginForms/companyOnboardingSignIN/CompanyOnboardingSignIN";
+import UserOnboarding from "../pages/userOnbording";
 import { RunbookDetails } from "../pages/runbookDetails";
 import { MyTaskDetails } from "../pages/myTaskDetails";
 import { MyTaskStepDetails } from "../pages/myTaskDetails/myTaskStepDetails";
 import { MyTaskGateFeedback } from "../pages/myTaskDetails/gateFeedback";
-import ForgotPassword from "../pages/LoginForms/ForgetPasswordForm.tsx/ForgetPasswordForm";
+import ForgotPassword from "../pages/LoginForms/forgetPasswordForm/ForgetPasswordForm";
 import { GeneralSettingsForm } from "../pages/settingsUser/GeneralSettingsForm";
 import SettingsLayout from "../pages/settingsUser";
 

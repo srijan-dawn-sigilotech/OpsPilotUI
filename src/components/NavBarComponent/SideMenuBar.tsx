@@ -158,7 +158,8 @@ export default function MiniDrawer() {
       >
         <Box
           sx={{
-            backgroundColor: "#0077D4",
+            //backgroundColor: "#0077D4",
+            backgroundColor:theme.palette.primary.main,
             height: "100vh",
             display: "flex",
             flexDirection: "column",
@@ -226,7 +227,7 @@ export default function MiniDrawer() {
                   <ListItem
                     key={menu.index}
                     disablePadding
-                    sx={{ display: "block", color: "white" }}
+                    sx={{ display: "block", color:theme.palette.primary.contrastText }}
                   >
                     <ListItemButton
                       onClick={() => navigate(menu.path)}

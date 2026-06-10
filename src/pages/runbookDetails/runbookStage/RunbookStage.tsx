@@ -17,6 +17,8 @@ import ViewCompactIcon from '@mui/icons-material/ViewCompact';
 import { getTaskDetailsById } from "../../../services/task";
 import { useDeleteStage } from "../../../hooks/stages/useStageMutation";
 import { RUNBOOK_STATUS } from "../../../constants/constants";
+import { useParams } from "react-router-dom";
+import { useStages } from "../../../hooks/stages/useStages";
 
 type StageModalProp = {
   stageData: {
@@ -35,8 +37,10 @@ export const RunbookStage = ({
   setIsTaskDrawerOpen,
 }: StageModalProp) => {
 
-  const { tasks: taskData, gates: gateData, fetchStages } = useRunbookStore()
+  const { tasks: taskData, gates: gateData } = useRunbookStore();
   const { mutateAsync: deleteStage } = useDeleteStage();
+  const { id } = useParams<{ id: string }>();
+  const { refetch: refetchStageData } = useStages(Number(id));
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const handleCloseDrawer = () => {
     setIsDrawerOpen(false);
@@ -54,7 +58,8 @@ export const RunbookStage = ({
   };
   const handleDeleteConfirm = async () => {
     await deleteStage(stageId);
-    fetchStages();
+    // fetchStages();
+    refetchStageData();
     setIsDeleteModalOpen(false);
   };
   useEffect(() => {

@@ -1,4 +1,4 @@
-import { Avatar, Box, Chip, Fab, IconButton, Paper, Slide, TextField, Typography } from "@mui/material";
+import { Avatar, Backdrop, Box, Chip, Fab, IconButton, Paper, Slide, TextField, Typography } from "@mui/material";
 import { useEffect, useRef, useState } from "react";
 import SmartToyOutlinedIcon from "@mui/icons-material/SmartToyOutlined";
 import CloseIcon from "@mui/icons-material/Close";
@@ -126,11 +126,21 @@ export const RunbookAIChat = ({ runbookId }: { runbookId: number }) => {
         </Fab>
       )}
 
+      {open && (
+        <Backdrop
+          open={open}
+          invisible
+          sx={{ zIndex: 1999 }}
+          onClick={() => setOpen(false)}
+        />
+      )}
+
       <Slide
         direction="up"
         in={open}
         mountOnEnter
         unmountOnExit
+        timeout={400}
       >
         <Paper
           elevation={20}
@@ -333,10 +343,9 @@ export const RunbookAIChat = ({ runbookId }: { runbookId: number }) => {
                     height: 32,
                     bgcolor: "#EEF2FF",
                     color: "#4F46E5",
-                    fontWeight: 700,
                   }}
                 >
-                  AI
+                  <SmartToyOutlinedIcon fontSize="small" />
                 </Avatar>
 
                 <Box

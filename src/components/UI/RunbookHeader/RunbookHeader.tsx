@@ -106,6 +106,8 @@ export const RunbookHeader = ({
   const { setIsStartSimulate, resetStartSimulate } = useSimulationStore();
   const [openRunbookDeleteModal, setOpenRunbookDeleteModal] = useState(false);
   const { data: tasks, refetch: fetchTasks } = useTasks(Number(runbookId));
+  const { data: gates, refetch: fetchGates } = useTasks(Number(runbookId));
+ 
   const {
     // executionStart,
     // executionStop,
@@ -120,11 +122,12 @@ export const RunbookHeader = ({
   const [activityDrawerOpen, setActivityDrawerOpen] = useState(false);
   const {
     fetchRunbookDetails,
-    fetchGates,
+    // fetchGates,
     // fetchTasks,
     // createRunbookTemplate,
     setSelectedFilterStatus,
   } = useRunbookStore();
+ 
   const { mutateAsync: updateRunbook } = useUpdateRunbook();
   const { mutateAsync: deleteRunbook } = useDeleteRunbook();
   const { mutateAsync: createRunbookTemplate } = useCreateRunbookTemplate();
@@ -310,21 +313,32 @@ export const RunbookHeader = ({
       });
     }
   };
-  const handleExecutionStop = async (runbookId: number | string) => {
-    try {
-      await executionStop(Number(runbookId));
-      navigate(-1);
-    } catch (error) {
-      console.error(error);
-    }
+ const handleExecutionStop = async (runbookId: number | string) => {
+  try {
+    await executionStop(Number(runbookId));
+
     setSnack({
       open: true,
       message: "Execution stopped successfully!",
       isSuccess: true,
     });
-  };
 
-  const handleStopSimulate = async (runbookId: number | string) => {
+    navigate(-1);
+  } catch (error: any) {
+    console.error(error);
+
+    setSnack({
+      open: true,
+      message:
+        error?.response?.data?.message ||
+        "Failed to stop execution. Please try again.",
+      isSuccess: false,
+    });
+  }
+};
+
+ const handleStopSimulate = async (runbookId: number | string) => {
+  try {
     await stopSimulation(runbookId);
     await Promise.all([
       fetchRunbookDetails(Number(runbookId)),
@@ -338,8 +352,19 @@ export const RunbookHeader = ({
       message: "Simulation stopped successfully!",
       isSuccess: true,
     });
-    //navigate(-1)
-  };
+    // navigate(-1);
+  } catch (error: any) {
+    console.error("Error stopping simulation:", error);
+
+    setSnack({
+      open: true,
+      message:
+        error?.response?.data?.message ||
+        "Failed to stop simulation. Please try again.",
+      isSuccess: false,
+    });
+  }
+};
   const onUpdateRunbook = async (runbookId: number, data: any) => {
     try {
       if (!runbookId) return;

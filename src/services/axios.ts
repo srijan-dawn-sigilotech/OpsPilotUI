@@ -1,10 +1,22 @@
 import axios from "axios";
 import { useAuthStore } from "../store/AuthStore";
+import { ROUTES } from "../routes/Routes";
 
 
 const defaultAxiosClient = axios.create({
     baseURL: import.meta.env.VITE_BACKEND_URI
 });
+
+defaultAxiosClient.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    if (error.response?.status === 401) {
+      useAuthStore.setState({ token: null, user: null });
+      window.location.href = ROUTES.login;
+    }
+    return Promise.reject(error);
+  }
+);
   
 export const axiosClient = (headers = {},isFormData=false) => {
     defaultAxiosClient.defaults.headers.common = {
@@ -25,6 +37,16 @@ export const axiosClient = (headers = {},isFormData=false) => {
 
   return defaultAxiosClient;
 };
+export const axiosClientWithoutAuth = (headers = {}) => {
+    defaultAxiosClient.defaults.headers.common = {
+        ...defaultAxiosClient.defaults.headers.common,
+        ...headers,
+    };
+    delete defaultAxiosClient.defaults.headers.common["Authorization"];
+    defaultAxiosClient.defaults.headers.common['Content-Type'] = 'application/json';
+    return defaultAxiosClient;
+}
+
 //     defaultAxiosClient.defaults.headers.common['Content-Type'] = 'application/json';
    
 //     const token = useAuthStore.getState().token;
@@ -35,14 +57,6 @@ export const axiosClient = (headers = {},isFormData=false) => {
 //     return defaultAxiosClient;
 // }
 
-export const axiosClientWithoutAuth = (headers = {}) => {
-    defaultAxiosClient.defaults.headers.common = {
-        ...defaultAxiosClient.defaults.headers.common,
-        ...headers,
-    };
-    defaultAxiosClient.defaults.headers.common['Content-Type'] = 'application/json';
-    return defaultAxiosClient;
-}
 
 
 // axiosClient.interceptors.request.use((config)=>{
