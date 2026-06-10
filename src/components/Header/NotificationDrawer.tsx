@@ -1,14 +1,4 @@
-import {
-  Box,
-  Drawer,
-  Typography,
-  IconButton,
-  Tabs,
-  Tab,
-  Checkbox,
-  Paper,
-  Skeleton,
-} from "@mui/material";
+import { Box, Drawer, Typography, IconButton, Tabs, Tab, Checkbox, Paper, Skeleton } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
 import ReactMarkdown from "react-markdown";
 import rehypeSanitize from "rehype-sanitize";
@@ -60,14 +50,9 @@ const NotificationDrawer = ({ open, onClose }: NotificationDrawerType) => {
   const { mutateAsync: deleteAll } = useDeleteAllNotifications();
   const { mutateAsync: readOne } = useReadOneNotification();
   const { refetch: syncNotifications } = useSyncNotifications(false);
-  
-  const { data, isLoading, refetch: refetchNotifications } = useNotifications(
-    {
-      isRead,
-      cursor,
-    },
-    open,
-  );
+  const { data, isLoading, refetch: refetchNotifications } = useNotifications({ isRead, cursor }, open);
+  const hasSelection = selectedIds.length > 0;
+
   useEffect(() => {
     if (!open) return;
 
@@ -132,7 +117,10 @@ const NotificationDrawer = ({ open, onClose }: NotificationDrawerType) => {
 
     loadingMoreRef.current = true;
     setLoadingMore(true);
-    setCursor(nextCursor);
+    const cursorToLoad = nextCursor;
+    setTimeout(() => {
+      setCursor(cursorToLoad);
+    }, 1000);
   };
 
   const handleScroll = (event: UIEvent<HTMLDivElement>) => {
@@ -182,12 +170,15 @@ const NotificationDrawer = ({ open, onClose }: NotificationDrawerType) => {
     setSelectedIds(notifications.map((item) => item.nr_id));
   };
 
-  const handleMarkedAllRead = () => {
-    readAll(undefined, {
-      onSuccess: () => {
-        setSelectedIds([]);
-      },
-    });
+  const handleMarkedAllRead = async () => {
+    try {
+      await readAll(undefined);
+      setSelectedIds([]);
+      await syncNotifications();
+      await refetchNotifications();
+    } catch (error) {
+      console.error("Mark all notifications read failed", error);
+    }
   };
 
   const handleMarkedOneRead = async (id: number) => {
@@ -211,12 +202,15 @@ const NotificationDrawer = ({ open, onClose }: NotificationDrawerType) => {
     }
   };
 
-  const handleDeleteAll = () => {
-    deleteAll(undefined, {
-      onSuccess: () => {
-        setSelectedIds([]);
-      },
-    });
+  const handleDeleteAll = async () => {
+    try {
+      await deleteAll(undefined);
+      setSelectedIds([]);
+      await syncNotifications();
+      await refetchNotifications();
+    } catch (error) {
+      console.error("Delete all notifications failed", error);
+    }
   };
 
   const isAllSelected =
@@ -250,7 +244,7 @@ const NotificationDrawer = ({ open, onClose }: NotificationDrawerType) => {
           display="flex"
           justifyContent="space-between"
           alignItems="center"
-          mb={2}
+          mt={2}
         >
           <Typography variant="h6">Notifications</Typography>
 
@@ -293,29 +287,7 @@ const NotificationDrawer = ({ open, onClose }: NotificationDrawerType) => {
           ) : null}
 
           <Box sx={{ display: "flex" }}>
-            {isAllSelected ? (
-              <Box
-                sx={{
-                  visibility: !isRead ? "visible" : "hidden",
-                  m: 1,
-                  border: 0,
-                  cursor: "pointer",
-                  display: "flex",
-                  alignItems: "center",
-                  transition: "color 0.2s",
-                  fontSize: "15px",
-                  "&:hover": {
-                    color: "#1976d2",
-                  },
-                }}
-                onClick={handleMarkedAllRead}
-              >
-                <DoneAllIcon />
-                &nbsp;Mark all as read
-              </Box>
-            ) : null}
-
-            {isAllSelected ? (
+            {hasSelection && (
               <Box
                 sx={{
                   m: 1,
@@ -329,12 +301,13 @@ const NotificationDrawer = ({ open, onClose }: NotificationDrawerType) => {
                     color: "#1976d2",
                   },
                 }}
-                onClick={handleDeleteAll}
+                onClick={isRead ? handleDeleteAll : handleMarkedAllRead}
               >
-                <DeleteSweepIcon />
-                &nbsp;Delete All
+                {isRead ? <DeleteSweepIcon /> : <DoneAllIcon />}
+                &nbsp;
+                {isRead ? "Delete All" : "Mark all as read"}
               </Box>
-            ) : null}
+            )}
           </Box>
         </Box>
 
@@ -399,13 +372,13 @@ const NotificationDrawer = ({ open, onClose }: NotificationDrawerType) => {
                 <Box ref={loaderRef} textAlign="center" p={2}>
                   {loadingMore
                     ? [...Array(3)].map((_, index) => (
-                        <Skeleton
-                          key={index}
-                          variant="rectangular"
-                          height={60}
-                          sx={{ m: 1, borderRadius: 2 }}
-                        />
-                      ))
+                      <Skeleton
+                        key={index}
+                        variant="rectangular"
+                        height={60}
+                        sx={{ m: 1, borderRadius: 2 }}
+                      />
+                    ))
                     : null}
                 </Box>
               )}

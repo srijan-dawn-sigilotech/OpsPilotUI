@@ -4,7 +4,7 @@ import PersonIcon from "@mui/icons-material/Person";
 import CancelIcon from "@mui/icons-material/Cancel";
 import LockIcon from "@mui/icons-material/Lock";
 import { useNavigate } from "react-router-dom";
-import { loginService, temporaryPassword } from "../../services/login";
+import { loginService } from "../../services/login";
 import NotificationAppSnackbar from "../../components/UI/NotificationAppSnackbar";
 import { ROUTES } from "../../routes/Routes";
 import ArrowRightAltIcon from "@mui/icons-material/ArrowRightAlt";
@@ -20,21 +20,8 @@ import VisibilityIcon from '@mui/icons-material/Visibility';
 export default function LoginForm() {
   const navigate = useNavigate();
   const setToken = useAuthStore((state) => state.setToken);
-  //const userDetails =  useAuthStore((state)=>state.user);
-
-  // const [user, setUser] = useState<user | null>(null);
-  //const userRole= userDetails?.role
-
-  const {
-    control,
-    handleSubmit,
-    // formState: { errors },
-  } = useForm();
-
+  const { control, handleSubmit } = useForm();
   const [showPassword, _setShowPassword] = useState(false);
-  // const [email, setEmail] = useState("");
-  // const [password, setPassword] = useState("");
-  const [eyeOpen,setEyeOpen] = useState(false)
   const [openSnackbar, setOpenSnackbar] = useState(false);
   const [isSuccess, setIsSuccess] = useState(true);
   const [snackBarMessage, setSnackBarMessage] = useState("");
@@ -44,24 +31,13 @@ export default function LoginForm() {
     if (resetRequired) {
       navigate(ROUTES.setPassword);
     }
-    // if(!userRole) navigate(ROUTES.login);
-    // else if (openSnackbar && isSuccess && !resetRequired) {
-    //   const redirectPath=ROLE_REDIRECT[userRole];
-    //       navigate(redirectPath);
-    // }
     else if (openSnackbar && isSuccess && !resetRequired) {
       navigate("/");
     }
   }, [openSnackbar, isSuccess, resetRequired, navigate]);
-  
 
- 
   const handleCompanyOnBoard = () => navigate(ROUTES.onBoarding);
-
-  // const fetchMe=useAuthStore((state)=>state.fetchMe);
   const onSubmitHandler = async (data: any) => {
-    // e.preventDefault();
-
     try {
       const user = await loginService({
         email: data.email,
@@ -71,7 +47,6 @@ export default function LoginForm() {
       setResetRequired(user.data.resetRequired);
       const expiresAt = user.data.expiresAt;
       setToken(accessToken, expiresAt);
-      //--------SnackBar----------------------
       setSnackBarMessage(user?.data?.message);
       setOpenSnackbar(true);
       setIsSuccess(true);
@@ -114,30 +89,16 @@ export default function LoginForm() {
             required
             labelIcon={<PersonIcon color="primary" />}
           />
-
-          {/* <FormInputTextV2
-            control={control}
-            name="password"
-            type={showPassword ? "text" : "password"}
-            label="Password"
-            noColon
-            placeholder="Enter your password"
-            rules={{ required: "Please enter password" }}
-            required
-            labelIcon={<LockIcon color="primary" />}
-          /> */}
           <FormInputTextV2
             control={control}
             name="password"
             label="Password"
             placeholder="Enter your password"
             required
-            // Toggle the input type
             type={showPassword ? "text" : "password"}
             noColon
             rules={{ required: "Please enter password" }}
             labelIcon={<LockIcon color="primary" />}
-            // Dynamic icon and click handler
             showPassword
             icon={showPassword ? <VisibilityOffIcon /> : <VisibilityIcon />}
             onIconClick={() => _setShowPassword(!showPassword)}
@@ -151,7 +112,7 @@ export default function LoginForm() {
           >
             Log In
           </Button>
-          
+
           <Button
             fullWidth
             sx={{ mt: 1, textTransform: "none" }}
@@ -162,7 +123,7 @@ export default function LoginForm() {
 
           <Button
             fullWidth
-            sx={{ mt: 1,textTransform: "none" }}
+            sx={{ mt: 1, textTransform: "none" }}
             onClick={handleCompanyOnBoard}
           >
             <Box>Company Onboarding</Box>
@@ -180,35 +141,6 @@ export default function LoginForm() {
         }
         icon={isSuccess ? CheckCircleOutlineIcon : CancelIcon}
       />
-
-      {/* <Snackbar
-        open={openSnackbar}
-        autoHideDuration={5000}
-        onClose={() => setOpenSnackbar(false)}
-        slots={{
-          transition: SlideTransition,
-        }}
-        message={
-          <Box display="flex" alignItems="center" gap={1}>
-            {isSuccess ? (
-              <CheckCircleOutlineIcon fontSize="small" />
-            ) : (
-              <CancelIcon fontSize="small" />
-            )}
-            {snackBarMessage}
-          </Box>
-        }
-        anchorOrigin={{ vertical: "bottom", horizontal: "left" }}
-        slotProps={{
-          content: {
-            sx: {
-              backgroundColor: isSuccess
-                ? "rgba(46, 125, 50, 0.95)"
-                : "rgba(211, 47, 47, 0.95)",
-            },
-          },
-        }}
-      /> */}
     </Box>
   );
 }

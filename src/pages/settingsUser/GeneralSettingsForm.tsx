@@ -1,4 +1,3 @@
-import React from "react";
 import { Box, Typography, Button } from "@mui/material";
 import { useForm } from "react-hook-form";
 import { FormInputTextV2 } from "../../components/UI/InputFields";
@@ -14,10 +13,7 @@ export const GeneralSettingsForm = () => {
       phone: "",
     },
   });
-
-  const onSubmit = (data: any) => {
-    // console.log("Form Data:", data);
-  };
+  const onSubmit = () => {};
 
   return (
     <Box

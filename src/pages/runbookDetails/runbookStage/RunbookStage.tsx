@@ -1,14 +1,5 @@
-import * as React from "react";
-import { useState, useEffect } from "react";
-import {
-  Accordion,
-  AccordionSummary,
-  AccordionDetails,
-  Typography,
-  Box,
-  Button,
-  IconButton,
-} from "@mui/material";
+import React, { useState, useEffect } from "react";
+import { Accordion, AccordionSummary, AccordionDetails, Typography, Box, Button, IconButton } from "@mui/material";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
 import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
@@ -26,7 +17,6 @@ import ViewCompactIcon from '@mui/icons-material/ViewCompact';
 import { getTaskDetailsById } from "../../../services/task";
 import { useDeleteStage } from "../../../hooks/stages/useStageMutation";
 import { RUNBOOK_STATUS } from "../../../constants/constants";
-import { useTasks } from "../../../hooks/tasks/useTasks";
 import { useParams } from "react-router-dom";
 import { useStages } from "../../../hooks/stages/useStages";
 
@@ -37,31 +27,34 @@ type StageModalProp = {
   };
   stageId: number;
   runbookStatus?: string;
+  setIsTaskDrawerOpen: (open: boolean) => void;
 };
 
 export const RunbookStage = ({
   runbookStatus,
   stageData,
   stageId,
+  setIsTaskDrawerOpen,
 }: StageModalProp) => {
 
-  const { 
-    tasks: taskData, 
-  gates: gateData } = useRunbookStore()
+  const { tasks: taskData, gates: gateData } = useRunbookStore();
   const { mutateAsync: deleteStage } = useDeleteStage();
   const { id } = useParams<{ id: string }>();
   const { refetch: refetchStageData } = useStages(Number(id));
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
-  const handleCloseDrawer = () => setIsDrawerOpen(false);
+  const handleCloseDrawer = () => {
+    setIsDrawerOpen(false);
+    setIsTaskDrawerOpen(false);
+  };
   const [drawerContent, setDrawerContent] = useState<React.ReactNode>(null);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [countLength, setCountLength] = useState({ taskDataLen: 0, gateDataLen: 0 })
-  //const { data: taskData,refetch:fetchTask } = useTasks(Number(id));
-  
+
   const handleOpenDrawer = (content: React.ReactNode) => {
     setDrawerContent(content);
     setIsDrawerOpen(true);
+    setIsTaskDrawerOpen(true);
   };
   const handleDeleteConfirm = async () => {
     await deleteStage(stageId);
@@ -70,7 +63,7 @@ export const RunbookStage = ({
     setIsDeleteModalOpen(false);
   };
   useEffect(() => {
-    const lengthTaskData = (taskData||[]).filter((task:Tasks) => task.stageId === stageId).length;
+    const lengthTaskData = (taskData || []).filter((task: Tasks) => task.stageId === stageId).length;
     const lengthGateData = gateData.filter((gate) => gate.stageId === stageId).length;
     setCountLength({ taskDataLen: lengthTaskData, gateDataLen: lengthGateData })
   }, [stageId, taskData, gateData]);
@@ -131,11 +124,11 @@ export const RunbookStage = ({
         defaultExpanded
         elevation={0}
         sx={{
-          backgroundColor:"transparent",  ///Add this
+          backgroundColor: "transparent",
           border: "1px solid #e0e0e0",
           borderRadius: "8px !important",
           "&:before": { display: "none" },
-          "&.Mui-expanded": {margin: "0 !important"},
+          "&.Mui-expanded": { margin: "0 !important" },
         }}
       >
         {isEditing ? (
@@ -235,14 +228,14 @@ export const RunbookStage = ({
                   onClick,
                 }))}
               />
-            </Box> }
+            </Box>}
           </AccordionSummary>
         )}
 
         <AccordionDetails sx={{ p: 0 }}>
           {(taskData || [])
-            .filter((task:Tasks) => task.stageId === stageId)
-            .map((task:Tasks, index:any) => (
+            .filter((task: Tasks) => task.stageId === stageId)
+            .map((task: Tasks, index: any) => (
               <RunbookTask
                 key={index}
                 index={index}
@@ -252,7 +245,6 @@ export const RunbookStage = ({
                 simStatus={task?.simStatus}
                 runbookStatus={runbookStatus}
                 startIcon={<ViewCompactIcon sx={{ fontSize: 15, marginRight: 2 }} />}
-                //users={users || []}
                 isFeedback={task?.simFeedback}
                 onClick={() =>
                   handleOpenDrawer(
@@ -305,8 +297,8 @@ export const RunbookStage = ({
                         onClose={handleCloseDrawer}
                         stageId={stageId}
                         IsEdit={true}
-                        GateDetails={gate} 
-                        runbookStatus={runbookStatus}       
+                        GateDetails={gate}
+                        runbookStatus={runbookStatus}
                       />
                     </Box>,
                   )
@@ -330,11 +322,10 @@ export const RunbookStage = ({
           Are you sure you want to delete the stage{" "}
           <strong>"{stageData.title}"</strong>?
           <Typography variant="body2" sx={{ mt: 1, color: "#8c8c8c" }}>
-            This action will permanently delete all <strong>{(taskData||[]).filter((task:Tasks) => task.stageId === stageId).length} steps</strong> within this stage. This cannot be undone.
+            This action will permanently delete all <strong>{(taskData || []).filter((task: Tasks) => task.stageId === stageId).length} steps</strong> within this stage. This cannot be undone.
           </Typography>
         </Typography>
       </CommonFormModal>
-      {/* 5. Right-Side Drawer */}
       <RunbookDrawer isOpen={isDrawerOpen} onClose={handleCloseDrawer}>
         {drawerContent}
       </RunbookDrawer>
