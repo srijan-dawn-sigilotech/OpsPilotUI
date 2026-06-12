@@ -1,4 +1,4 @@
-import { Box } from "@mui/material";
+import { Box, Button, Typography } from "@mui/material";
 import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { DataTable, type DataTableColumnDef } from "../../components/UI/DataTable";
@@ -27,7 +27,7 @@ const UserOnboarding = () => {
   const [isSuccess, setIsSuccess] = useState(true);
   const [snackBarMessage, setSnackBarMessage] = useState("");
   const { control, handleSubmit, reset } = useForm();
-  const [ isSubmitting, setIsSubmitting ] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const fetchUsers = async () => {
     try {
@@ -84,49 +84,71 @@ const UserOnboarding = () => {
 
   return (
     <>
-      {/* Button */}
-      <Box className="w-full flex">
-        <div className="ml-auto mb-2">
-          <button
-            className="bg-blue-500 text-white px-4 py-2 mb-3 rounded-md hover:bg-blue-600"
-            onClick={() => setOpenModal(true)}
-          >
-            User Onboard
-          </button>
-        </div>
+      <Box
+        sx={{
+          height: "100%",
+          overflowY: "auto",
+          px: { xs: 2, md: 3, xl: 5 },
+          pt: 3,
+          pb: 10,
+          boxSizing: "border-box",
+          background:
+            "linear-gradient(180deg, rgba(248,250,252,0.92) 0%, rgba(255,255,255,1) 100%)",
+        }}
+      >
+        {/* Button */}
+        <Box className="w-full flex pr-5" sx={{ pb: 2 }}>
+          <Box>
+            <Typography
+              variant="h5"
+              fontWeight={700}
+              sx={{ pl: 2 }}
+            > Team Members
+            </Typography>
+          </Box>
+          <div className="ml-auto mb-2">
+            <Button variant="contained" onClick={() => setOpenModal(true)}>
+              User Onboard
+            </Button>
+          </div>
+        </Box>
+
+        {/* Table */}
+        <DataTableContainer title="">
+          {loading ? (
+            <div className="text-center py-4">Loading...</div>
+          ) : (
+            <DataTable<User>
+              data={users}
+              columns={columns}
+              tableMaxHeight="none"
+            />
+          )}
+        </DataTableContainer>
+
+        {/* Modal */}
+        <OnboardUsers
+          open={openModal}
+          title="Onboard User"
+          onClose={() => { setOpenModal(false); reset(); }}
+          onSubmit={handleSubmit(onSubmitHandler)}
+          control={control}
+          isLoading={isSubmitting}
+        />
+
+        {/* Snackbar */}
+        <NotificationAppSnackbar
+          openSnackbar={openSnackbar}
+          onClose={() => setOpenSnackbar(false)}
+          messageSnackBar={snackBarMessage}
+          backgroundcolor={
+            isSuccess
+              ? "rgba(46, 125, 50, 0.95)"
+              : "rgba(211, 47, 47, 0.95)"
+          }
+          icon={isSuccess ? CheckCircleOutlineIcon : CancelIcon}
+        />
       </Box>
-
-      {/* Table */}
-      <DataTableContainer title="User Table">
-        {loading ? (
-          <div className="text-center py-4">Loading...</div>
-        ) : (
-          <DataTable<User> data={users} columns={columns} />
-        )}
-      </DataTableContainer>
-
-      {/* Modal */}
-      <OnboardUsers
-        open={openModal}
-        title="Onboard User"
-        onClose={() => { setOpenModal(false); reset(); }}
-        onSubmit={handleSubmit(onSubmitHandler)}
-        control={control}
-        isLoading={isSubmitting}
-      />
-
-      {/* Snackbar */}
-      <NotificationAppSnackbar
-        openSnackbar={openSnackbar}
-        onClose={() => setOpenSnackbar(false)}
-        messageSnackBar={snackBarMessage}
-        backgroundcolor={
-          isSuccess
-            ? "rgba(46, 125, 50, 0.95)"
-            : "rgba(211, 47, 47, 0.95)"
-        }
-        icon={isSuccess ? CheckCircleOutlineIcon : CancelIcon}
-      />
     </>
   );
 };

@@ -231,7 +231,7 @@ const MyRunbook = () => {
           openSnackbar={snack.open}
           onClose={handleClose}
           messageSnackBar={snack.message}
-          backgroundcolor={snack.isSuccess ? "green" : "red"}
+          backgroundcolor={snack.isSuccess ? "#12b53e" : "#db2323"}
           icon={snack.isSuccess ? CheckCircleOutlineIcon : CancelIcon}
         />
 

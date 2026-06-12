@@ -49,8 +49,10 @@ export const useNotificationPopupStore =
           return {};
         }
 
+        const nextQueue = [...state.queue, ...freshNotifications].slice(-3);
+
         return {
-          queue: [...state.queue, ...freshNotifications],
+          queue: nextQueue,
           seenPopupIds: [...state.seenPopupIds, ...freshNotifications.map((notification) => notification.nr_id)],
         };
       }),

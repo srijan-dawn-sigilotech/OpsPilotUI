@@ -9,48 +9,48 @@ const NotificationPopupContainer = () => {
   const removeNotification =
     useNotificationPopupStore(s => s.removeNotification);
   const audioRef = useRef<HTMLAudioElement | null>(null);
-  const previousNotificationIdRef = useRef<string | null>(null);
-  const currentNotification = queue[0];
+  const playedNotificationIdsRef = useRef<Set<string>>(new Set());
+  const visibleNotifications = [...queue].slice(-3).reverse();
+  const latestNotification = queue[queue.length - 1];
 
   useEffect(() => {
     audioRef.current = new Audio(notificationSound);
   }, []);
 
   useEffect(() => {
-    if (!currentNotification) return;
+    if (!latestNotification) return;
 
-    if (previousNotificationIdRef.current !== currentNotification.nr_id) {
-      previousNotificationIdRef.current = currentNotification.nr_id;
-      if (audioRef.current) {
-        audioRef.current.currentTime = 0;
-      }
-      audioRef.current?.play().catch(() => {
-        // Ignore autoplay restrictions.
-      });
+    if (playedNotificationIdsRef.current.has(latestNotification.nr_id)) {
+      return;
     }
 
-    const timer = setTimeout(() => {
-      removeNotification(currentNotification.nr_id);
-    }, 5000);
+    playedNotificationIdsRef.current.add(latestNotification.nr_id);
+    if (audioRef.current) {
+      audioRef.current.currentTime = 0;
+    }
+    audioRef.current?.play().catch(() => {
+      // Ignore autoplay restrictions.
+    });
+  }, [latestNotification]);
 
-    return () => clearTimeout(timer);
-  }, [currentNotification, removeNotification]);
-
-  if (!currentNotification) return null;
+  if (!visibleNotifications.length) return null;
 
   return (
-    <NotificationAppSnackbar
-      openSnackbar
-      onClose={() =>
-        removeNotification(currentNotification.nr_id)
-      }
-      messageSnackBar={currentNotification.message}
-      backgroundcolor="#ffffff"
-      icon={NotificationsOutlined}
-      autoHideDuration={5000}
-      anchorOrigin={{ vertical: "top", horizontal: "right" }}
-      topOffset={90}
-    />
+    <>
+      {visibleNotifications.map((notification, index) => (
+        <NotificationAppSnackbar
+          key={notification.nr_id}
+          openSnackbar
+          onClose={() => removeNotification(notification.nr_id)}
+          messageSnackBar={notification.message}
+          backgroundcolor="#ffffff"
+          icon={NotificationsOutlined}
+          autoHideDuration={5000}
+          anchorOrigin={{ vertical: "top", horizontal: "right" }}
+          topOffset={90 + index * 92}
+        />
+      ))}
+    </>
   );
 };
 

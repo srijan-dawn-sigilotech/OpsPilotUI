@@ -65,6 +65,7 @@ export interface DataTableProps<TData extends RowData> {
 	formatPagination?: boolean;
 	onClick?: (row: TData) => void;
 	dynamicHeight?: boolean;
+	tableMaxHeight?: number | string;
 }
 
 const defaultPagination: PaginationState = {
@@ -157,6 +158,7 @@ export const DataTable = <TData extends RowData,>({
 	formatPagination = false,
 	onClick,
 	dynamicHeight = false,
+	tableMaxHeight,
 }: DataTableProps<TData>) => {
 	const [sorting, setSorting] = useState<SortingState>(initialSorting);
 	const [activeColumnFilters, setActiveColumnFilters] = useState<ColumnFiltersState>(columnFilters ?? []);
@@ -198,7 +200,8 @@ export const DataTable = <TData extends RowData,>({
 
 	const rows = table.getRowModel().rows;
 	const visibleColumnCount = table.getVisibleLeafColumns().length;
-	const containerMaxHeight = dynamicHeight ? "calc(100vh - 320px)" : 520;
+	const containerMaxHeight =
+		tableMaxHeight ?? (dynamicHeight ? "calc(100vh - 320px)" : 520);
 
 	return (
 		<Paper

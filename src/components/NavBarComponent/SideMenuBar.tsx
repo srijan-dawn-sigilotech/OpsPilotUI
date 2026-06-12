@@ -23,7 +23,7 @@ import { useLocation } from "react-router-dom";
 import { menuConfig } from "./MenuConfig/MenuConfig";
 import type { MenuItem } from "./MenuConfig/MenuConfig";
 import { useNavigate } from "react-router-dom";
-import Logo from "../../assets/Riyaso Logo.png";
+import Logo from "../../assets/logo.svg";
 import { ROUTES } from "../../routes/Routes";
 import { hasAccess } from "../../utils/hasAccess";
 import type { Role } from "../../constants/roles";
