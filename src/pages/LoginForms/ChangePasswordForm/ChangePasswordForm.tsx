@@ -14,8 +14,8 @@ import axios from "axios";
 import { FormInputTextV2 } from "../../../components/UI/InputFields";
 import VisibilityOffIcon from "@mui/icons-material/VisibilityOff";
 import VisibilityIcon from "@mui/icons-material/Visibility";
-import LockIcon from "@mui/icons-material/Lock";
 import { useAuthStore } from "../../../store/AuthStore";
+import theme from "../../../theme/Theme";
 interface ChangePasswordFormProp {
   settingsView?: boolean;
 }
@@ -94,7 +94,7 @@ export default function ChangePasswordForm({
       justifyContent={settingsView ? "flex-start" : "center"}
       alignItems={settingsView ? "flex-start" : "center"}
       height={settingsView ? "auto" : "100vh"}
-      bgcolor={settingsView ? "transparent" : "#f5f5f5"}
+      bgcolor={settingsView ? "transparent" : theme.palette.primary.contrastText}
       sx={{
         width: "100%",
         p: settingsView ? { xs: 0, sm: 2, md: 4 } : 2,
@@ -177,20 +177,20 @@ export default function ChangePasswordForm({
           </Box>
 
           {settingsView ? (
-            <Box sx={{ display: "flex", justifyContent: "space-between" }}>
+            <Box sx={{ display: {sm:"block",ms:"flex",lg:"flex"}, justifyContent: "space-between" }}>
               <Button
                 type="submit"
                 variant="contained"
                 sx={{
                   textTransform: "none",
-                  backgroundColor: "#0076df",
-                  width: { xs: "100%", sm: "auto" }, // Full-width button for narrow touch surfaces
+                  backgroundColor: theme.palette.primary.main,
+                  width: { xs: "100%", sm: "auto" }, 
                   px: 5,
                   py: 1.2,
                   borderRadius: 2.5,
                   fontWeight: 600,
                   "&:hover": {
-                    backgroundColor: "#005cb3",
+                    backgroundColor: theme.palette.primary.dark,
                   },
                 }}
               >
@@ -198,7 +198,7 @@ export default function ChangePasswordForm({
               </Button>
               <Box
                 sx={{
-                  display: "flex",
+                  display: {xs:"block",md:"block",lg:"flex"},
                   justifyContent: "center",
                   alignItems: "center",
                 }}
@@ -206,7 +206,8 @@ export default function ChangePasswordForm({
                 <Typography
                   onClick={() => handleForgetPassword()}
                   sx={{
-                    color: "primary.main", 
+                    color: "primary.main",
+                    marginTop:{xs:2,md:0,lg:0},
                     cursor: "pointer", 
                     userSelect: "none", 
                     "&:hover": {

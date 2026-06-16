@@ -1,7 +1,10 @@
 import { Box, Button, Typography } from "@mui/material";
 import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
-import { DataTable, type DataTableColumnDef } from "../../components/UI/DataTable";
+import {
+  DataTable,
+  type DataTableColumnDef,
+} from "../../components/UI/DataTable";
 import DataTableContainer from "../../components/UI/DataTableContainer";
 import OnboardUsers from "./UserOnboardingForm";
 import NotificationAppSnackbar from "../../components/UI/NotificationAppSnackbar";
@@ -9,7 +12,7 @@ import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
 import CancelIcon from "@mui/icons-material/Cancel";
 import { meService } from "../../services/login";
 import { getUsersByCompanyId, userRegister } from "../../services/user";
-
+import theme from "../../theme/Theme";
 export type User = {
   userId: number;
   email: string;
@@ -64,7 +67,9 @@ const UserOnboarding = () => {
       setOpenSnackbar(true);
     } catch (error: any) {
       setIsSuccess(false);
-      setSnackBarMessage(error.response?.data?.message ?? "Registration Failed");
+      setSnackBarMessage(
+        error.response?.data?.message ?? "Registration Failed",
+      );
       setOpenSnackbar(true);
     } finally {
       setIsSubmitting(false);
@@ -150,6 +155,7 @@ const UserOnboarding = () => {
         />
       </Box>
     </>
+
   );
 };
 

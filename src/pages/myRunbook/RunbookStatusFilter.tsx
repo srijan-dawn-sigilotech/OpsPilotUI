@@ -21,6 +21,7 @@ import { KeyboardArrowDown } from "@mui/icons-material";
 import { useEffect } from "react";
 import { RUNBOOK_STATUS } from "../../constants/constants";
 import { useRunbookStore } from "../../store/runbookStore";
+import theme from "../../theme/Theme";
 
 /* ---------------- TYPES ---------------- */
 
@@ -53,36 +54,36 @@ export const statusOptions: {
     key: RUNBOOK_STATUS.ACTIVE,
     label: "Active",
     icon: PlayArrowOutlined,
-    bgColorIcon: "#DBFCE7",
-    colorIcon: "#00A152",
+    bgColorIcon: theme.palette.runbookStatuses.active.bg,
+    colorIcon:  theme.palette.runbookStatuses.active.main,
   },
   {
     key: RUNBOOK_STATUS.UPCOMING,
     label: "Upcoming",
     icon: CalendarMonth,
-    bgColorIcon: "#FFF0E6",
-    colorIcon: "#C2561A",
+    bgColorIcon: theme.palette.runbookStatuses.upcoming.bg,
+    colorIcon: theme.palette.runbookStatuses.upcoming.main,
   },
   {
     key: RUNBOOK_STATUS.DRAFT,
     label: "Draft",
     icon: EditOutlined,
-    bgColorIcon: "#FEF9C2",
-    colorIcon: "#954535",
+    bgColorIcon: theme.palette.runbookStatuses.draft.bg,
+    colorIcon: theme.palette.runbookStatuses.draft.main,
   },
   {
     key: RUNBOOK_STATUS.READY,
     label: "Ready",
     icon: CheckCircleOutline,
-    bgColorIcon: "#E8F0FF",
-    colorIcon: "#2F5CCB",
+    bgColorIcon: theme.palette.runbookStatuses.ready.bg,
+    colorIcon: theme.palette.runbookStatuses.ready.main,
   },
   {
     key: RUNBOOK_STATUS.COMPLETED,
     label: "Completed",
     icon: DoneAllOutlined,
-    bgColorIcon: "#F2F4F7",
-    colorIcon: "#808080",
+    bgColorIcon: theme.palette.runbookStatuses.completed.bg,
+    colorIcon: theme.palette.runbookStatuses.completed.main,
   },
 ];
 
@@ -152,7 +153,7 @@ const RunbookStatusFilter = ({
             sx={{
               borderRadius: 3,
               boxShadow: 2,
-              backgroundColor: "#FFFFFF",
+              backgroundColor: theme.palette.primary.contrastText,
               "& .MuiSelect-select": { py: 1.25 },
             }}
           >
@@ -192,9 +193,9 @@ const RunbookStatusFilter = ({
               boxShadow: 2,
               minWidth: 160,
               border: isSelected
-                ? "2px solid #111827"
+                ? `2px solid ${theme.palette.grey[900]}`
                 : "2px solid transparent",
-              backgroundColor: isSelected ? "#F9FAFB" : "#FFFFFF",
+              backgroundColor: isSelected ? theme.palette.secondary.light : theme.palette.primary.contrastText,
             }}
           >
             <CardActionArea

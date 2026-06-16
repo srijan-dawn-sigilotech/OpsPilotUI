@@ -4,8 +4,6 @@ import {
 } from "../services/stage";
 
 import {
-  getAllTask,
-  getSameDepartment as getSameDepartmentAPI,
   multipleUserAssign,
 } from "../services/task";
 
@@ -126,16 +124,16 @@ export interface CreateTaskPayload {
 
 export interface UpdateTaskPayload extends CreateTaskPayload {}
 
-interface CreateGatePayload {
-  gateName: string;
-  decisionMaker: string;
-  stageId: number;
-}
+// interface CreateGatePayload {
+//   gateName: string;
+//   decisionMaker: string;
+//   stageId: number;
+// }
 
-interface UpdateGatePayload extends CreateGatePayload {
-  assignedToId: number;
-  gateStatus: "LOCKED" | "ACTIVE" | "APPROVED" | "REJECTED" | string;
-}
+// interface UpdateGatePayload extends CreateGatePayload {
+//   assignedToId: number;
+//   gateStatus: "LOCKED" | "ACTIVE" | "APPROVED" | "REJECTED" | string;
+// }
 
 interface RunbookDataStatus {
   statusId: number;

@@ -5,6 +5,7 @@ import TrendingFlatIcon from "@mui/icons-material/TrendingFlat";
 import MobileActionMenu from "./MobileActionMenu";
 import { useNavigate } from "react-router-dom";
 import { ROUTES } from "../../../routes/Routes";
+import theme from "../../../theme/Theme";
 // type CompleteRunbookCardProp = {
 //   title: string,
 //   desc: string,
@@ -68,10 +69,10 @@ const CompleteRunbookCard = ({
               <Box
                 sx={{
                   display: { xs: "none", sm: "none", md: "flex" },
-                  backgroundColor: "#e0f2f1",
+                  backgroundColor: theme.palette.runbookStatuses.active.bg,
                   border: 1,
-                  borderColor: "#81cbc4",
-                  color: "#00695c",
+                  borderColor: theme.palette.runbookStatuses.active.main,
+                  color: theme.palette.runbookStatuses.active.main,
                   fontSize: "12px",
                   padding: 0.7,
                   fontWeight: "bold",
@@ -164,10 +165,10 @@ const CompleteRunbookCard = ({
             <Box
               sx={{
                 display: "flex",
-                backgroundColor: "#e0f2f1",
+                backgroundColor: theme.palette.runbookStatuses.active.bg,
                 border: 1,
-                borderColor: "#81cbc4",
-                color: "#00695c",
+                borderColor: theme.palette.runbookStatuses.active.main,
+                color: theme.palette.runbookStatuses.active.main,
                 fontSize: "12px",
                 padding: 0.7,
                 fontWeight: "bold",

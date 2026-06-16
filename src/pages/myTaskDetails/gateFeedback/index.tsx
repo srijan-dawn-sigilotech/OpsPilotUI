@@ -31,7 +31,7 @@ export const MyTaskGateFeedback = () => {
   const navigate = useNavigate();
   const [runbookData, setRunbookData] = useState<Runbook | null>(null);
   const [gate, setGate] = useState<any | null>(null);
-  const [submitting, setSubmitting] = useState(false);
+  const [_submitting, setSubmitting] = useState(false);
   const { mutateAsync: completeGate } = useCompleteGate();
 
   const refresh = async () => {

@@ -11,6 +11,7 @@ import KeyboardReturnIcon from "@mui/icons-material/KeyboardReturn";
 import ViewQuiltIcon from "@mui/icons-material/ViewQuilt";
 import type { ReactNode } from "react";
 import { RUNBOOK_STATUS } from "../../../constants/constants";
+import theme from "../../../theme/Theme";
 
 export interface RunbookAction {
   label: string;
@@ -52,14 +53,14 @@ export const useRunbookActions = (props: Props): RunbookAction[] => {
           props.status === RUNBOOK_STATUS.READY &&
           !props.startSimulate &&
           !props.isMyTaskView,
-        icon: <AutoFixNormalIcon sx={{ color: "#2E7D32" }} />,
+        icon: <AutoFixNormalIcon sx={{ color: theme.palette.runbookStatuses.approve.main }} />,
         onClick: () => props.handleStartSimulate(props.runbookId),
         sx: {
-          bgcolor: { xs: "transparent", lg: "#E8F5E9" },
-          color: "#2E7D32",
-          border: { xs: "none", lg: "1px solid #2E7D32" },
+          bgcolor: { xs: "transparent", lg: theme.palette.runbookStatuses.active.bg },
+          color: theme.palette.runbookStatuses.active.main,
+          border: { xs: "none", lg: `1px solid ${theme.palette.runbookStatuses.active.main}` },
           fontWeight: "bold",
-          "&:hover": { bgcolor: "#C8E6C9" },
+          "&:hover": { bgcolor:  theme.palette.runbookStatuses.active.bg },
         },
       },
       {
@@ -68,14 +69,14 @@ export const useRunbookActions = (props: Props): RunbookAction[] => {
           props.status === RUNBOOK_STATUS.READY &&
           props.startSimulate &&
           !props.isMyTaskView,
-        icon: <StopCircleIcon sx={{ color: "#C62828" }} />,
+        icon: <StopCircleIcon sx={{ color: theme.palette.runbookStatuses.reject.main }} />,
         onClick: () => props.handleStopSimulate(props.runbookId),
         sx: {
-          bgcolor: { xs: "transparent", lg: "#FFEBEE" },
-          color: "#C62828",
-          border: { xs: "none", lg: "1px solid #C62828" },
+          bgcolor: { xs: "transparent", lg: theme.palette.runbookStatuses.reject.bg },
+          color: theme.palette.runbookStatuses.reject.main,
+          border: { xs: "none", lg: `1px solid ${theme.palette.runbookStatuses.reject.main}` },
           fontWeight: "bold",
-          "&:hover": { bgcolor: "#FFCDD2" },
+          "&:hover": { bgcolor: theme.palette.runbookStatuses.reject.bg},
         },
       },
       {
@@ -87,24 +88,24 @@ export const useRunbookActions = (props: Props): RunbookAction[] => {
             ? props.setShowConfirmStop(true)
             : props.handleStatus(RUNBOOK_STATUS.DRAFT),
         sx: {
-          bgcolor: "#fff",
-          color: "#000",
-          border: { xs: "none", lg: "1px solid #e0e0e0" },
+          bgcolor:theme.palette.primary.contrastText,
+          color: "black",
+          border: { xs: "none", lg: `1px solid ${theme.palette.divider}` },
           fontWeight: "bold",
-          "&:hover": { bgcolor: "#f5f5f5" },
+          "&:hover": { bgcolor: theme.palette.grey[100] },
         },
       },
       {
         label: "Schedule",
         show: props.status === RUNBOOK_STATUS.READY && !props.isMyTaskView,
-        icon: <CalendarMonthIcon sx={{ color: "#EF6C00" }} />,
+        icon: <CalendarMonthIcon sx={{ color: theme.palette.runbookStatuses.upcoming.main }} />,
         onClick: () => props.setOpen(true),
         sx: {
-          bgcolor: { xs: "transparent", lg: "#FFF3E0" },
-          color: "#EF6C00",
-          border: { xs: "none", lg: "1px solid #EF6C00" },
+          bgcolor: { xs: "transparent", lg: theme.palette.runbookStatuses.upcoming.bg  },
+          color: theme.palette.runbookStatuses.upcoming.main,
+          border: { xs: "none", lg: `1px solid ${theme.palette.runbookStatuses.upcoming.main}` },
           fontWeight: "bold",
-          "&:hover": { bgcolor: "#FFE0B2" },
+          "&:hover": { bgcolor: theme.palette.runbookStatuses.upcoming.bg },
         },
       },
       {
@@ -112,7 +113,7 @@ export const useRunbookActions = (props: Props): RunbookAction[] => {
         show:
           (props.status === RUNBOOK_STATUS.READY || props.status === RUNBOOK_STATUS.UPCOMING) &&
           !props.isMyTaskView,
-        icon: <PlayArrowIcon sx={{ color: "#1565C0" }} />,
+        icon: <PlayArrowIcon sx={{ color: theme.palette.primary.main }} />,
         onClick: async () => {
           if (props.startSimulate) {
             props.setActiveRunbook(true);
@@ -121,11 +122,11 @@ export const useRunbookActions = (props: Props): RunbookAction[] => {
           }
         },
         sx: {
-          bgcolor: { xs: "transparent", lg: "#E3F2FD" },
-          color: "#1565C0",
-          border: { xs: "transparent", lg: "1px solid #1565C0" },
+          bgcolor: { xs: "transparent", lg: theme.palette.runbookStatuses.ready.bg},
+          color:  theme.palette.runbookStatuses.ready.main,
+          border: { xs: "transparent", lg: `1px solid ${ theme.palette.runbookStatuses.ready.main}` },
           fontWeight: "bold",
-          "&:hover": { bgcolor: "#BBDEFB" },
+          "&:hover": { bgcolor: theme.palette.runbookStatuses.ready.bg },
         },
       },
       {
@@ -134,44 +135,50 @@ export const useRunbookActions = (props: Props): RunbookAction[] => {
         icon: <RocketLaunchIcon />,
         onClick: () => props.handleStatus(RUNBOOK_STATUS.READY),
         sx: {
-          bgcolor: { xs: "transparent", lg: "#1976d2" },
-          color: { xs: "#1976d2", lg: "#fff" },
+          bgcolor: { xs: "transparent", lg: theme.palette.runbookStatuses.ready.main },
+          color: { xs: theme.palette.runbookStatuses.ready.main, lg:theme.palette.primary.contrastText },
           fontWeight: "bold",
-          "&:hover": { bgcolor: { xs: "", lg: "#1565C0" } },
+          "&:hover": { bgcolor: { xs: "", lg: theme.palette.primary.dark } },
         },
       },
       {
         label: props.isPaused ? "Resume" : "Pause",
         show: props.status === RUNBOOK_STATUS.ACTIVE && !props.isMyTaskView,
         icon: props.isPaused ? (
-          <PlayArrowIcon sx={{ color: "#2E7D32" }} />
+          <PlayArrowIcon sx={{ color: theme.palette.success.main }} />
         ) : (
-          <PauseIcon sx={{ color: "#1565C0" }} />
+          <PauseIcon sx={{ color: theme.palette.primary.main }} />
         ),
         onClick: () => props.handlePause(props.runbookId, props.isPaused),
         sx: {
           bgcolor: {
             xs: "transparent",
-            lg: props.isPaused ? "#E8F5E9" : "#E3F2FD",
+            lg: props.isPaused
+              ? theme.palette.runbookStatuses.approve.bg
+              : theme.palette.primary.light,
           },
-          color: props.isPaused ? "#2E7D32" : "#1565C0",
+           color: props.isPaused
+              ? theme.palette.runbookStatuses.approve.main
+              : theme.palette.primary.dark,
           fontWeight: "bold",
           "&:hover": {
-            bgcolor: props.isPaused ? "#C8E6C9" : "#BBDEFB",
+            bgcolor: props.isPaused
+              ? "#C8E6C9"
+              : (theme.palette.primary as any)[100],
           },
         },
       },
       {
         label: "Abort",
         show: props.status === RUNBOOK_STATUS.ACTIVE && !props.isMyTaskView,
-        icon: <CancelIcon sx={{ color: "#C62828" }} />,
+        icon: <CancelIcon sx={{ color: theme.palette.runbookStatuses.reject.main }} />,
         onClick: () => props.handleExecutionStop(props.runbookId),
         sx: {
-          bgcolor: { xs: "transparent", lg: "#FFEBEE" },
-          border: { xs: "none", lg: "1px solid #C62828" },
-          color: "#C62828",
+          bgcolor: { xs: "transparent", lg: theme.palette.runbookStatuses.reject.bg },
+          border: { xs: "none", lg: `1px solid ${theme.palette.runbookStatuses.reject.main}` },
+          color: theme.palette.runbookStatuses.reject.main,
           fontWeight: "bold",
-          "&:hover": { bgcolor: "#FFCDD2" },
+          "&:hover": { bgcolor: theme.palette.runbookStatuses.reject.bg },
         },
       },
       {
@@ -179,7 +186,11 @@ export const useRunbookActions = (props: Props): RunbookAction[] => {
         show: props.status === "COMPLETED" && !props.isMyTaskView,
         icon: (
           <ViewQuiltIcon
-            sx={{ color: showDeleteTemplate ? "#C62828" : "#1565C0" }}
+            sx={{ 
+              color: showDeleteTemplate
+                  ? theme.palette.runbookStatuses.reject.main
+                  : theme.palette.primary.dark,
+            }}
           />
         ),
         onClick: () => {
@@ -197,16 +208,26 @@ export const useRunbookActions = (props: Props): RunbookAction[] => {
         sx: {
           bgcolor: {
             xs: "transparent",
-            lg: showDeleteTemplate ? "#FFEBEE" : "#E3F2FD",
+            lg: showDeleteTemplate
+              ? theme.palette.runbookStatuses.reject.bg
+              : theme.palette.primary.light,
           },
-          color: showDeleteTemplate ? "#C62828" : "#1565C0",
+          color: showDeleteTemplate
+              ? theme.palette.runbookStatuses.reject.main
+              : theme.palette.primary.dark,
           border: {
             xs: "transparent",
-            lg: showDeleteTemplate ? "1px solid #C62828" : "1px solid #1565C0",
+             lg: `1px solid ${
+                showDeleteTemplate
+                  ? theme.palette.runbookStatuses.reject.main
+                  : theme.palette.primary.dark
+              }`,
           },
           fontWeight: "bold",
           "&:hover": {
-            bgcolor: showDeleteTemplate ? "#FFCDD2" : "#BBDEFB",
+            bgcolor: showDeleteTemplate
+                ? "#FFCDD2"
+                : (theme.palette.primary as any)[100],
           },
         },
       },

@@ -1,17 +1,93 @@
 import { createTheme } from "@mui/material/styles";
 
+declare module "@mui/material/styles" {
+  interface Palette {
+    runbookStatuses: {
+      active: { main: string; bg: string };
+      upcoming: { main: string; bg: string };
+      draft: { main: string; bg: string };
+      ready: { main: string; bg: string };
+      completed: { main: string; bg: string };
+      simulate:{main:string; bg:string};
+      approve:{main:string; bg:string};
+      reject:{main:string; bg:string};
+      aiTextColor:{main:string;bg:string};
+      aiTheme:{main:string;bg:string};
+      done:{main:string;bg:string};
+    };
+  }
+  interface PaletteOptions {
+    runbookStatuses?: {
+      active?: { main?: string; bg?: string };
+      upcoming?: { main?: string; bg?: string };
+      draft?: { main?: string; bg?: string };
+      ready?: { main?: string; bg?: string };
+      completed?: { main?: string; bg?: string };
+      simulate:{main:string; bg:string};
+      approve:{main:string; bg:string};
+      reject:{main:string; bg:string};
+      aiTextColor:{main:string;bg:string};
+      aiTheme:{main:string;bg:string};
+      done:{main:string;bg:string};
+    };
+  }
+}
 const theme = createTheme({
   palette: {
     primary: {
       main: "#0077D4",
       light: "#3399e6",
+      100:"#b0caddfc",
       dark: "#005fa3",
       contrastText: "#ffffff",
+    },
+    secondary:{
+      main:"#605E5C",
+      light:"#F3F2F1",
+      100:"#e6e6e6",
+      contrastText:"#e0e0e1",
+      dark:"#323130"
     },
     background: {
       default: "#f5f5f5",
     },
+  
+    runbookStatuses: {
+      active: { main: "#00A152", bg: "#DBFCE7" },
+      upcoming: { main: "#C2561A", bg: "#FFF0E6" },
+      draft: { main: "#954535", bg: "#FEF9C2" },
+      ready: { main: "#2F5CCB", bg: "#E8F0FF" },
+      completed: { main: "#5d5b5b", bg: "#d6d6d6" },
+      simulate:{ main:"#884902f7", bg:"#f7b2027d" },
+      approve:{main:"#1B5E20", bg:"#DBFCE7"},
+      reject:{main:"#D32F2F", bg:"#FDECEA"},
+      done:{main:"#016535", bg:"#95dfaf"},
+      aiTextColor:{main:"#44015b ",bg:"#F5F3FF "},
+      aiTheme:{main:"#4F46E5",bg:"#7C3AED"}
+
+    },
   },
+  typography:{
+    h5: {
+      fontWeight: 600,
+      fontSize: "1.1rem",
+      "@media (min-width:900px)": {
+        fontSize: "1.3rem",
+      },
+      "@media (min-width:1200px)": {
+        fontSize: "1.5rem",
+      },
+    },
+    body1: {
+      fontSize: "0.875rem",
+      "@media (min-width:900px)": {
+        fontSize: "0.95rem",
+      },
+      "@media (min-width:1200px)": {
+        fontSize: "1rem",
+      },
+    },
+  }
 });
 
 export default theme;

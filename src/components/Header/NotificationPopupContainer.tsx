@@ -3,6 +3,7 @@ import { useNotificationPopupStore } from "../../store/notificationPopupStore";
 import NotificationAppSnackbar from "../UI/NotificationAppSnackbar";
 import { NotificationsOutlined } from "@mui/icons-material";
 import notificationSound from "../../assets/notificationSound.mp3";
+import theme from "../../theme/Theme";
 
 const NotificationPopupContainer = () => {
   const queue = useNotificationPopupStore(s => s.queue);

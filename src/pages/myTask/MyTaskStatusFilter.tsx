@@ -18,6 +18,7 @@ import AutoFixNormalIcon from '@mui/icons-material/AutoFixNormal';
 
 import { RUNBOOK_STATUS } from "../../constants/constants";
 import { KeyboardArrowDown } from "@mui/icons-material";
+import theme from "../../theme/Theme";
 
 type Props = {
   selectedStatus: string;
@@ -26,9 +27,9 @@ type Props = {
 };
 
 const statusOptions = [
-  { key: RUNBOOK_STATUS.ACTIVE, label: "Active", icon: PlayArrowOutlined, bgColorIcon: "#DBFCE7", colorIcon: "#00A152" },
-  { key: RUNBOOK_STATUS.COMPLETED, label: "Completed", icon: DoneAllOutlined, bgColorIcon: "#F2F4F7", colorIcon: "#808080" },
-  { key: "Simulate", label: "Simulate", icon: AutoFixNormalIcon, bgColorIcon: "#f7b2027d", colorIcon: "#884902f7" }
+  { key: RUNBOOK_STATUS.ACTIVE, label: "Active", icon: PlayArrowOutlined, bgColorIcon: theme.palette.runbookStatuses.active.bg, colorIcon: theme.palette.runbookStatuses.active.main },
+  { key: RUNBOOK_STATUS.COMPLETED, label: "Completed", icon: DoneAllOutlined, bgColorIcon: theme.palette.runbookStatuses.completed.bg, colorIcon:  theme.palette.runbookStatuses.completed.main },
+  { key: "Simulate", label: "Simulate", icon: AutoFixNormalIcon, bgColorIcon: theme.palette.runbookStatuses.simulate.bg, colorIcon: theme.palette.runbookStatuses.simulate.main }
 ];
 
 const MyTaskStatusFilter = ({ selectedStatus, onStatusChange, statusCounts }: Props) => {
@@ -72,7 +73,7 @@ const MyTaskStatusFilter = ({ selectedStatus, onStatusChange, statusCounts }: Pr
             sx={{
               borderRadius: 3,
               boxShadow: 2,
-              backgroundColor: "#FFFFFF",
+              backgroundColor: theme.palette.primary.contrastText,
               "& .MuiSelect-select": { py: 1.25 },
             }}
           >
@@ -100,8 +101,8 @@ const MyTaskStatusFilter = ({ selectedStatus, onStatusChange, statusCounts }: Pr
               borderRadius: 3,
               boxShadow: 2,
               minWidth: 160,
-              border: isSelected ? "2px solid #111827" : "2px solid transparent",
-              backgroundColor: isSelected ? "#F9FAFB" : "#FFFFFF",
+              border: isSelected ? `2px solid ${theme.palette.grey[900]}` : "2px solid transparent",
+              backgroundColor: isSelected ? theme.palette.secondary.light : theme.palette.primary.contrastText,
             }}
           >
             <CardActionArea onClick={() => onStatusChange(status.key)} disableRipple>

@@ -1,4 +1,15 @@
-import { Avatar, Backdrop, Box, Chip, Fab, IconButton, Paper, Slide, TextField, Typography } from "@mui/material";
+import {
+  Avatar,
+  Backdrop,
+  Box,
+  Chip,
+  Fab,
+  IconButton,
+  Paper,
+  Slide,
+  TextField,
+  Typography,
+} from "@mui/material";
 import { useEffect, useRef, useState } from "react";
 import SmartToyOutlinedIcon from "@mui/icons-material/SmartToyOutlined";
 import CloseIcon from "@mui/icons-material/Close";
@@ -6,21 +17,16 @@ import SendIcon from "@mui/icons-material/Send";
 import AutoAwesomeIcon from "@mui/icons-material/AutoAwesome";
 import { getAIResponse } from "../../services/AI-chatbot";
 import { useChatStore } from "../../store/RunbookChatbotStore";
+import theme from "../../theme/Theme";
 
 export const RunbookAIChat = ({ runbookId }: { runbookId: number }) => {
   const [open, setOpen] = useState(false);
   const [message, setMessage] = useState("");
   const [isThinking, setIsThinking] = useState(false);
 
-  const initializeChat = useChatStore(
-    (state) => state.initializeChat,
-  );
-  const messages = useChatStore(
-    (state) => state.runbookChats[runbookId] || [],
-  );
-  const addMessage = useChatStore(
-    (state) => state.addMessage,
-  );
+  const initializeChat = useChatStore((state) => state.initializeChat);
+  const messages = useChatStore((state) => state.runbookChats[runbookId] || []);
+  const addMessage = useChatStore((state) => state.addMessage);
   useEffect(() => {
     initializeChat(runbookId);
   }, [runbookId, initializeChat]);
@@ -45,7 +51,7 @@ export const RunbookAIChat = ({ runbookId }: { runbookId: number }) => {
     if (!trimmedMessage || isThinking) return;
 
     addMessage(runbookId, {
-      role: 'user',
+      role: "user",
       content: trimmedMessage,
     });
 
@@ -53,10 +59,7 @@ export const RunbookAIChat = ({ runbookId }: { runbookId: number }) => {
     setIsThinking(true);
 
     try {
-      const response = await getAIResponse(
-        trimmedMessage,
-        runbookId
-      );
+      const response = await getAIResponse(trimmedMessage, runbookId);
 
       const aiResponse =
         response?.data?.message ??
@@ -65,18 +68,16 @@ export const RunbookAIChat = ({ runbookId }: { runbookId: number }) => {
         "No response received.";
 
       addMessage(runbookId, {
-        role: 'assistant',
+        role: "assistant",
         content: aiResponse,
       });
     } catch (error: any) {
-      console.error(
-        "Failed to get AI response:",
-        error
-      );
+      console.error("Failed to get AI response:", error);
 
       addMessage(runbookId, {
         role: "assistant",
-        content: "Sorry, I couldn't process your request right now. Please try again.",
+        content:
+          "Sorry, I couldn't process your request right now. Please try again.",
       });
     } finally {
       setIsThinking(false);
@@ -104,11 +105,9 @@ export const RunbookAIChat = ({ runbookId }: { runbookId: number }) => {
 
             zIndex: 2000,
 
-            background:
-              "linear-gradient(135deg,#4F46E5,#7C3AED)",
+            background: `linear-gradient(135deg, ${theme.palette.runbookStatuses.aiTheme.main}, ${theme.palette.runbookStatuses.aiTheme.bg})`,
 
-            boxShadow:
-              "0 15px 40px rgba(79,70,229,.35)",
+            boxShadow: "0 15px 40px rgba(79,70,229,.35)",
 
             "&:hover": {
               transform: "translateY(-3px)",
@@ -119,7 +118,7 @@ export const RunbookAIChat = ({ runbookId }: { runbookId: number }) => {
         >
           <SmartToyOutlinedIcon
             sx={{
-              color: "#fff",
+              color: theme.palette.primary.contrastText,
               fontSize: 32,
             }}
           />
@@ -135,13 +134,7 @@ export const RunbookAIChat = ({ runbookId }: { runbookId: number }) => {
         />
       )}
 
-      <Slide
-        direction="up"
-        in={open}
-        mountOnEnter
-        unmountOnExit
-        timeout={400}
-      >
+      <Slide direction="up" in={open} mountOnEnter unmountOnExit timeout={400}>
         <Paper
           elevation={20}
           sx={{
@@ -184,53 +177,34 @@ export const RunbookAIChat = ({ runbookId }: { runbookId: number }) => {
           <Box
             sx={{
               p: 2,
-              color: "#fff",
-
-              background:
-                "linear-gradient(135deg,#4F46E5,#7C3AED)",
-
+              color: theme.palette.primary.contrastText,
+              background: `linear-gradient(135deg, ${theme.palette.runbookStatuses.aiTheme.main}, ${theme.palette.runbookStatuses.aiTheme.bg})`,
               display: "flex",
-              justifyContent:
-                "space-between",
+              justifyContent: "space-between",
 
               alignItems: "center",
             }}
           >
-            <Box
-              display="flex"
-              alignItems="center"
-              gap={1.5}
-            >
+            <Box display="flex" alignItems="center" gap={1.5}>
               <Avatar
                 sx={{
-                  bgcolor:
-                    "rgba(255,255,255,.2)",
+                  bgcolor: "rgba(255,255,255,.2)",
                 }}
               >
                 <AutoAwesomeIcon />
               </Avatar>
 
               <Box>
-                <Typography
-                  fontWeight={700}
-                >
-                  Riyaso AI
-                </Typography>
+                <Typography fontWeight={700}>Riyaso AI</Typography>
 
-                <Typography
-                  variant="caption"
-                >
-                  Runbook Assistant
-                </Typography>
+                <Typography variant="caption">Runbook Assistant</Typography>
               </Box>
             </Box>
 
             <IconButton
-              onClick={() =>
-                setOpen(false)
-              }
+              onClick={() => setOpen(false)}
               sx={{
-                color: "#fff",
+                color: theme.palette.primary.contrastText,
               }}
             >
               <CloseIcon />
@@ -240,94 +214,76 @@ export const RunbookAIChat = ({ runbookId }: { runbookId: number }) => {
           <Box
             sx={{
               p: 1.5,
-              borderBottom:
-                "1px solid #eee",
+              borderBottom: `1px solid ${theme.palette.divider}`,
 
               display: "flex",
               flexWrap: "wrap",
               gap: 1,
             }}
           >
-            {suggestions.map(
-              (suggestion) => (
-                <Chip
-                  key={suggestion}
-                  label={suggestion}
-                  clickable
-                  onClick={() =>
-                    sendMessage(
-                      suggestion
-                    )
-                  }
-                  size="small"
-                />
-              )
-            )}
+            {suggestions.map((suggestion) => (
+              <Chip
+                key={suggestion}
+                label={suggestion}
+                clickable
+                onClick={() => sendMessage(suggestion)}
+                size="small"
+              />
+            ))}
           </Box>
 
           <Box
             sx={{
               flex: 1,
               overflowY: "auto",
-
-              background:
-                "#F8FAFC",
-
+              
+              background: theme.palette.secondary.light,
               p: 2,
-
               display: "flex",
               flexDirection: "column",
 
               gap: 2,
             }}
           >
-            {messages.map(
-              (msg, index) => (
-                <Box
-                  key={index}
-                  sx={{
-                    display: "flex",
+            {messages.map((msg, index) => (
+              <Box
+                key={index}
+                sx={{
+                  display: "flex",
 
-                    justifyContent:
-                      msg.role ===
-                        "user"
-                        ? "flex-end"
-                        : "flex-start",
+                  justifyContent:
+                    msg.role === "user" ? "flex-end" : "flex-start",
+                }}
+              >
+                <Box
+                  sx={{
+                    maxWidth: "80%",
+
+                    px: 2,
+                    py: 1.5,
+
+                    borderRadius: 3,
+
+                    background:
+                      msg.role === "user"
+                        ? theme.palette.runbookStatuses.aiTheme.main 
+                        : theme.palette.primary.contrastText,
+
+                    color:
+                      msg.role === "user"
+                        ? theme.palette.primary.contrastText
+                        : theme.palette.secondary.dark ,
+
+                    border:
+                      msg.role === "assistant"
+                        ? `1px solid ${theme.palette.divider}`
+                        : undefined,
                   }}
                 >
-                  <Box
-                    sx={{
-                      maxWidth: "80%",
-
-                      px: 2,
-                      py: 1.5,
-
-                      borderRadius: 3,
-
-                      background:
-                        msg.role ===
-                          "user"
-                          ? "#4F46E5"
-                          : "#fff",
-
-                      color:
-                        msg.role ===
-                          "user"
-                          ? "#fff"
-                          : "#111",
-
-                      border:
-                        msg.role ===
-                          "assistant"
-                          ? "1px solid #E5E7EB"
-                          : undefined,
-                    }}
-                  >
-                    {msg.content}
-                  </Box>
+                  {msg.content}
                 </Box>
-              )
-            )}
+              </Box>
+            ))}
 
             {isThinking && (
               <Box
@@ -341,8 +297,8 @@ export const RunbookAIChat = ({ runbookId }: { runbookId: number }) => {
                   sx={{
                     width: 32,
                     height: 32,
-                    bgcolor: "#EEF2FF",
-                    color: "#4F46E5",
+                    bgcolor: theme.palette.runbookStatuses.aiTextColor.bg,
+                    color: theme.palette.runbookStatuses.aiTheme.main,
                   }}
                 >
                   <SmartToyOutlinedIcon fontSize="small" />
@@ -352,10 +308,10 @@ export const RunbookAIChat = ({ runbookId }: { runbookId: number }) => {
                   sx={{
                     px: 2,
                     py: 1.5,
-                    bgcolor: "#fff",
-                    border: "1px solid #E5E7EB",
+                    bgcolor: theme.palette.primary.contrastText,
+                    border: `1px solid ${theme.palette.divider}`,
                     borderRadius: 3,
-                    boxShadow: "0 2px 8px rgba(0,0,0,0.04)",
+                    boxShadow: `0 2px 8px ${theme.shadows[1]}`,
                     display: "flex",
                     alignItems: "center",
                     gap: 0.5,
@@ -369,7 +325,7 @@ export const RunbookAIChat = ({ runbookId }: { runbookId: number }) => {
                         width: 8,
                         height: 8,
                         borderRadius: "50%",
-                        bgcolor: "#6366F1",
+                        bgcolor: theme.palette.runbookStatuses.aiTextColor.main,
                         animation: "typingDots 1.4s infinite ease-in-out",
                         animationDelay: `${dot * 0.2}s`,
                       }}
@@ -400,12 +356,8 @@ export const RunbookAIChat = ({ runbookId }: { runbookId: number }) => {
           <Box
             sx={{
               p: 2,
-
-              borderTop:
-                "1px solid #E5E7EB",
-
+              borderTop: `1px solid ${theme.palette.divider}`,
               display: "flex",
-
               gap: 1,
             }}
           >
@@ -417,10 +369,7 @@ export const RunbookAIChat = ({ runbookId }: { runbookId: number }) => {
               value={message}
               onChange={(e) => setMessage(e.target.value)}
               onKeyDown={(e) => {
-                if (
-                  e.key === "Enter" &&
-                  !e.shiftKey
-                ) {
+                if (e.key === "Enter" && !e.shiftKey) {
                   e.preventDefault();
                   sendMessage(message);
                 }
@@ -429,13 +378,8 @@ export const RunbookAIChat = ({ runbookId }: { runbookId: number }) => {
 
             <IconButton
               color="primary"
-              disabled={
-                isThinking ||
-                !message.trim()
-              }
-              onClick={() =>
-                sendMessage(message)
-              }
+              disabled={isThinking || !message.trim()}
+              onClick={() => sendMessage(message)}
             >
               <SendIcon />
             </IconButton>

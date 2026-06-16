@@ -20,14 +20,8 @@ import type { Tasks } from "../../../store/runbookStore";
 import { PdfViewerModal } from "../../../components/UI/PdfViewerModal";
 import { useAuthStore } from "../../../store/AuthStore";
 import { RUNBOOK_STATUS } from "../../../constants/constants";
+import theme from "../../../theme/Theme";
 
-type Attachment = {
-  fileId: number;
-  fileName: string;
-  mimeType: string;
-  size: string;
-  previewUrl: string;
-};
 
 const modalStyle = {
   position: "absolute",
@@ -221,8 +215,8 @@ export default function FeedbackForm({ task, refresh }: any) {
                   <Box
                     sx={{
                       display: "flex",
-                      border: "1px solid #eee",
-
+                      border: "1px solid ",
+                      borderColor:theme.palette.secondary.contrastText,
                       justifyContent: "space-between",
                       alignItems: "center",
 
@@ -265,12 +259,12 @@ export default function FeedbackForm({ task, refresh }: any) {
               sx={{
                 fontWeight: 600,
                 ...(task.simStatus === RUNBOOK_STATUS.ACTIVE && {
-                  backgroundColor: "#DBFCE7", // light green
-                  color: "#1B5E20", // deep green text
+                  backgroundColor: theme.palette.runbookStatuses.active.bg, 
+                  color: theme.palette.runbookStatuses.approve.main, 
                 }),
                 ...(task.simStatus === "DONE" && {
-                  backgroundColor: "#E8F0FF", // deep green
-                  color: "#0263a1",
+                  backgroundColor: theme.palette.runbookStatuses.aiTextColor.bg,
+                  color: theme.palette.runbookStatuses.aiTextColor.main,
                 }),
               }}
             />

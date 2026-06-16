@@ -3,6 +3,7 @@ import BuildIcon from "@mui/icons-material/Build";
 import LockIcon from "@mui/icons-material/LockOutlined";
 import { useNavigate, useLocation } from "react-router-dom";
 import { ROUTES } from "../../routes/Routes";
+import theme from "../../theme/Theme";
 
 const SettingsMobileViewSideMenu = () => {
   const navigate = useNavigate();
@@ -30,19 +31,21 @@ const SettingsMobileViewSideMenu = () => {
     <Box
       sx={{
         width: "100%",
-        borderBottom: "1px solid #e5e7eb",
+        borderBottom: "1px solid",
+        borderColor:theme.palette.secondary.light,
         display: { lg: "none" },
       }}
     >
       <Box
         sx={{
-          borderBottom: "1px solid #e5e7eb",
-          backgroundColor: "#ffffff",
+          borderBottom: "1px solid ",
+          borderColor:theme.palette.secondary.light,
+          backgroundColor: theme.palette.primary.contrastText,
           px: 2,
         }}
       >
         <Tabs
-          value={activeIndex === -1 ? 0 : activeIndex} // ✅ fallback safety
+          value={activeIndex === -1 ? 0 : activeIndex} // fallback safety
           onChange={(e, newValue) =>
             navigate(menuItems[newValue].path)
           }

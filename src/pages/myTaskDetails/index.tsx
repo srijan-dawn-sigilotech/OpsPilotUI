@@ -20,10 +20,8 @@ interface Runbook {
 export const MyTaskDetails = () => {
   const { id } = useParams<{ id: string }>();
   const [data, setData] = useState<any[]>([]);
-  // const [users, setUsers] = useState<User[]>([]);
   const [runbookData, setRunbookData] = useState<Runbook | null>(null);
-  const [meUserId, setMeUserId] = useState<number | null>(null);
-  // const [allTask, setAllTask] = useState<any[]>([]);
+  const [meUserId, _setMeUserId] = useState<number | null>(null);
   const [searchParams] = useSearchParams();
   const isSimulation = searchParams.get("simulate") === "true";
   const navigate = useNavigate();

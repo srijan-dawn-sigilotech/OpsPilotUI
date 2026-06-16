@@ -40,6 +40,7 @@ import {
   useUpdateRunbook,
 } from "../../../hooks/runbooks/useRunbookMutation";
 import { useExecutionStop } from "../../../hooks/executions/useExecutionMutation";
+import theme from "../../../theme/Theme";
 
 type RunbookHeaderProps = {
   runbookId: string | undefined;
@@ -107,7 +108,7 @@ export const RunbookHeader = ({
   const [openRunbookDeleteModal, setOpenRunbookDeleteModal] = useState(false);
   const { data: tasks, refetch: fetchTasks } = useTasks(Number(runbookId));
   const { data: gates, refetch: fetchGates } = useTasks(Number(runbookId));
- 
+
   const {
     // executionStart,
     // executionStop,
@@ -207,8 +208,8 @@ export const RunbookHeader = ({
   const handlePause = async (runbookId: number, isPaused: boolean) => {
     if (!runbookId) return;
     try {
-      //const res= await toggleRunbookPause(runbookId, isPaused);
-      const res = await pauseResumeRunbook(runbookId);
+      
+       await pauseResumeRunbook(runbookId);
       setIsPaused((prev: any) => !prev);
       setSnack({
         open: true,
@@ -432,7 +433,7 @@ export const RunbookHeader = ({
         px: 5,
         py: 2,
         bgcolor: "transparent",
-        borderBottom: "0px solid #e0e0e0",
+        
       }}
     >
       {isPaused && isMyTaskView ? (
@@ -479,7 +480,7 @@ export const RunbookHeader = ({
               variant="h5"
               sx={{
                 fontWeight: 700,
-                color: "#1a1a1a",
+                color: theme.palette.secondary.dark,
                 fontSize: {
                   xs: "1rem",
                   sm: "1.15rem",
@@ -499,7 +500,7 @@ export const RunbookHeader = ({
               <Box
                 sx={{
                   border: 1,
-                  borderColor: "#898f90f7",
+                  borderColor: theme.palette.secondary.main,
                   borderRadius: 2,
                   padding: "5px",
                   display: "flex",
@@ -508,16 +509,16 @@ export const RunbookHeader = ({
                   cursor: "pointer",
                   transition: "all 0.3s ease",
                   "&:hover": {
-                    borderColor: "#1976d2",
-                    backgroundColor: "#f0f7ff",
+                    borderColor: theme.palette.primary.main,
+                    backgroundColor: theme.palette.secondary.contrastText,
                     "& .MuiSvgIcon-root": {
-                      color: "#1976d2",
+                      color: theme.palette.primary.main,
                     },
                   },
                 }}
                 onClick={() => setOpenCreateManualModal(true)}
               >
-                <EditOutlinedIcon sx={{ fontSize: 18, color: "#898f90f7" }} />
+                <EditOutlinedIcon sx={{ fontSize: 18, color: theme.palette.secondary.main }} />
               </Box>
             ) : null}
 
@@ -525,7 +526,7 @@ export const RunbookHeader = ({
               <Box
                 sx={{
                   border: 1,
-                  borderColor: "#898f90f7",
+                  borderColor: theme.palette.secondary.main,
                   borderRadius: 2,
                   padding: "5px",
                   display: "flex",
@@ -533,17 +534,17 @@ export const RunbookHeader = ({
                   alignItems: "center",
                   cursor: "pointer",
                   transition: "all 0.3s ease",
-                  "&:hover": {
-                    borderColor: "#1976d2",
-                    backgroundColor: "#f0f7ff",
+                   "&:hover": {
+                    borderColor: theme.palette.primary.main,
+                    backgroundColor: theme.palette.secondary.contrastText,
                     "& .MuiSvgIcon-root": {
-                      color: "#1976d2",
+                      color: theme.palette.primary.main,
                     },
                   },
                 }}
                 onClick={() => setOpenRunbookDeleteModal(true)}
               >
-                <DeleteOutlineIcon sx={{ fontSize: 18, color: "#df5353" }} />
+                <DeleteOutlineIcon sx={{ fontSize: 18, color: theme.palette.runbookStatuses.reject.main }} />
               </Box>
             ) : null}
 
@@ -551,7 +552,7 @@ export const RunbookHeader = ({
               <Box
                 sx={{
                   border: 1,
-                  borderColor: "#898f90f7",
+                  borderColor: theme.palette.secondary.main,
                   borderRadius: 2,
                   padding: "5px",
                   display: "flex",
@@ -559,11 +560,11 @@ export const RunbookHeader = ({
                   alignItems: "center",
                   cursor: "pointer",
                   transition: "all 0.3s ease",
-                  "&:hover": {
-                    borderColor: "#1976d2",
-                    backgroundColor: "#f0f7ff",
+                   "&:hover": {
+                    borderColor: theme.palette.primary.main,
+                    backgroundColor: theme.palette.secondary.contrastText,
                     "& .MuiSvgIcon-root": {
-                      color: "#1976d2",
+                      color: theme.palette.primary.main,
                     },
                   },
                 }}
@@ -572,7 +573,7 @@ export const RunbookHeader = ({
                   handleGetActivityLogs();
                 }}
               >
-                <HistoryIcon sx={{ fontSize: 18, color: "#898f90f7" }} />
+                <HistoryIcon sx={{ fontSize: 18, color: theme.palette.secondary.main }} />
               </Box>
             )}
           </Stack>
@@ -695,7 +696,7 @@ export const RunbookHeader = ({
         openSnackbar={snack.open}
         onClose={handleSnackClose}
         messageSnackBar={snack.message}
-        backgroundcolor={snack.isSuccess ? "#2e7d32" : "#d32f2f"}
+        backgroundcolor={snack.isSuccess ? theme.palette.runbookStatuses.approve.bg : theme.palette.runbookStatuses.reject.bg}
         icon={snack.isSuccess ? CheckCircleOutlineIcon : CancelIcon}
       />
 
@@ -703,7 +704,7 @@ export const RunbookHeader = ({
         openSnackbar={executionSnack.open}
         onClose={handleExecutionSnackClose}
         messageSnackBar={executionSnack.message}
-        backgroundcolor={executionSnack.isSuccess ? "#2e7d32" : "#d32f2f"}
+        backgroundcolor={executionSnack.isSuccess ? theme.palette.runbookStatuses.approve.bg : theme.palette.runbookStatuses.reject.bg}
         icon={executionSnack.isSuccess ? CheckCircleOutlineIcon : CancelIcon}
       />
     </Box>

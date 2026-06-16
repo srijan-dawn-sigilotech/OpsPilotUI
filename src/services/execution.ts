@@ -5,16 +5,20 @@ const executionApi = () =>
     baseURL: `${axiosClient().defaults.baseURL}/execution`,
   });
 
-  type completeTaskProp = {
-  taskStatus:string,
-  taskId: number,
-  feedbackOutput: string,
-  attachmentOutput?: string
-}
+//   type completeTaskProp = {
+//   taskStatus:string,
+//   taskId: number,
+//   feedbackOutput: string,
+//   attachmentOutput?: string
+// }
 
 type completeGateProp = {
   status: string,
   gateId: number
+}
+type blockTaskProp ={
+   taskId: 0,
+   feedback: string
 }
 
 export const executionStart = async (id: string | number) => {
@@ -48,3 +52,10 @@ export const pauseResumeRunbook = async (runbookId: string|number) => {
     return await executionApi().post(`/${runbookId}/pause`);
 }
 
+export const blockTask = async (data:blockTaskProp) => {
+    return await executionApi().post('/block-task',data)
+}
+
+export const executionActiveTaskByID = async (taskid:number)=>{
+  return await executionApi().post(`/activate-task/${taskid}`)
+}

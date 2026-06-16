@@ -2,10 +2,10 @@ import { Box, ButtonBase, Typography } from "@mui/material";
 import DataCardContainer from "../DataCardContainer";
 import { RunbookButton } from "./RunbookButton";
 import TrendingFlatIcon from "@mui/icons-material/TrendingFlat";
-import RunbookProgressBar from "../RunbookProgressBar";
 import MobileActionMenu from "./MobileActionMenu";
 import { useNavigate } from "react-router-dom";
 import { ROUTES } from "../../../routes/Routes";
+import theme from "../../../theme/Theme";
 
 interface ActiveRunbookCardProps {
   item: any;
@@ -56,10 +56,10 @@ const ActiveRunbookCard = ({ item, isMyTaskView }: ActiveRunbookCardProps) => {
               <Box
                 sx={{
                   display: { xs: "none", sm: "none", md: "flex" },
-                  backgroundColor: "#e8f5e9",
+                  backgroundColor: theme.palette.runbookStatuses.active.bg,
                   border: 1,
-                  borderColor: "#a5d6a7",
-                  color: "#2e7d55",
+                  borderColor: theme.palette.runbookStatuses.active.main,
+                  color: theme.palette.runbookStatuses.active.main,
                   fontSize: "12px",
                   padding: 0.7,
                   fontWeight: "bold",
@@ -141,10 +141,10 @@ const ActiveRunbookCard = ({ item, isMyTaskView }: ActiveRunbookCardProps) => {
             <Box
               sx={{
                 display: "flex",
-                backgroundColor: "#e8f5e9",
+                backgroundColor: theme.palette.runbookStatuses.active.bg,
                 border: 1,
-                borderColor: "#a5d6a7",
-                color: "#2e7d55",
+                borderColor: theme.palette.runbookStatuses.active.main,
+                color: theme.palette.runbookStatuses.active.main,
                 fontSize: "12px",
                 padding: 0.7,
                 fontWeight: "bold",

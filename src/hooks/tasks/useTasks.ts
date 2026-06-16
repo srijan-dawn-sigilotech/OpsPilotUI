@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { getAllTask } from "../../services/task";
+import { getAllTask,getTaskDetailsById } from "../../services/task";
 
 export const useTasks = (runbookId: number) => {
   return useQuery({
@@ -11,3 +11,15 @@ export const useTasks = (runbookId: number) => {
     enabled: !!runbookId,
   });
 };
+
+export const useTaskDetailsById = (taskId: string | number) => {
+  return useQuery({
+    queryKey: ["task", taskId],
+    queryFn: async () => {
+      const res = await getTaskDetailsById(taskId);
+      return res.data;
+    },
+    enabled: !!taskId,
+  });
+};
+

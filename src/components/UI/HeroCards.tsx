@@ -76,7 +76,7 @@ const HeroCards = ({
                   overflow: "hidden",
                   "&::-webkit-scrollbar": { width: "4px" },
                   "&::-webkit-scrollbar-thumb": {
-                    backgroundColor: "#ccc",
+                    //backgroundColor: "black",
                     borderRadius: "10px",
                   },
                 }}

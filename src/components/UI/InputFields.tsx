@@ -29,6 +29,7 @@ import { DatePicker } from "@mui/x-date-pickers";
 import { styled } from "@mui/material/styles";
 import CloudUploadIcon from "@mui/icons-material/CloudUpload";
 import CloseIcon from "@mui/icons-material/Close";
+import theme from "../../theme/Theme";
 
 interface InputTextFieldProps {
   label: string;
@@ -248,26 +249,24 @@ export function InputText({ type = "text", onChange, ...props }: any) {
   let onChangeFinal = (e: React.ChangeEvent<HTMLInputElement>) => {
     const changeVal = e.target.value;
 
-    // Validate input based on type
     if (["numeric", "int", "tel", "alpha", "positivenumeric"].includes(type)) {
       if (
         !e.target.validity.valid &&
         changeVal !== "" &&
         (type === "positivenumeric" || changeVal !== "-")
       ) {
-        return; // Prevent invalid input
+        return; 
       }
     }
 
-    // Additional validation for postivenumeric (must be greater than 0)
     if (type === "positivenumeric") {
       const numericValue = parseFloat(changeVal);
       if (numericValue < 0) {
-        return; // Prevent values less than or equal to 0
+        return; 
       }
     }
 
-    onChange?.(e); // Call the provided onChange handler
+    onChange?.(e); 
   };
 
   return (
@@ -362,19 +361,16 @@ export function FormInputTextV2({
         sx={{
           display: "flex",
           alignItems: "center",
-          // 1. Put the border on the wrapper Box
-          border: "1px solid #ced4da",
+          border: `1px solid ${theme.palette.secondary.contrastText}`,
           borderRadius: "6px",
           width: "100%",
-          backgroundColor: isDisabled ? "#f8f9fa" : "#ffffff",
-          // 2. Add focus effect so the whole box glows when typing
+          backgroundColor: isDisabled ? `${theme.palette.secondary.light}` : `${theme.palette.primary.contrastText}`,
           "&:focus-within": {
-            borderColor: "#3b82f6",
+            borderColor: theme.palette.primary.main,
             boxShadow: "0 0 0 0.2rem #bfdbfe",
           },
         }}
       >
-        {/* <Box sx={{ display: "flex" }}> */}
           <InputText
             {...props}
             disabled={isDisabled}
@@ -383,12 +379,11 @@ export function FormInputTextV2({
             name={field.name}
             inputRef={field.ref}
             onChange={onChange}
-            // 3. Force PrimeReact to hide its internal border/shadow
             className="w-full border-none shadow-none"
             style={{
               flex: 1,
               border: "0px !important",
-              boxShadow: "none !important", // This usually kills that specific inner line
+              boxShadow: "none !important", 
               outline: "none !important",
               
             }}
@@ -401,81 +396,18 @@ export function FormInputTextV2({
                 cursor: "pointer",
                 display: "flex",
                 alignItems: "center",
-                px: 1, // Space inside the border for the icon
+                px: 1, 
                 color: "#6c757d",
-                //"&:hover": { color: "#343a40" },
+                
               }}
             >
               {props.icon}
             </Box>
           )}
         </Box>
-      {/* </Box> */}
-
-      {/* <Box
-        sx={{
-          display: "flex",
-          alignItems: "center",
-          //border: "1px solid #ccc",
-          borderRadius: 1,
-          px: 1,
-        }}
-      >
-        <InputText
-          {...props}
-          disabled={isDisabled}
-          readOnly={readonly}
-          value={field.value ?? ""}
-          name={field.name}
-          inputRef={field.ref}
-          onChange={onChange}
-        
-          style={{
-          
-            flex: 1,
-            border: "none !important",
-            outline: "none",
-          }}
-        />
-
-       
-        {props.icon && (
-          <Box
-            onClick={props.onIconClick}
-            sx={{
-              cursor: "pointer",
-              display: "flex",
-              alignItems: "center",
-              ml: 1,
-            }}
-          >
-            {props.icon}
-          </Box>
-        )}
-      </Box> */}
+      
     </FormInput>
-    // <FormInput
-    //   id={id}
-    //   name={field.name}
-    //   defaultLabel={defaultLabel}
-    //   label={label}
-    //   labelIcon={props.labelIcon}
-    //   error={invalid}
-    //   noColon={noColon}
-    //   errorMsg={errorMsg || error?.message}
-    //   required={required}
-    //   bold={bold}
-    // >
-    //   <InputText
-    //     {...props}
-    //     disabled={isDisabled}
-    //     readOnly={readonly}
-    //     value={field.value ?? ""}
-    //     name={field.name}
-    //     inputRef={field.ref}
-    //     onChange={onChange}
-    //   />
-    // </FormInput>
+    
   );
 }
 
@@ -795,7 +727,7 @@ const UploadZoneContainer = styled(Box)(({ theme }) => ({
   flexDirection: "column",
   alignItems: "center",
   justifyContent: "center",
-  backgroundColor: "#ffffff",
+  backgroundColor: theme.palette.primary.contrastText,
   border: "2px dashed #cbd5e1",
   borderRadius: Number(theme.shape.borderRadius) * 2,
   cursor: "pointer",

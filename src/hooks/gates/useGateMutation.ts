@@ -1,24 +1,12 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRunbookStore } from "../../store/runbookStore";
-import { deleteGateById, editGateById, postRunbookGate } from "../../services/gate";
+import {
+  deleteGateById,
+  editGateById,
+  postRunbookGate,
+} from "../../services/gate";
 
-interface Gates {
-  approved: boolean;
-  assignedToId: null;
-  createdAt: string;
-  createdById: number;
-  decisionMaker: string;
-  deletedAt: null;
-  gateId: number;
-  gateName: string;
-  gateStatus: string;
-  isDeleted: boolean;
-  modifiedAt: string;
-  modifiedById: null;
-  runbookId: number;
-  simStatus: string;
-  stageId: number;
-}
+
 interface CreateGatePayload {
   gateName: string;
   decisionMaker: string;

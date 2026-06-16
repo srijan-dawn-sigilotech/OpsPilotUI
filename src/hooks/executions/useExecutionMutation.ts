@@ -1,5 +1,10 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { completeGate, executionStop, startTask } from "../../services/execution";
+import {
+  completeGate,
+  executionActiveTaskByID,
+  executionStop,
+  startTask,
+} from "../../services/execution";
 
 export interface CompleteGatePayload {
   status: string;
@@ -11,14 +16,12 @@ export const useExecutionStop = () => {
   return useMutation({
     mutationFn: (taskId: number) => executionStop(taskId),
 
-    onSuccess: (_, taskId) => {
-      // 🔥 adjust keys based on your app
+    onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["tasks"] });
       queryClient.invalidateQueries({ queryKey: ["runbook"] });
     },
   });
 };
-
 
 export const useStartTask = () => {
   const queryClient = useQueryClient();
@@ -32,7 +35,6 @@ export const useStartTask = () => {
   });
 };
 
-
 export const useCompleteGate = () => {
   const queryClient = useQueryClient();
 
@@ -42,6 +44,21 @@ export const useCompleteGate = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["gates"] });
       queryClient.invalidateQueries({ queryKey: ["tasks"] });
+    },
+  });
+};
+export const useActivateTask = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (taskId: number) => executionActiveTaskByID(taskId),
+
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["tasks"] });
+      queryClient.invalidateQueries({ queryKey: ["runbook"] }); 
+    },
+    onError: (error) => {
+      console.error("Failed to activate task:", error);
     },
   });
 };

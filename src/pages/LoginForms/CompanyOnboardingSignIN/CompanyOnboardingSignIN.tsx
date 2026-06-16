@@ -19,6 +19,7 @@ import NotificationAppSnackbar from "../../../components/UI/NotificationAppSnack
 import { companyRegister } from "../../../services/login";
 import axios from "axios";
 import { ROUTES } from "../../../routes/Routes";
+import theme from "../../../theme/Theme";
 
 
 
@@ -44,7 +45,7 @@ export default function CompanyOnboardingSignIn() {
   ) => {
     e.preventDefault();
     try {
-      const company = await companyRegister({
+       await companyRegister({
         companyName: companyDetails.cName,
         adminEmail: companyDetails.cEmail,
         adminPassword: companyDetails.cPass,
@@ -76,7 +77,7 @@ export default function CompanyOnboardingSignIn() {
       justifyContent="center"
       alignItems="center"
       height="100vh"
-      bgcolor="#f5f5f5"
+      sx={{backgroundColor:theme.palette.primary.contrastText}}
     >
       <Paper elevation={6} sx={{ width: 400, p: 4, borderRadius: 3 }}>
         <Typography variant="h5" fontWeight={600} textAlign="center" mb={3}>

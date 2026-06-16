@@ -14,7 +14,7 @@ interface ExecutionStore {
   setExecutionSnack: (message: string, isSuccess: boolean) => void;
   closeExecutionSnack: () => void;
 }
-export const useExecutionStore = create<ExecutionStore>((set, get) => ({
+export const useExecutionStore = create<ExecutionStore>((set, _get) => ({
   executionSnack: { open: false, message: "", isSuccess: true },
 
   setExecutionSnack: (message: string, isSuccess: boolean) =>

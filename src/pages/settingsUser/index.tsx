@@ -5,9 +5,11 @@ import SettingsHeader from "../../components/SettingsComponent/SettingsHeader";
 import SettingsMobileViewSideMenu from "../../components/SettingsComponent/SettingsMobileViewSideMenu";
 const SettingsLayout = () => {
   return (
-    <Box sx={{ height: "90vh", backgroundColor: "white" }}>
+    <Box sx={{ height: "90vh", backgroundColor: "transparent" }}>
       <SettingsHeader />
-      <Box><SettingsMobileViewSideMenu/></Box>
+      <Box>
+        <SettingsMobileViewSideMenu />
+      </Box>
       <Box sx={{ display: "flex", height: "90vh" }}>
         <SettingsSideMenu />
         <Box
@@ -17,12 +19,22 @@ const SettingsLayout = () => {
             px: 3,
             py: 3,
             width: "100%",
-            height: "100%",
-            backgroundColor: "white",
-            overflow: "auto",
+            height: "100vh",
+           // maxHeight: "200%",
+            backgroundColor: "transparent",
+            overflow: "hidden"
           }}
         >
-          <Outlet />
+          <Box
+            sx={{
+              backgroundColor: "white",
+              p: { xs: 2, sm: 3, md: 4, lg:0 },
+              overflow:"auto",
+              width:'auto'
+            }}
+          >
+            <Outlet />
+          </Box>
         </Box>
       </Box>
     </Box>
@@ -30,4 +42,3 @@ const SettingsLayout = () => {
 };
 
 export default SettingsLayout;
-

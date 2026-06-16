@@ -7,6 +7,8 @@ import CommonFormModal from "../../../components/UI/CommonFormModal";
 import { useState } from "react";
 import { RunbookStatus } from "../../../components/UI/runbookDataCards/RunbookStatus";
 import { RUNBOOK_STATUS } from "../../../constants/constants";
+import { useActivateTask } from "../../../hooks/executions/useExecutionMutation";
+import theme from "../../../theme/Theme";
 
 type FeedbackItem = {
   question: string;
@@ -23,13 +25,13 @@ export const RunbookTask = ({
   isGate,
 }: any) => {
   const { users } = useRunbookStore();
- 
+
   const getDisplayName = () => {
     if (isGate) {
-      const user = users.find((u:any) => u.userId === gate?.assignedToId);
+      const user = users.find((u: any) => u.userId === gate?.assignedToId);
       return gate?.assignedToId ? user?.username : gate?.decisionMaker;
     } else {
-      const user = users.find((u:any) => u.userId === task?.assignedToId);
+      const user = users.find((u: any) => u.userId === task?.assignedToId);
       return task?.assignedToId ? user?.username : task?.department;
     }
   };
@@ -43,7 +45,17 @@ export const RunbookTask = ({
       };
     });
   const [openModel, setOpenModel] = useState(false);
- 
+  const [executionActiveModal, setExecutionActiveModal] = useState(false);
+  const { mutateAsync: activateTask, isPending: isActivating } =
+    useActivateTask();
+
+  const handleExecutionActive = () => {
+    activateTask(task.taskId, {
+      onSuccess: () => {
+        setExecutionActiveModal(false);
+      },
+    });
+  };
 
   return (
     <Box
@@ -52,12 +64,9 @@ export const RunbookTask = ({
         alignItems: "center",
         pr: 2,
         pl: 2,
-        //borderBottom: "1px solid #f0f0f0",
         backgroundColor: "white",
-        //borderRadius:"20px",
-        border: `1px solid #e7e9e7`,
-        //isLast ? "none" : "1px solid #f0f0f0",
-        "&:hover": { backgroundColor: "#fcfcfc" },
+        border: `1px solid ${theme.palette.secondary.contrastText}`,
+        "&:hover": { backgroundColor: theme.palette.secondary.light },
         cursor: "pointer",
       }}
     >
@@ -67,7 +76,7 @@ export const RunbookTask = ({
         direction="row"
         spacing={1}
         alignItems="center"
-        sx={{ width: 60, color: "#bfbfbf" }}
+        sx={{ width: 60, color: theme.palette.secondary.main }}
       >
         <DragIndicatorIcon sx={{ fontSize: 18, cursor: "grab" }} />
         <Typography variant="body2">{index + 1}</Typography>
@@ -82,13 +91,22 @@ export const RunbookTask = ({
         <Box sx={{ flexGrow: 1, border: 0 }}>
           <Typography
             variant="body2"
-            sx={{ fontWeight: 600, color: isGate ? "#3B82F6" : "#262626" }}
+            sx={{
+              fontWeight: 600,
+              color: isGate
+                ? theme.palette.primary.main
+                : theme.palette.secondary.dark,
+            }}
           >
             {isGate ? `Go/No-Go: ${gate?.gateName}` : task?.taskName}
           </Typography>
           <Stack direction="row" spacing={2} sx={{ mt: 0.5 }}>
             <Box
-              sx={{ display: "flex", alignItems: "center", color: "#1890ff" }}
+              sx={{
+                display: "flex",
+                alignItems: "center",
+                color: theme.palette.primary.main,
+              }}
             >
               <PersonOutlineIcon
                 sx={{
@@ -101,7 +119,11 @@ export const RunbookTask = ({
             </Box>
             {!isGate ? (
               <Box
-                sx={{ display: "flex", alignItems: "center", color: "#8c8c8c" }}
+                sx={{
+                  display: "flex",
+                  alignItems: "center",
+                  color: theme.palette.secondary.main,
+                }}
               >
                 <AccessTimeIcon
                   sx={{
@@ -110,18 +132,25 @@ export const RunbookTask = ({
                     mr: 0.5,
                   }}
                 />
-                <Typography variant="caption">{task?.estimatedDuration} min </Typography>
+                <Typography variant="caption">
+                  {task?.estimatedDuration} min{" "}
+                </Typography>
               </Box>
             ) : null}
             {runbookStatus === "COMPLETED" ? (
-            <Box
-              sx={{ display: "flex", alignItems: "center", color: "#8c8c8c" }}
-            >
+              <Box
+                sx={{
+                  display: "flex",
+                  alignItems: "center",
+                  color: theme.palette.secondary.main,
+                }}
+              >
                 <Typography variant="caption">
                   {task?.dependency?.dependencyName}
                 </Typography>
                 <Typography variant="caption"></Typography>
-            </Box>):null}
+              </Box>
+            ) : null}
           </Stack>
         </Box>
       </Box>
@@ -139,7 +168,6 @@ export const RunbookTask = ({
                 borderRadius: "12px",
                 textTransform: "none",
                 px: 1.2,
-                // ...statusChipSx(simStatus),
               }}
             >
               <RunbookStatus status={simStatus} />
@@ -148,10 +176,21 @@ export const RunbookTask = ({
         </>
       ) : null}
       {taskstatus && runbookStatus === RUNBOOK_STATUS.ACTIVE ? (
-        <RunbookStatus status={taskstatus} />
+        <Button
+          onClick={() => setExecutionActiveModal(true)}
+          size="small"
+          sx={{
+            height: 22,
+            minWidth: "auto",
+            fontSize: "0.72rem",
+            borderRadius: "12px",
+            textTransform: "none",
+            px: 1.2,
+          }}
+        >
+          <RunbookStatus status={taskstatus} />
+        </Button>
       ) : null}
-
-   
 
       <CommonFormModal
         open={openModel}
@@ -172,13 +211,13 @@ export const RunbookTask = ({
               key={i}
               sx={{
                 fontSize: "15px",
-                color: "#333",
+                color: theme.palette.secondary.main,
                 lineHeight: 1.5,
                 display: "block",
                 marginBottom: "8px",
               }}
             >
-              <Box component="span" sx={{ fontWeight: 700, color: "#434343" }}>
+              <Box component="span" sx={{ fontWeight: 700, color: theme.palette.secondary.main }}>
                 {item.question}
               </Box>
 
@@ -186,7 +225,7 @@ export const RunbookTask = ({
                 component="span"
                 sx={{
                   fontWeight: 700,
-                  color: item.answer?.includes("NO") ? "red" : "#2e7d32",
+                  color: item.answer?.includes("NO") ? "red" : theme.palette.runbookStatuses.active.main,
                 }}
               >
                 {item.answer && ` — ${item.answer}`}
@@ -194,30 +233,20 @@ export const RunbookTask = ({
             </Typography>
           ))}
         </Box>{" "}
-        {/* <Box sx={{ pt: 1 }}>
-          {task?.simFeedback?.split('\n').map((line: any, i: any) => {
-            const parts = line.split(' — ');
-            const question = parts[0];
-            const answer = parts.slice(1).join(' — ');
-            const colorAnswer = answer.includes("NO") ? "red" : "#2e7d32";
-            return (
-              <Typography key={i} sx={{
-                fontSize: '15px',
-                color: '#333',
-                lineHeight: 1.5,
-                display: 'block',
-                marginBottom: '8px'
-              }}>
-                <Box component="span" sx={{ fontWeight: 700, color: '#434343' }}>
-                  {question}
-                </Box>
-                <Box component="span" sx={{ fontWeight: 700, color: colorAnswer }}>
-                  {answer && ` — ${answer}`}
-                </Box>
-              </Typography>
-            );
-          })}
-        </Box> */}
+      </CommonFormModal>
+
+      <CommonFormModal
+        open={executionActiveModal}
+        title="Start Execution"
+        onClose={() => {
+          setExecutionActiveModal(false);
+        }}
+        onSubmit={() => handleExecutionActive()}
+        width={450}
+        okText={isActivating ? "Starting..." : "Done"}
+        cancelText=""
+      >
+        <Box>Do you want to start the execution from this step ?</Box>
       </CommonFormModal>
     </Box>
   );

@@ -17,6 +17,7 @@ import { useTasks } from "../../hooks/tasks/useTasks";
 import { useGates } from "../../hooks/gates/useGates";
 import { useStages } from "../../hooks/stages/useStages";
 import { RunbookAIChat } from "./RunbookAIChatbot";
+import theme from "../../theme/Theme";
 
 export const RunbookDetails = () => {
   const [data, setData] = useState<any>(null);
@@ -121,7 +122,7 @@ export const RunbookDetails = () => {
     <>
       <Box
         sx={{
-          p: 2,
+          p: {xs:0,md:2,lg:2},
           height: "100%",
           maxHeight: "90vh", // tweak if needed
           overflowY: "auto",
@@ -147,7 +148,7 @@ export const RunbookDetails = () => {
           <Box sx={{ px: 2, pt: 2 }}>
             <Typography
               variant="body2"
-              sx={{ mb: 1, fontWeight: 600, color: "#262626" }}
+              sx={{ mb: 1, fontWeight: 600, color: theme.palette.grey[900] }}
             >
               Simulation Readiness :{" "}
               <Box component="span" sx={{ display: "inline-flex", ml: 1 }}>
@@ -187,7 +188,7 @@ export const RunbookDetails = () => {
           openSnackbar={snack.open}
           onClose={closeSnack}
           messageSnackBar={snack.message}
-          backgroundcolor={snack.isSuccess ? "#2e7d32" : "#d32f2f"}
+          backgroundcolor={snack.isSuccess ? theme.palette.runbookStatuses.approve.bg : theme.palette.runbookStatuses.reject.bg}
           icon={snack.isSuccess ? CheckCircleOutlineIcon : CancelIcon}
         />
       </Box>

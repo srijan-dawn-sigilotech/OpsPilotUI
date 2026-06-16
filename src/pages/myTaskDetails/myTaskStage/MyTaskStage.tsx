@@ -8,6 +8,7 @@ import {
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import { MyTaskStep } from "../myTaskStep/MyTaskStep";
 import { useLocation, useNavigate } from "react-router-dom";
+import theme from "../../../theme/Theme";
 
 type MyTaskStageProp = {
   stageData: {
@@ -44,7 +45,8 @@ export const MyTaskStage = ({
         defaultExpanded
         elevation={0}
         sx={{
-          border: "1px solid #e0e0e0",
+          border: "1px solid",
+          borderColor:theme.palette.secondary.contrastText,
           borderRadius: "8px !important",
           "&:before": { display: "none" },
         }}
@@ -53,8 +55,9 @@ export const MyTaskStage = ({
         <AccordionSummary
           expandIcon={<ExpandMoreIcon sx={{ fontSize: 20 }} />}
           sx={{
-            backgroundColor: "#fafafa",
-            borderBottom: "1px solid #e0e0e0",
+            backgroundColor: theme.palette.secondary.light,
+            borderBottom: "1px solid ",
+            borderColor:theme.palette.secondary.contrastText,
             "& .MuiAccordionSummary-content": {
               alignItems: "center",
               justifyContent: "space-between",
@@ -70,7 +73,7 @@ export const MyTaskStage = ({
               {stageData.title}
             </Typography>
 
-            <Typography variant="caption" sx={{ ml: 1, color: "#8c8c8c" }}>
+            <Typography variant="caption" sx={{ ml: 1, color:theme.palette.secondary.main, }}>
               {totalItems} steps
             </Typography>
           </Box>

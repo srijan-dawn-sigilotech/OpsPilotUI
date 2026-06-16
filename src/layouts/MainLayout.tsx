@@ -42,7 +42,7 @@ const MainLayout = () => {
         <Navbar />
         <div className="w-full ">
           <Header onOpenDrawer={() => setDrawerOpen(!drawerOpen)} />
-          <main className="flex-1  px-1 py-5 w-full h-full bg-[#f5f5f5]">
+          <main className="flex-1  px-1 py-5 w-full h-full bg-[#f5f5f5]" >
             <Outlet />
           </main>
         </div>

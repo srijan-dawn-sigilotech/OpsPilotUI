@@ -26,9 +26,6 @@ import { Grid } from "@mui/material";
 import { RunbookStatus } from "../../../components/UI/runbookDataCards/RunbookStatus";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import BlockIcon from "@mui/icons-material/Block";
-import SkipNextIcon from "@mui/icons-material/SkipNext"; // Or use FastForward
-import ErrorIcon from "@mui/icons-material/Error";
-import { useExecutionStore } from "../../../store/executionStore";
 import { useRunbookStore } from "../../../store/runbookStore";
 import { PdfViewerModal } from "../../../components/UI/PdfViewerModal";
 import { useAuthStore } from "../../../store/AuthStore";
@@ -36,7 +33,8 @@ import { completeTask } from "../../../services/execution";
 import { syncUserNotification } from "../../../services/notification";
 import { useStartTask } from "../../../hooks/executions/useExecutionMutation";
 import { RUNBOOK_STATUS } from "../../../constants/constants";
-import type { User } from "../../userOnbording";
+import BlockFeedbackForm from "./BlockFeedbackForm";
+import theme from "../../../theme/Theme";
 //import { useUsers } from "../../../hooks/users/useUsers";
 
 type Runbook = {
@@ -55,40 +53,26 @@ type Runbook = {
   }>;
 };
 
-
 const BUTTON_CONFIG = [
   {
     label: "Done",
-    color: "#01a27d",
+    color: theme.palette.runbookStatuses.approve.main,
     icon: <CheckCircleIcon />,
     action: "READY",
     disabled: false,
   },
   {
     label: "Blocked",
-    color: "#e65100",
+    color: theme.palette.runbookStatuses.upcoming.main,
     icon: <BlockIcon />,
     action: "BLOCKED",
-    disabled: true,
-  },
-  {
-    label: "Skip",
-    color: "#4a148c",
-    icon: <SkipNextIcon />,
-    action: "SKIPPED",
-    disabled: true,
-  },
-  {
-    label: "Failed",
-    color: "#d32f2f",
-    icon: <ErrorIcon />,
-    action: "FAILED",
-    disabled: true,
-  },
+    disabled: false,
+  }
 ];
 
 export const MyTaskStepDetails = () => {
   const { id, taskId } = useParams<{ id: string; taskId: string }>();
+  const [blockedFormOpen, setBlockedFormOpen] = useState(false);
   const [searchParams] = useSearchParams();
   const isSimulation = searchParams.get("simulate") === "true";
   const [pdfViewerModalOpen, setPdfViewerModalOpen] = useState(false);
@@ -96,35 +80,30 @@ export const MyTaskStepDetails = () => {
   const token = useAuthStore((state) => state.token);
   const { mutateAsync: startTask } = useStartTask();
   const queryClient = useQueryClient();
-  
+
   const navigate = useNavigate();
   const [runbookData, setRunbookData] = useState<Runbook | null>(null);
   const [task, setTask] = useState<any | null>(null);
   const [simTask, setSimTask] = useState<any | null>(null);
-  
+  const [loading, setLoading] = useState(false)
   const { fetchUsers, users } = useRunbookStore();
-  const { control, getValues } = useForm({
-    
-  });
-
+  const { control, getValues } = useForm({});
 
   const handleCompleteTask = async (label: any) => {
     if (!taskId) return;
 
     try {
       const formData = new FormData();
-
-      // 🔹 Basic fields
+      setLoading(true);
       formData.append("taskStatus", label);
       formData.append("taskId", String(taskId));
       formData.append("feedbackOutput", getValues("feedback") || "");
 
-      // 🔹 Files (VERY IMPORTANT)
       const files = getValues("attachments");
 
       if (files?.length) {
         Array.from(files).forEach((file: any) => {
-          formData.append("files", file); // 👈 key depends on backend (files / attachmentOutput)
+          formData.append("files", file);
         });
       }
 
@@ -138,7 +117,15 @@ export const MyTaskStepDetails = () => {
     } catch (error) {
       console.error(error);
     }
+    finally{
+      setLoading(false)
+    }
   };
+
+  const handleBlockTask = async () =>{
+    setBlockedFormOpen(true)
+  }
+
   useEffect(() => {
     fetchUsers();
   }, []);
@@ -342,11 +329,11 @@ export const MyTaskStepDetails = () => {
                       startIcon={<CheckCircleIcon />}
                       onClick={() => handleStartTask()} // Move to READY
                       sx={{
-                        borderColor: "#12b528ad",
-                        bgcolor: "#12b528ad",
+                        borderColor: theme.palette.runbookStatuses.active.main,
+                        bgcolor: theme.palette.runbookStatuses.active.main,
                         color: "white",
                         boxShadow: "none",
-                        "&:hover": { bgcolor: "#12b528f5", color: "white" },
+                        "&:hover": { bgcolor: theme.palette.runbookStatuses.approve.main, color: "white" },
                       }}
                       label={
                         <Box
@@ -451,7 +438,8 @@ export const MyTaskStepDetails = () => {
                               display: "flex",
                               justifyContent: "space-between",
                               alignItems: "center",
-                              border: "1px solid #eee",
+                              border: "1px solid ",
+                              borderColor:theme.palette.secondary.contrastText,
                               p: 1,
                               borderRadius: 1,
                               mt: 1,
@@ -493,7 +481,8 @@ export const MyTaskStepDetails = () => {
                               display: "flex",
                               justifyContent: "space-between",
                               alignItems: "center",
-                              border: "1px solid #eee",
+                              border: "1px solid ",
+                              borderColor:theme.palette.secondary.contrastText,
                               p: 1,
                               borderRadius: 1,
                               mt: 1,
@@ -540,7 +529,8 @@ export const MyTaskStepDetails = () => {
                                 display: "flex",
                                 justifyContent: "space-between",
                                 alignItems: "center",
-                                border: "1px solid #eee",
+                                border: "1px solid ",
+                                borderColor:theme.palette.secondary.contrastText,
                                 p: 1,
                                 borderRadius: 1,
                                 mt: 1,
@@ -594,7 +584,6 @@ export const MyTaskStepDetails = () => {
                       isMyTaskView={true}
                       //runbookStatus={runbookStatus}
                     />
-
                   </Grid>
 
                   <Grid
@@ -638,39 +627,46 @@ export const MyTaskStepDetails = () => {
                   gap: 2,
                 }}
               >
-                {BUTTON_CONFIG.map(({ label, color, icon, disabled }) => (
-                  <Tooltip key={label} title={label} placement="bottom">
-                    <FormButtonV2
-                      variant="outlined"
-                      startIcon={icon}
-                      disabled={disabled}
-                      onClick={() => handleCompleteTask(label)}
-                      sx={{
-                        borderColor: color,
-                        color: color,
-                        boxShadow: "none",
-                        // Ensure button takes full width in mobile column view
-                        width: { xs: "100%", md: "auto" },
-                        justifyContent: "flex-start", // Keeps text/icon aligned left in mobile
-                        fontWeight: label === "Blocked" ? "bold" : "normal",
-                        "&:hover": {
-                          bgcolor: color,
-                          color: "white",
+                {BUTTON_CONFIG.map(
+                  ({ label, color, icon, disabled }) => (
+                    <Tooltip key={label} title={label} placement="bottom">
+                      <FormButtonV2
+                        variant="outlined"
+                        startIcon={icon}
+                        disabled={disabled}
+                        onClick={() => {
+                          if (label === "Blocked") {
+                            handleBlockTask();
+                          } else {
+                            handleCompleteTask(label);
+                          }
+                        }}
+                        sx={{
                           borderColor: color,
-                        },
-                      }}
-                      label={
-                        <Box
-                          component="span"
-                          // Ensure label is visible in mobile but follows your lg logic
-                          sx={{ display: { xs: "inline", lg: "inline" } }}
-                        >
-                          {label}
-                        </Box>
-                      }
-                    />
-                  </Tooltip>
-                ))}
+                          color: color,
+                          boxShadow: "none",
+                          // Ensure button takes full width in mobile column view
+                          width: { xs: "100%", md: "auto" },
+                          justifyContent: "flex-start", // Keeps text/icon aligned left in mobile
+                          fontWeight: label === "Blocked" ? "bold" : "normal",
+                          "&:hover": {
+                            bgcolor: color,
+                            color: "white",
+                            borderColor: color,
+                          },
+                        }}
+                        label={
+                          <Box
+                            component="span"
+                            sx={{ display: { xs: "inline", lg: "inline" } }}
+                          >
+                            {loading?"...Saving" : label}
+                          </Box>
+                        }
+                      />
+                    </Tooltip>
+                  ),
+                )}
               </Box>
             </Paper>
           )}
@@ -680,8 +676,10 @@ export const MyTaskStepDetails = () => {
             fileUrl={pdfFileLink}
             token={token ?? undefined}
           />
+         
         </Box>
       </Box>
+       <BlockFeedbackForm open={blockedFormOpen} task={task} onRefresh={fetchTask} onClose={()=>setBlockedFormOpen(false)} loading={loading} setLoading={setLoading}/>
     </>
   );
 };

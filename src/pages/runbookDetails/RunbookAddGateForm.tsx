@@ -13,6 +13,7 @@ import { useCreateGate, useDeleteGate, useUpdateGate } from "../../hooks/gates/u
 import { RUNBOOK_STATUS } from "../../constants/constants";
 import { useGates } from "../../hooks/gates/useGates";
 import { useParams } from "react-router-dom";
+import theme from "../../theme/Theme";
 
 
 type RunbookAddGateFormProp = {
@@ -202,8 +203,8 @@ export default function RunbookAddGateForm({
               onClick={()=>setIsDeleteModalOpen(true)}
               sx={{
                 textTransform: "none",
-                borderColor: "#ffcccb",
-                color: "#d32f2f",
+                borderColor: theme.palette.runbookStatuses.reject.bg,
+                color: theme.palette.runbookStatuses.reject.main,
                 p:0.5,
               }}
             >

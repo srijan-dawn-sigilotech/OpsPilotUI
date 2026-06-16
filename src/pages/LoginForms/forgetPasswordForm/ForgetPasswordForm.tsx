@@ -14,6 +14,7 @@ import CancelIcon from "@mui/icons-material/Cancel";
 import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
 import { ROUTES } from '../../../routes/Routes';
+import theme from '../../../theme/Theme';
 
 export default function ForgotPassword() {
   const navigate=useNavigate();
@@ -60,7 +61,7 @@ export default function ForgotPassword() {
         justifyContent: 'center',
         alignItems: 'center',
         minHeight: '100vh',
-        bgcolor: '#f5f7fa',
+        bgcolor: theme.palette.secondary.light,
         p: 2,
       }}
     >
@@ -73,14 +74,14 @@ export default function ForgotPassword() {
           maxWidth: 440,
           p: 4,
           borderRadius: 3,
-          border: '1px solid #eef2f6',
+          border: `1px solid ${theme.palette.grey[200]} `,
         }}
       >
         <Typography variant="h5" sx={{ fontWeight: 800, mb: 1.5 }}>
           Forgot Password
         </Typography>
 
-        <Typography variant="body2" sx={{ color: '#666', mb: 3 }}>
+        <Typography variant="body2" sx={{ color: theme.palette.secondary.main, mb: 3 }}>
           Enter your account email and we will send you a reset link.
         </Typography>
 
@@ -108,8 +109,8 @@ export default function ForgotPassword() {
             py: 1.5,
             borderRadius: 2,
             textTransform: 'none',
-            bgcolor: '#1a73e8',
-            '&:hover': { bgcolor: '#155cb4' },
+            bgcolor: theme.palette.primary.main,
+            '&:hover': { bgcolor: theme.palette.primary.dark },
           }}
         >
           Send reset link

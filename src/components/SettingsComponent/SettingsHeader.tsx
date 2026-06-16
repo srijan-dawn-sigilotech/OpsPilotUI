@@ -1,4 +1,5 @@
 import { Box, Typography } from "@mui/material"
+import theme from "../../theme/Theme"
 
 const SettingsHeader = () => {
   return (
@@ -6,7 +7,7 @@ const SettingsHeader = () => {
           sx={{
             width: "100%",
             p: 4,
-            borderBottom: "1px solid #e5e7eb",
+            borderBottom: `1px solid ${theme.palette.secondary.contrastText}` ,
           }}
         >
           <Typography
@@ -14,7 +15,7 @@ const SettingsHeader = () => {
             sx={{
               fontWeight: 600,
               fontSize: "1.5rem",
-              color: "#111827",
+              color: "black",
               mb: 0.5,
             }}
           >
@@ -24,7 +25,7 @@ const SettingsHeader = () => {
           <Typography
             variant="body2"
             sx={{
-              color: "#6b7280",
+              color: theme.palette.secondary.main,
               fontSize: "0.875rem",
             }}
           >
