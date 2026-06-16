@@ -1,10 +1,24 @@
 import { useEffect, useState, useRef } from "react";
-import { Box, Button, Chip, Fab, TextField, Typography, useMediaQuery, useTheme } from "@mui/material";
+import {
+  Box,
+  Button,
+  Chip,
+  Fab,
+  TextField,
+  Typography,
+  useMediaQuery,
+  useTheme,
+} from "@mui/material";
 import { useForm } from "react-hook-form";
 import AddIcon from "@mui/icons-material/Add";
 import CreateRunbook from "./CreateRunbookForm";
 import dayjs, { Dayjs } from "dayjs";
-import { createRunbook, getAllRunbooks, getRunbookTemplates, useRunbookTemplate } from "../../services/runbook";
+import {
+  createRunbook,
+  getAllRunbooks,
+  getRunbookTemplates,
+  useRunbookTemplate,
+} from "../../services/runbook";
 import RunbookDataCard from "../../components/UI/runbookDataCards";
 import { RUNBOOK_STATUS } from "../../constants/constants";
 import RunbookStatusFilter from "./RunbookStatusFilter";
@@ -19,6 +33,7 @@ import ViewQuiltIcon from "@mui/icons-material/ViewQuilt";
 import { useRunbookStore } from "../../store/runbookStore";
 import AutoAwesomeIcon from "@mui/icons-material/AutoAwesome";
 import { getAIResponse } from "../../services/AI-chatbot";
+import theme from "../../theme/Theme";
 
 type RunbookFormValues = {
   runbookName: string;
@@ -40,11 +55,15 @@ interface Runbook {
 }
 
 const MyRunbook = () => {
-  const { control, handleSubmit, reset, formState: { isSubmitting }
+  const {
+    control,
+    handleSubmit,
+    reset,
+    formState: { isSubmitting },
   } = useForm<RunbookFormValues>({ defaultValues });
   const [openAIModal, setOpenAIModal] = useState(false);
   const [aiPrompt, setAIPrompt] = useState("");
-  const [aiResponse, setAIResponse] = useState("");
+  const [_aiResponse, setAIResponse] = useState("");
   const [isGeneratingRunbook, setIsGeneratingRunbook] = useState(false);
   const [loadingMessageIndex, setLoadingMessageIndex] = useState(0);
   const loadingMessages = [
@@ -63,12 +82,18 @@ const MyRunbook = () => {
   const [openCreateManualModal, setOpenCreateManualModal] = useState(false);
   const [openTemplateModal, setOpenTemplateModal] = useState(false);
   const [statusFilterRefreshToken, setStatusFilterRefreshToken] = useState(0);
-  const [snack, setSnack] = useState({ open: false, message: "", isSuccess: true });
+  const [snack, setSnack] = useState({
+    open: false,
+    message: "",
+    isSuccess: true,
+  });
   const runbookFetchIdRef = useRef(0);
   const isMobile = useMediaQuery(useTheme().breakpoints.down("sm"));
   const handleClose = () => setSnack((prev) => ({ ...prev, open: false }));
   const [confirmOpen, setConfirmOpen] = useState(false);
-  const [pendingTemplateId, setPendingTemplateId] = useState<number | null>(null);
+  const [pendingTemplateId, setPendingTemplateId] = useState<number | null>(
+    null,
+  );
   const { selectedFilterStatus, setSelectedFilterStatus } = useRunbookStore();
 
   const onCreateRunbook = async (data: RunbookFormValues) => {
@@ -157,7 +182,7 @@ const MyRunbook = () => {
 
   const handleGetCompleteTemplate = async () => {
     try {
-      const res = await getRunbookTemplates()
+      const res = await getRunbookTemplates();
       setCompleteRunbook(res.data);
     } catch (error) {
       console.error(error);
@@ -170,40 +195,40 @@ const MyRunbook = () => {
         open: true,
         message: "Please enter a prompt to generate a runbook.",
         isSuccess: false,
-      })
+      });
       return;
-
-    } try {
+    }
+    try {
       setIsGeneratingRunbook(true);
-      const res = await getAIResponse("Create a Professional Runbook based on the Following Prompt: " + aiPrompt);
+      const res = await getAIResponse(
+        "Create a Professional Runbook based on the Following Prompt: " +
+          aiPrompt,
+      );
       setAIResponse(res.data);
       setSnack({
         open: true,
         message: "Runbook Generated Successfully Using AI",
         isSuccess: true,
-      })
+      });
       setOpenAIModal(false);
       setOpenModal(false);
-
     } catch (error) {
       console.error("Failed to Generate Runbook Using AI:", error);
       setSnack({
         open: true,
         message: "Failed to Generate Runbook Using AI:",
         isSuccess: false,
-      })
+      });
     } finally {
       setIsGeneratingRunbook(false);
     }
-  }
+  };
 
   useEffect(() => {
     if (!isGeneratingRunbook) return;
 
     const interval = setInterval(() => {
-      setLoadingMessageIndex(
-        (prev) => (prev + 1) % loadingMessages.length
-      );
+      setLoadingMessageIndex((prev) => (prev + 1) % loadingMessages.length);
     }, 1800);
 
     return () => clearInterval(interval);
@@ -280,7 +305,7 @@ const MyRunbook = () => {
                 textTransform: "none",
                 borderRadius: "10px",
                 "&:hover": {
-                  backgroundColor: "#cee1e3cc",
+                  backgroundColor: theme.palette.secondary.light,
                   boxShadow: "0px 4px 10px rgba(0,0,0,0.05)",
                 },
               }}
@@ -291,8 +316,8 @@ const MyRunbook = () => {
             >
               <HeroCards
                 icon={EditNoteIcon}
-                bgColorIcon="#FEF9C2"
-                colorIcon="#954535"
+                bgColorIcon={theme.palette.runbookStatuses.upcoming.bg}
+                colorIcon={theme.palette.runbookStatuses.upcoming.main}
                 title="Create Manually"
                 iconPosition="top"
                 iconSize="50px"
@@ -304,7 +329,7 @@ const MyRunbook = () => {
                 textTransform: "none",
                 borderRadius: "10px",
                 "&:hover": {
-                  backgroundColor: "#cee1e3cc",
+                  backgroundColor: theme.palette.secondary.light,
                   boxShadow: "0px 4px 10px rgba(0,0,0,0.05)",
                 },
               }}
@@ -316,8 +341,8 @@ const MyRunbook = () => {
             >
               <HeroCards
                 icon={ViewQuiltIcon}
-                bgColorIcon="#F2F4F7"
-                colorIcon="#acc7dd"
+                bgColorIcon={theme.palette.runbookStatuses.ready.bg}
+                colorIcon={theme.palette.primary.light}
                 title="Create Using Template"
                 iconPosition="top"
                 iconSize="50px"
@@ -332,7 +357,7 @@ const MyRunbook = () => {
                 width: "50%",
                 justifySelf: "center",
                 "&:hover": {
-                  backgroundColor: "#cee1e3cc",
+                  backgroundColor: theme.palette.secondary.light,
                   boxShadow: "0px 4px 10px rgba(0,0,0,0.05)",
                 },
               }}
@@ -343,8 +368,8 @@ const MyRunbook = () => {
             >
               <HeroCards
                 icon={AutoAwesomeIcon}
-                bgColorIcon="#E0F2F1"
-                colorIcon="#6366F1"
+                bgColorIcon={theme.palette.runbookStatuses.aiTextColor.bg}
+                colorIcon={theme.palette.runbookStatuses.aiTextColor.main}
                 title="Create Using AI"
                 iconPosition="top"
                 iconSize="50px"
@@ -406,7 +431,7 @@ const MyRunbook = () => {
                       textTransform: "none",
                       borderRadius: "10px",
                       "&:hover": {
-                        backgroundColor: "#cee1e3cc",
+                        backgroundColor: theme.palette.secondary.light,
                         boxShadow: "0px 4px 10px rgba(0,0,0,0.05)",
                       },
                     }}
@@ -418,8 +443,8 @@ const MyRunbook = () => {
                   >
                     <HeroCards
                       icon={ViewQuiltIcon}
-                      bgColorIcon="#F2F4F7"
-                      colorIcon="#57a0db"
+                      bgColorIcon={theme.palette.runbookStatuses.ready.bg}
+                      colorIcon={theme.palette.primary.light}
                       title={item.runbookName}
                       description={item.runbookDescription}
                       height="180px"
@@ -457,14 +482,8 @@ const MyRunbook = () => {
             setOpenAIModal(false);
             setOpenModal(true);
           }}
-          okText={
-            isGeneratingRunbook
-              ? undefined : "Generate"
-          }
-          cancelText={
-            isGeneratingRunbook
-              ? undefined : "Back"
-          }
+          okText={isGeneratingRunbook ? undefined : "Generate"}
+          cancelText={isGeneratingRunbook ? undefined : "Back"}
           onSubmit={handleGenerateRunbookUsingAI}
           width={{ xs: "95vw", md: "60vw", lg: "50vw" }}
         >
@@ -485,8 +504,10 @@ const MyRunbook = () => {
                   width: 90,
                   height: 90,
                   borderRadius: "50%",
-                  background:
-                    "linear-gradient(135deg, #6366F1, #8B5CF6)",
+                  background: `linear-gradient(135deg, 
+                    ${theme.palette.runbookStatuses.aiTheme.main}, 
+                    ${theme.palette.runbookStatuses.aiTheme.bg}
+                  )`,
                   position: "relative",
                   animation: "aiPulse 2s ease-in-out infinite",
 
@@ -495,7 +516,7 @@ const MyRunbook = () => {
                     position: "absolute",
                     inset: -10,
                     borderRadius: "50%",
-                    border: "2px solid #8B5CF6",
+                    border: `2px solid ${theme.palette.runbookStatuses.aiTheme.bg}`,
                     animation: "aiRing 2s linear infinite",
                   },
 
@@ -504,7 +525,7 @@ const MyRunbook = () => {
                     position: "absolute",
                     inset: -22,
                     borderRadius: "50%",
-                    border: "2px solid #6366F1",
+                    border:`2px solid ${theme.palette.runbookStatuses.aiTheme.main}`,
                     animation: "aiRing 2s linear infinite",
                     animationDelay: "1s",
                   },
@@ -531,10 +552,7 @@ const MyRunbook = () => {
                 }}
               />
 
-              <Typography
-                variant="h6"
-                fontWeight={700}
-              >
+              <Typography variant="h6" fontWeight={700}>
                 Creating Runbook
               </Typography>
 
@@ -566,7 +584,7 @@ const MyRunbook = () => {
                   width: "70%",
                   height: 6,
                   borderRadius: 10,
-                  backgroundColor: "#E5E7EB",
+                  backgroundColor: theme.palette.grey[200],
                   overflow: "hidden",
                   position: "relative",
                 }}
@@ -577,8 +595,10 @@ const MyRunbook = () => {
                     height: "100%",
                     width: "35%",
                     borderRadius: 10,
-                    background:
-                      "linear-gradient(90deg, #6366F1, #8B5CF6)",
+                    background:`linear-gradient(90deg, 
+                      ${theme.palette.runbookStatuses.aiTheme.main}, 
+                      ${theme.palette.runbookStatuses.aiTheme.bg}
+                    )`,
                     animation: "slideBar 1.5s linear infinite",
 
                     "@keyframes slideBar": {
@@ -602,20 +622,13 @@ const MyRunbook = () => {
                 gap: 3,
               }}
             >
-              <Typography
-                variant="h6"
-                fontWeight={600}
-              >
+              <Typography variant="h6" fontWeight={600}>
                 Describe the runbook you want to create
               </Typography>
 
-              <Typography
-                variant="body2"
-                color="text.secondary"
-              >
-                Provide a detailed description of the
-                process, approvals, stages, tasks,
-                dependencies, and expected workflow.
+              <Typography variant="body2" color="text.secondary">
+                Provide a detailed description of the process, approvals,
+                stages, tasks, dependencies, and expected workflow.
               </Typography>
 
               <TextField
@@ -623,16 +636,11 @@ const MyRunbook = () => {
                 minRows={6}
                 fullWidth
                 value={aiPrompt}
-                onChange={(e) =>
-                  setAIPrompt(e.target.value)
-                }
+                onChange={(e) => setAIPrompt(e.target.value)}
                 placeholder="Example: Create a production database migration runbook with backup, rollback strategy, stakeholder approval and validation steps."
               />
 
-              <Typography
-                variant="body2"
-                fontWeight={600}
-              >
+              <Typography variant="body2" fontWeight={600}>
                 Examples
               </Typography>
 
@@ -654,9 +662,7 @@ const MyRunbook = () => {
                     key={example}
                     label={example}
                     clickable
-                    onClick={() =>
-                      setAIPrompt(example)
-                    }
+                    onClick={() => setAIPrompt(example)}
                   />
                 ))}
               </Box>

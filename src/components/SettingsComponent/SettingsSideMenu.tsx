@@ -1,13 +1,10 @@
 import {
   Box,
-  Typography,
   List,
   ListItemButton,
   ListItemIcon,
   ListItemText,
   IconButton,
-  Tabs,
-  Tab,
 } from "@mui/material";
 import BuildIcon from "@mui/icons-material/Build";
 import LockIcon from "@mui/icons-material/LockOutlined";
@@ -16,6 +13,7 @@ import ChevronLeftIcon from "@mui/icons-material/ChevronLeft";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ROUTES } from "../../routes/Routes";
+import theme from "../../theme/Theme";
 
 const SettingsSideMenu = () => {
   const [isCollapsed, setIsCollapsed] = useState(false);
@@ -46,7 +44,8 @@ const SettingsSideMenu = () => {
         display: { xs: "none", sm: "none", lg: "block" },
         width: isCollapsed ? collapsedWidth : expandedWidth,
         transition: "width 0.2s ease-in-out",
-        borderRight: "1px solid #e0e0e0",
+        borderRight: "1px solid ",
+        borderColor:theme.palette.secondary.contrastText,
         // border:2,borderColor:'black',
         pt: 2,
         px: 2,
@@ -79,11 +78,8 @@ const SettingsSideMenu = () => {
                 px: isCollapsed ? 1.5 : 2,
                 mb: 1,
                 borderRadius: 3,
-                backgroundColor: isSelected ? "#bcdcf5" : "transparent",
-                color: isSelected ? "#0f4c81" : "#4b5563",
-                "&:hover": {
-                  backgroundColor: isSelected ? "#a8cde9" : "#f3f4f6",
-                },
+                backgroundColor: isSelected ? (theme.palette.primary as any)[100] : "transparent",
+                color: isSelected ? theme.palette.primary.main : theme.palette.secondary.main,
               }}
             >
               <ListItemIcon
@@ -91,7 +87,7 @@ const SettingsSideMenu = () => {
                   minWidth: 0,
                   mr: isCollapsed ? 0 : 2,
                   justifyContent: "center",
-                  color: isSelected ? "#0f4c81" : "#4b5563",
+                  color: isSelected ? theme.palette.primary.dark :theme.palette.secondary.main,
                   "& svg": { fontSize: 20 },
                 }}
               >

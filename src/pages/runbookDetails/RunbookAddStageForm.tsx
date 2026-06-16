@@ -10,6 +10,7 @@ import { useForm } from "react-hook-form";
 import { useRunbookStore } from "../../store/runbookStore";
 import { useStages } from "../../hooks/stages/useStages";
 import { useParams } from "react-router-dom";
+import theme from "../../theme/Theme";
 
 type RunbookAddStageProp = {
   IsEdit?: boolean;
@@ -101,15 +102,16 @@ const { mutateAsync: updateStage } = useUpdateStage();
             sx={{
               py: 1.5,
               textTransform: "none",
-              backgroundColor: "#f9fafb",
-              border: "1px dashed #d1d5db",
+              backgroundColor: theme.palette.secondary.light,
+              border: "1px dashed ",
+              borderColor:theme.palette.secondary.main,
               borderRadius: "8px",
-              color: "#4b5563",
+              color:theme.palette.secondary.main,
               fontSize: "0.875rem",
               fontWeight: 500,
               "&:hover": {
-                backgroundColor: "#f3f4f6",
-                borderColor: "#9ca3af",
+                backgroundColor: theme.palette.secondary.contrastText,
+                borderColor: theme.palette.secondary.dark,
               },
             }}
           >
@@ -123,7 +125,8 @@ const { mutateAsync: updateStage } = useUpdateStage();
             p: 3,
             maxWidth: "auto",
             borderRadius: 2,
-            border: "2px dashed #0a7aff",
+            border: "2px dashed ",
+            borderColor:theme.palette.primary.light
           }}
         >
           <form onSubmit={handleSubmit(onSubmitHandler)}>

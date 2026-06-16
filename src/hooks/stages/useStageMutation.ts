@@ -2,26 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { postRunbookStage, editStageById, deleteStageById } from "../../services/stage";
 import { useRunbookStore } from "../../store/runbookStore";
 
-type RunbookStatus = "ACTIVE" | "COMPLETED" | "DRAFT" | "READY" | "UPCOMING";
-interface StageStatusInterface {
-  statusId: number;
-  statusName: RunbookStatus;
-}
-interface Stages {
-  createdAt: string;
-  createdById: number;
-  deletedAt: null;
-  isDeleted: boolean;
-  modifiedAt: string;
-  modifiedById: null;
-  runbookId: number;
-  simStatus: string;
-  stageDescription: string;
-  stageId: number;
-  stageName: string;
-  stageStatus: StageStatusInterface;
-  stageStatusId: number;
-}
+
 
 export interface CreateStagePayload {
   stageName: string;

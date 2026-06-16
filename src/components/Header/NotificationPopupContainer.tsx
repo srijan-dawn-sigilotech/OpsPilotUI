@@ -3,6 +3,7 @@ import { useNotificationPopupStore } from "../../store/notificationPopupStore";
 import NotificationAppSnackbar from "../UI/NotificationAppSnackbar";
 import { NotificationsOutlined } from "@mui/icons-material";
 import notificationSound from "../../assets/notificationSound.mp3";
+import theme from "../../theme/Theme";
 
 const NotificationPopupContainer = () => {
   const queue = useNotificationPopupStore(s => s.queue);
@@ -45,11 +46,12 @@ const NotificationPopupContainer = () => {
         removeNotification(currentNotification.nr_id)
       }
       messageSnackBar={currentNotification.message}
-      backgroundcolor="#ffffff"
+      backgroundcolor={theme.palette.primary.contrastText} 
       icon={NotificationsOutlined}
       autoHideDuration={5000}
       anchorOrigin={{ vertical: "top", horizontal: "right" }}
       topOffset={90}
+      
     />
   );
 };

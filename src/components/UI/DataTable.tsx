@@ -24,6 +24,7 @@ import {
 	type RowData,
 	type SortingState,
 } from "@tanstack/react-table";
+import theme from "../../theme/Theme";
 
 declare module "@tanstack/react-table" {
 	interface ColumnMeta<TData extends RowData, TValue> {
@@ -207,8 +208,10 @@ export const DataTable = <TData extends RowData,>({
 				overflow: "hidden",
 				borderRadius: 3,
 				border: "1px solid",
-				borderColor: "divider",
+				borderColor: theme.palette.secondary.light,
 				backgroundColor: "background.paper",
+				marginTop:2,
+				
 			}}
 		>
 			<TableContainer
@@ -232,9 +235,9 @@ export const DataTable = <TData extends RowData,>({
 											sortDirection={header.column.getIsSorted() || false}
 											sx={{
 												width: getColumnWidth(meta?.widthPt),
-												backgroundColor: "#93C5FD",
+												backgroundColor:  theme.palette.primary.light,
 												fontWeight: 700,
-												color: "text.primary",
+												color:  theme.palette.primary.contrastText,
 												borderBottomColor: "divider",
 												whiteSpace: meta?.noWrap ? "nowrap" : "normal",
 											}}

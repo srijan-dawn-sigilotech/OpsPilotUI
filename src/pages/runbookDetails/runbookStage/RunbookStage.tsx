@@ -19,6 +19,7 @@ import { useDeleteStage } from "../../../hooks/stages/useStageMutation";
 import { RUNBOOK_STATUS } from "../../../constants/constants";
 import { useParams } from "react-router-dom";
 import { useStages } from "../../../hooks/stages/useStages";
+import theme from "../../../theme/Theme";
 
 type StageModalProp = {
   stageData: {
@@ -112,20 +113,21 @@ export const RunbookStage = ({
       {
         label: "Delete",
         isIconOnly: true,
-        icon: <DeleteOutlineIcon sx={{ fontSize: 18, color: "#df5353" }} />,
+        icon: <DeleteOutlineIcon sx={{ fontSize: 18, color: theme.palette.runbookStatuses.reject.main }} />,
         onClick: () => setIsDeleteModalOpen(true),
       },
     ]
     : [];
 
   return (
-    <Box sx={{ border: 0, p: 2, backgroundColor: "transparent" }}>
+    <Box sx={{ border: 0, p: {xs:1,md:2,lg:2}, backgroundColor: "transparent" }}>
       <Accordion
         defaultExpanded
         elevation={0}
         sx={{
           backgroundColor: "transparent",
-          border: "1px solid #e0e0e0",
+          border: "1px solid ",
+          borderColor:theme.palette.secondary.contrastText,
           borderRadius: "8px !important",
           "&:before": { display: "none" },
           "&.Mui-expanded": { margin: "0 !important" },
@@ -150,8 +152,9 @@ export const RunbookStage = ({
           <AccordionSummary
             expandIcon={<ExpandMoreIcon sx={{ fontSize: 20 }} />}
             sx={{
-              backgroundColor: "#fafafa",
-              borderBottom: "1px solid #e0e0e0",
+              backgroundColor: theme.palette.secondary.light,
+              borderBottom: "1px solid ",
+              borderColor:theme.palette.secondary.contrastText,
               "& .MuiAccordionSummary-content": {
                 alignItems: "center",
                 justifyContent: "space-between",
@@ -162,11 +165,11 @@ export const RunbookStage = ({
             <Box sx={{ display: "flex", alignItems: "baseline" }}>
               <Typography
                 variant="subtitle2"
-                sx={{ fontWeight: 700, fontSize: 16, color: "#262626" }}
+                sx={{ fontWeight: 700, fontSize: 16, color: "black" }}
               >
                 {stageData.title}
               </Typography>
-              <Typography variant="caption" sx={{ ml: 1, color: "#8c8c8c" }}>
+              <Typography variant="caption" sx={{ ml: 1, color: theme.palette.secondary.main }}>
                 {countLength.taskDataLen + countLength.gateDataLen}
                 steps
               </Typography>
@@ -193,7 +196,7 @@ export const RunbookStage = ({
                       borderRadius: 10,
                       textTransform: "none",
                       color: "black",
-                      borderColor: "#e0e0e0",
+                      borderColor: theme.palette.secondary.contrastText,
                       fontSize: "12px",
                       height: "28px",
                     }}
@@ -206,7 +209,8 @@ export const RunbookStage = ({
                     size="small"
                     onClick={action.onClick}
                     sx={{
-                      border: "1px solid #e0e0e0",
+                      border: "1px solid ",
+                      borderColor: theme.palette.secondary.contrastText,
                       borderRadius: 1,
                       width: "28px",
                       height: "28px",
@@ -281,7 +285,7 @@ export const RunbookStage = ({
                 gate={gate}
                 isGate={true}
                 simStatus={gate?.simStatus}
-                startIcon={<CropSquareIcon sx={{ transform: "rotate(45deg)", fontSize: 6, marginRight: 3, color: "blue", backgroundColor: '#3B82F6' }} />}
+                startIcon={<CropSquareIcon sx={{ transform: "rotate(45deg)", fontSize: 6, marginRight: 3, color: "blue", backgroundColor: theme.palette.primary.main }} />}
                 onClick={() =>
                   handleOpenDrawer(
                     <Box
@@ -321,7 +325,7 @@ export const RunbookStage = ({
         <Typography>
           Are you sure you want to delete the stage{" "}
           <strong>"{stageData.title}"</strong>?
-          <Typography variant="body2" sx={{ mt: 1, color: "#8c8c8c" }}>
+          <Typography variant="body2" sx={{ mt: 1, color: theme.palette.secondary.main }}>
             This action will permanently delete all <strong>{(taskData || []).filter((task: Tasks) => task.stageId === stageId).length} steps</strong> within this stage. This cannot be undone.
           </Typography>
         </Typography>

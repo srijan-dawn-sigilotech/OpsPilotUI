@@ -1,7 +1,10 @@
-import { Box } from "@mui/material";
+import { Box, Button } from "@mui/material";
 import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
-import { DataTable, type DataTableColumnDef } from "../../components/UI/DataTable";
+import {
+  DataTable,
+  type DataTableColumnDef,
+} from "../../components/UI/DataTable";
 import DataTableContainer from "../../components/UI/DataTableContainer";
 import OnboardUsers from "./UserOnboardingForm";
 import NotificationAppSnackbar from "../../components/UI/NotificationAppSnackbar";
@@ -9,7 +12,7 @@ import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
 import CancelIcon from "@mui/icons-material/Cancel";
 import { meService } from "../../services/login";
 import { getUsersByCompanyId, userRegister } from "../../services/user";
-
+import theme from "../../theme/Theme";
 export type User = {
   userId: number;
   email: string;
@@ -27,7 +30,7 @@ const UserOnboarding = () => {
   const [isSuccess, setIsSuccess] = useState(true);
   const [snackBarMessage, setSnackBarMessage] = useState("");
   const { control, handleSubmit, reset } = useForm();
-  const [ isSubmitting, setIsSubmitting ] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const fetchUsers = async () => {
     try {
@@ -64,7 +67,9 @@ const UserOnboarding = () => {
       setOpenSnackbar(true);
     } catch (error: any) {
       setIsSuccess(false);
-      setSnackBarMessage(error.response?.data?.message ?? "Registration Failed");
+      setSnackBarMessage(
+        error.response?.data?.message ?? "Registration Failed",
+      );
       setOpenSnackbar(true);
     } finally {
       setIsSubmitting(false);
@@ -85,31 +90,50 @@ const UserOnboarding = () => {
   return (
     <>
       {/* Button */}
-      <Box className="w-full flex">
-        <div className="ml-auto mb-2">
-          <button
-            className="bg-blue-500 text-white px-4 py-2 mb-3 rounded-md hover:bg-blue-600"
+      <Box sx={{width:{xs:"85%",md:"100%",lg:"100%"}}}>
+      <Box sx={{ display: "flex", justifyContent: "flex-end", mb: 1 }}>
+        <Box sx={{ border:0,marginLeft: "", marginBottom: 1 }}>
+          <Button
+            variant="contained"
             onClick={() => setOpenModal(true)}
+            sx={{
+              backgroundColor:theme.palette.primary.main , 
+              color: theme.palette.primary.contrastText,
+              padding: "8px 16px", 
+              marginBottom: "12px", 
+              borderRadius: "6px", 
+              textTransform: "none",
+              ...theme.typography.body1, 
+              
+              "&:hover": {
+                backgroundColor: theme.palette.primary.dark, 
+              },
+            }}
           >
             User Onboard
-          </button>
-        </div>
+          </Button>
+        </Box>
       </Box>
 
       {/* Table */}
-      <DataTableContainer title="User Table">
+      <Box sx={{paddingRight:0}}>
+      <DataTableContainer title="User Table" >
         {loading ? (
           <div className="text-center py-4">Loading...</div>
         ) : (
           <DataTable<User> data={users} columns={columns} />
         )}
       </DataTableContainer>
+      </Box>
 
       {/* Modal */}
       <OnboardUsers
         open={openModal}
         title="Onboard User"
-        onClose={() => { setOpenModal(false); reset(); }}
+        onClose={() => {
+          setOpenModal(false);
+          reset();
+        }}
         onSubmit={handleSubmit(onSubmitHandler)}
         control={control}
         isLoading={isSubmitting}
@@ -121,13 +145,13 @@ const UserOnboarding = () => {
         onClose={() => setOpenSnackbar(false)}
         messageSnackBar={snackBarMessage}
         backgroundcolor={
-          isSuccess
-            ? "rgba(46, 125, 50, 0.95)"
-            : "rgba(211, 47, 47, 0.95)"
+          isSuccess ? "rgba(46, 125, 50, 0.95)" : "rgba(211, 47, 47, 0.95)"
         }
         icon={isSuccess ? CheckCircleOutlineIcon : CancelIcon}
       />
+      </Box>
     </>
+
   );
 };
 

@@ -2,6 +2,7 @@ import { Box, Snackbar } from "@mui/material";
 import React from "react";
 import ReactMarkdown from "react-markdown";
 import rehypeSanitize from "rehype-sanitize";
+import theme from "../../theme/Theme";
 
 interface NotificationAppSnackbarProps {
   openSnackbar: boolean,
@@ -24,11 +25,11 @@ export default function NotificationAppSnackbar({
   onClose,
   backgroundcolor,
   messageSnackBar,
-  autoHideDuration = 5000,
+  autoHideDuration = 500000,
   anchorOrigin = { vertical: "bottom", horizontal: "left" },
   topOffset = 24,
 }: NotificationAppSnackbarProps) {
-
+ console.log('first', backgroundcolor)
   return (
     <>
       <Snackbar
@@ -42,6 +43,7 @@ export default function NotificationAppSnackbar({
             ? {
               top: `${topOffset}px !important`,
             } : {}),
+            //backgroundColor:"black"
         }}
         message={
           <Box
@@ -52,6 +54,7 @@ export default function NotificationAppSnackbar({
               color: "#1f2937",
               minWidth: { xs: 260, sm: 320 },
               pr: 0.5,
+            
             }}
           >
             <Box
@@ -63,10 +66,11 @@ export default function NotificationAppSnackbar({
                 width: 28,
                 height: 28,
                 borderRadius: "10px",
-                background: "linear-gradient(180deg, #eff6ff 0%, #dbeafe 100%)",
-                color: "#2563eb",
+                background: (theme.palette.primary as any)['100'],
+                color: theme.palette.primary.main,
                 boxShadow: "inset 0 1px 0 rgba(255,255,255,0.8)",
                 flexShrink: 0,
+                
               }}
             >
               <IconComponent fontSize="small" />
@@ -74,11 +78,17 @@ export default function NotificationAppSnackbar({
             <Box
               component="span"
               sx={{
+                display:'flex',
+                justifyContent:"center",
+                pt:0.5,
+                alignItems:"center",
                 fontSize: "0.95rem",
                 lineHeight: 1.45,
                 fontWeight: 500,
                 letterSpacing: 0.1,
-                color: "#1f2937",
+                color: "black",
+                fontWidth:"bold",
+                //backgroundColor:backgroundcolor
               }}
             >
               <ReactMarkdown
@@ -92,7 +102,7 @@ export default function NotificationAppSnackbar({
         slotProps={{
           content: {
             sx: {
-              backgroundColor: backgroundcolor,
+              backgroundColor: "black",
               color: "#1f2937",
               border: "1px solid #60a5fa",
               borderRadius: "16px",
@@ -107,15 +117,15 @@ export default function NotificationAppSnackbar({
               borderLeftColor: "#2563eb",
               position: "relative",
               transform: "translateY(-1px)",
-              "&::after": {
-                content: '""',
-                position: "absolute",
-                inset: "auto 14px 10px 14px",
-                height: "1px",
-                background:
-                  "linear-gradient(90deg, rgba(37,99,235,0.25), rgba(37,99,235,0))",
-                pointerEvents: "none",
-              },
+              // "&::after": {
+              //   content: '""',
+              //   position: "absolute",
+              //   inset: "auto 14px 10px 14px",
+              //   height: "1px",
+              //   background:
+              //     "linear-gradient(90deg, rgba(37,99,235,0.25), rgba(37,99,235,0))",
+              //   pointerEvents: "none",
+              // },
             },
           }
         }}

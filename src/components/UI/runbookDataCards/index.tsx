@@ -6,6 +6,7 @@ import DraftRunbookCard from "./DraftRunbookCard";
 import ReadyRunbookCard from "./ReadyRunbookCard";
 import UpcomingRunbookCard from "./UpcomingRunbookCard";
 import { RUNBOOK_STATUS } from "../../../constants/constants";
+import theme from "../../../theme/Theme";
 
 const cardComponentMap: Record<string, React.FC<any>> = {
   [RUNBOOK_STATUS.ACTIVE]: ActiveRunbookCard,
@@ -31,10 +32,11 @@ const RunbookDataCard = ({ data, isMyTaskView,isSimulate }: RunbookDataCardProps
             sx={{
               py: 1.5,
               textTransform: "none",
-              backgroundColor: "#f9fafb",
-              border: "1px dashed #d1d5db",
+              backgroundColor: theme.palette.secondary.light,
+              border: "1px dashed ",
+              borderColor:theme.palette.secondary.main,
               borderRadius: "8px",
-              color: "#4b5563",
+              color: theme.palette.secondary.main,
               fontSize: "1rem",
               fontWeight: 500,
               display:"flex",

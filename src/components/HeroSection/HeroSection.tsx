@@ -4,7 +4,7 @@ import { ImportContactsTwoTone } from '@mui/icons-material'
 import MoreHorizTwoToneIcon from '@mui/icons-material/MoreHorizTwoTone';
 import { useEffect } from 'react';
 import { useRunbookStore } from '../../store/runbookStore';
-import { statusOptions } from '../../pages/myRunbook/RunbookStatusFilter';
+import theme from '../../theme/Theme';
 
 interface HeroSectionProp{
     primaryLabel:string,
@@ -38,9 +38,9 @@ const HeroSection = ({primaryLabel,secondaryLabel,userName}:HeroSectionProp) => 
                 <Box sx={{display: {xs:'none', md:'flex'}, alignItems: 'center'}}>-</Box>
             </Box>
             <Box sx={{border:0,display:'flex',gap:3,justifyContent:'center',padding:3,flexDirection:{xs:'column', md:'row'}}}>
-                <HeroCards icon={ImportContactsTwoTone} bgColorIcon='#FEF9C2' colorIcon='#954535' title='Open Runbooks' count={openCount}/>
-                <HeroCards icon={MoreHorizTwoToneIcon}  bgColorIcon='#DBFCE7' colorIcon='#00FF00' title='Inprogress Runbook'count={inProgressCount}/>
-                <HeroCards icon={ImportContactsTwoTone} bgColorIcon='#F2F4F7' colorIcon='#808080' title='Closed Runbooks'count={closedCount}/>
+                <HeroCards icon={ImportContactsTwoTone} bgColorIcon={theme.palette.runbookStatuses.upcoming.bg} colorIcon={theme.palette.runbookStatuses.upcoming.main} title='Open Runbooks' count={openCount}/>
+                <HeroCards icon={MoreHorizTwoToneIcon}  bgColorIcon={theme.palette.runbookStatuses.active.bg} colorIcon={theme.palette.runbookStatuses.active.main} title='Inprogress Runbook'count={inProgressCount}/>
+                <HeroCards icon={ImportContactsTwoTone} bgColorIcon={theme.palette.runbookStatuses.completed.bg} colorIcon={theme.palette.runbookStatuses.completed.main} title='Closed Runbooks'count={closedCount}/>
             </Box>
         </Box>  
     </>

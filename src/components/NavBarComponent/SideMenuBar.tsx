@@ -22,8 +22,9 @@ import LogoutIcon from "@mui/icons-material/Logout";
 import { useLocation } from "react-router-dom";
 import { menuConfig } from "./MenuConfig/MenuConfig";
 import type { MenuItem } from "./MenuConfig/MenuConfig";
-import { useNavigate } from "react-router-dom";
+import { NavLink, useNavigate } from "react-router-dom";
 import Logo from "../../assets/Riyaso Logo.png";
+import { clientConfig } from "../../config/appConfig";
 import { ROUTES } from "../../routes/Routes";
 import { hasAccess } from "../../utils/hasAccess";
 import type { Role } from "../../constants/roles";
@@ -158,7 +159,6 @@ export default function MiniDrawer() {
       >
         <Box
           sx={{
-            //backgroundColor: "#0077D4",
             backgroundColor:theme.palette.primary.main,
             height: "100vh",
             display: "flex",
@@ -174,7 +174,7 @@ export default function MiniDrawer() {
                 p: 0,
                 height: "74px",
                 borderBottom: 1,
-                borderColor: "#0f85fa", // or "blue"
+                borderColor: theme.palette.primary.light, // or "blue"
               }}
             >
               <Box
@@ -188,7 +188,7 @@ export default function MiniDrawer() {
                 <img src={Logo} width={30} />
                 {open && (
                   <Typography variant="h6" sx={{ color: "white" }}>
-                    Riyaso
+                      {clientConfig.companyName}
                   </Typography>
                 )}
               </Box>
@@ -241,10 +241,10 @@ export default function MiniDrawer() {
                           ? "4px solid white"
                           : "4px solid transparent",
 
-                        backgroundColor: isActive ? "#0162ad" : "transparent",
+                        backgroundColor: isActive ? theme.palette.primary.dark : "transparent",
 
                         "&:hover": {
-                          backgroundColor: "#0162adb8",
+                          backgroundColor: theme.palette.primary.dark,
                         },
                       }}
                     >

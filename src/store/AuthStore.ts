@@ -2,7 +2,6 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { meService } from "../services/login";
 import type { Role } from "../constants/roles";
-import { useQueryClient } from "@tanstack/react-query";
 interface Company {
   companyId: number;
   companyName: string;

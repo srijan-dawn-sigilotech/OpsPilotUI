@@ -2,6 +2,7 @@ import { Box, IconButton, Divider, Typography } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
 import ReactMarkdown from "react-markdown";
 import rehypeSanitize from "rehype-sanitize";
+import theme from "../../../../theme/Theme";
 
 type Props = {
   data: any[];
@@ -57,7 +58,7 @@ export default function ActivitylogDrawer({ data, onClose }: Props) {
                 mb: 2,
                 p: 2,
                 borderRadius: 2,
-                border: "1px solid #E5E7EB",
+                border: `1px solid ${theme.palette.secondary.contrastText}` ,
                 display: "flex",
                 flexDirection: "column",
                 gap: 0.5,

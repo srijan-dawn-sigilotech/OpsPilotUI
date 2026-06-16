@@ -14,6 +14,7 @@ import {
   useReadAllNotifications,
   useReadOneNotification,
 } from "../../hooks/notifications/useNotificationMutation";
+import theme from "../../theme/Theme";
 
 type NotificationDrawerType = {
   open: boolean;
@@ -235,8 +236,8 @@ const NotificationDrawer = ({ open, onClose }: NotificationDrawerType) => {
             overflow: "hidden",
             width: { xs: 360, sm: 360, md: 460, lg: 460 },
             padding: 2,
-            paddingTop: { xs: "8%", md: "8%", lg: "5%" },
-            backgroundColor: "#f7f7f8",
+            //paddingTop: { xs: "8%", md: "8%", lg: "5%" },
+            backgroundColor: theme.palette.secondary.light,
           },
         }}
       >
@@ -297,9 +298,9 @@ const NotificationDrawer = ({ open, onClose }: NotificationDrawerType) => {
                   alignItems: "center",
                   transition: "color 0.2s",
                   fontSize: "15px",
-                  "&:hover": {
-                    color: "#1976d2",
-                  },
+                  // "&:hover": {
+                  //   color: "black",
+                  // },
                 }}
                 onClick={isRead ? handleDeleteAll : handleMarkedAllRead}
               >
@@ -329,12 +330,12 @@ const NotificationDrawer = ({ open, onClose }: NotificationDrawerType) => {
                     m: 1,
                     p: 1,
                     borderRadius: 2,
-                    borderColor: "#f5f5f5",
-                    backgroundColor: "white",
+                    borderColor: theme.palette.primary.contrastText,
+                    backgroundColor: theme.palette.primary.contrastText,
                     "&:hover": {
-                      backgroundColor: "#f5f5f5",
+                      backgroundColor: theme.palette.primary.contrastText,
                       border: 2,
-                      borderColor: "white",
+                      borderColor: theme.palette.primary.contrastText,
                       cursor: "pointer",
                     },
                   }}
@@ -359,7 +360,7 @@ const NotificationDrawer = ({ open, onClose }: NotificationDrawerType) => {
                   </Box>
 
                   <Box sx={{ ml: 1 }}>
-                    <Typography sx={{ color: "#0c365fd6" }}>
+                    <Typography sx={{ color: theme.palette.secondary.dark }}>
                       <ReactMarkdown rehypePlugins={[rehypeSanitize]}>
                         {item.message}
                       </ReactMarkdown>

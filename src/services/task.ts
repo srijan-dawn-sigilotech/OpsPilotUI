@@ -36,6 +36,8 @@ export const getTaskDetailsById = async (id: string | number) => {
   return await taskApi().get(String(id));
 }
 
+
+
 // export const editTaskById = async (id: number , data: UpdateTaskPayload) => {
 //   return await taskApi().put(String(id), data);
 // }

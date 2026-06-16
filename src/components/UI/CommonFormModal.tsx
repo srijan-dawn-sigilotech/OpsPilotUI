@@ -11,6 +11,7 @@ import {
 } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
 import React from "react";
+import theme from "../../theme/Theme";
 
 type CommonFormModalProps = {
   open: boolean;
@@ -63,8 +64,8 @@ const CommonFormModal: React.FC<CommonFormModalProps> = ({
     >
       <Box
         sx={{
-          background: "#1976d2",
-          color: "#fff",
+          background: theme.palette.primary.main,
+          color: theme.palette.primary.contrastText,
           px: 2,
           py: 1.5,
           display: "flex",
@@ -76,7 +77,7 @@ const CommonFormModal: React.FC<CommonFormModalProps> = ({
           {title}
         </Typography>
 
-        <IconButton size="small" onClick={onClose} sx={{ color: "#fff" }}>
+        <IconButton size="small" onClick={onClose} sx={{ color:  theme.palette.primary.contrastText }}>
           <CloseIcon />
         </IconButton>
       </Box>

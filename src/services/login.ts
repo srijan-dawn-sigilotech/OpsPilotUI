@@ -1,4 +1,4 @@
-import { axiosClient, axiosClientWithoutAuth } from "./axios";
+import { axiosClient } from "./axios";
 
 type LoginType = {
   email: string;

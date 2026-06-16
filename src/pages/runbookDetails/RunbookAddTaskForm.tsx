@@ -4,6 +4,7 @@ import {
   Divider,
   FormControl,
   FormHelperText,
+  IconButton,
   InputLabel,
   MenuItem,
   Select,
@@ -21,6 +22,7 @@ import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
 import CommonFormModal from "../../components/UI/CommonFormModal";
 import { useEffect, useMemo, useState } from "react";
 import { useParams } from "react-router-dom";
+import CloseIcon from "@mui/icons-material/Close";
 import {
   assignUser,
   getAllTasksInsideAStage,
@@ -45,6 +47,7 @@ import { useMultipleUserAssign } from "../../hooks/users/useUserMutation";
 import NotificationAppSnackbar from "../../components/UI/NotificationAppSnackbar";
 import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
 import CancelIcon from "@mui/icons-material/Cancel";
+import theme from "../../theme/Theme";
 export const ROLES = {
   ADMIN: "ADMIN",
   COMMANDER: "COMMANDER",
@@ -114,6 +117,10 @@ type RunbookAddTaskFormProp = {
     dependency?: string | null;
     dependencyTaskId?: number | null;
     desiredOutput?: string;
+    taskStatus?: {
+      statusId: number;
+      statusName: string;
+    };
   };
 };
 
@@ -195,7 +202,9 @@ const closeSnack = () => {
     taskName?: string;
     stageId?: number;
   };
-
+  const isValidRunbookStatus = runbookStatus === RUNBOOK_STATUS.READY || runbookStatus === RUNBOOK_STATUS.ACTIVE;
+  const isTaskBlocked = TaskDetails?.taskStatus?.statusName === "BLOCKED";
+  const canEdit = !isStartSimulate && isValidRunbookStatus && isTaskBlocked;
   const [dependencyTasks, setDependencyTasks] = useState<{
     acyclic: Task[];
     cyclic: Task[];
@@ -271,6 +280,7 @@ const closeSnack = () => {
       if (!IsEdit || !TaskDetails?.taskId) return;
 
       try {
+        //const res = await getTaskDetailsById(TaskDetails.taskId);
         const res = await getTaskDetailsById(TaskDetails.taskId);
         const task = res?.data;
 
@@ -379,7 +389,7 @@ const closeSnack = () => {
 
       if (!IsEdit) {
         await createTask(formData);
-         onClose();
+        onClose();
         onTaskAdded();
         return true;
       }
@@ -397,7 +407,7 @@ const closeSnack = () => {
 
       if (runbookStatus === RUNBOOK_STATUS.DRAFT) {
         await updateTask({ taskId, formData });
-       
+
         onClose();
       }
 
@@ -408,7 +418,7 @@ const closeSnack = () => {
         });
         const res = await getSameDepartment(taskId);
         const assignedUser = users.find(
-          (u:any) =>
+          (u: any) =>
             u.userId === Number(data.assignedTo || TaskDetails?.assignedToId),
         );
 
@@ -476,16 +486,26 @@ const closeSnack = () => {
   return (
     <Box sx={{ p: 0 }}>
       <Box sx={{ p: 0 }}>
-        <Typography
-          sx={{
-            fontWeight: "bold",
-            p: 1,
-            pl: 3,
-            pt: 2,
-          }}
+        <Box
+          display="flex"
+          justifyContent="space-between"
+          alignItems="center"
+          mb={2}
         >
-          {IsEdit ? "Edit Step" : "Add Step"}
-        </Typography>
+          <Typography
+            sx={{
+              fontWeight: "bold",
+              p: 1,
+              pl: 3,
+              pt: 2,
+            }}
+          >
+            {IsEdit ? "Edit Step" : "Add Step"}
+          </Typography>
+          <IconButton onClick={onClose}>
+            <CloseIcon />
+          </IconButton>
+        </Box>
         <Divider sx={{ my: 2 }} />
         <form onSubmit={handleSubmit((data: any) => onSubmitHandler(data))}>
           <Box
@@ -493,13 +513,14 @@ const closeSnack = () => {
               paddingLeft: 2,
               paddingRight: 2,
               maxHeight:
-                runbookStatus === RUNBOOK_STATUS.DRAFT || runbookStatus === RUNBOOK_STATUS.READY
+                runbookStatus === RUNBOOK_STATUS.DRAFT ||
+                runbookStatus === RUNBOOK_STATUS.READY
                   ? "calc(100vh - 200px)"
                   : "",
               overflowY: "auto",
               "&::-webkit-scrollbar": { width: "6px" },
               "&::-webkit-scrollbar-thumb": {
-                backgroundColor: "#e0e0e0",
+                backgroundColor: theme.palette.secondary.light,
                 borderRadius: "10px",
               },
             }}
@@ -524,7 +545,6 @@ const closeSnack = () => {
               noColon
               disabled={isDisabled}
             />
-           
 
             <FormInputTextV2
               control={control}
@@ -626,7 +646,12 @@ const closeSnack = () => {
                 label="Assigned To"
                 noColon
                 menus={assignedToMenu}
-                disabled={isStartSimulate || runbookStatus !== RUNBOOK_STATUS.READY}
+                disabled={canEdit
+                  // isStartSimulate ||
+                  // (runbookStatus !== RUNBOOK_STATUS.READY &&
+                  //   runbookStatus !== RUNBOOK_STATUS.ACTIVE) ||
+                  // TaskDetails?.taskStatus?.statusName !== "BLOCKED"
+                }
               />
             ) : null}
 
@@ -652,8 +677,8 @@ const closeSnack = () => {
                   <Box
                     sx={{
                       display: "flex",
-                      border: "1px solid #eee",
-
+                      border: "1px solid ",
+                      borderColor:theme.palette.secondary.light,
                       justifyContent: "space-between",
                       alignItems: "center",
 
@@ -688,7 +713,7 @@ const closeSnack = () => {
                           handleDeleteAttachment(file.fileId);
                         }}
                       >
-                        <DeleteIcon sx={{ color: "#e76d40", fontSize: 20 }} />
+                        <DeleteIcon sx={{ color: theme.palette.runbookStatuses.reject.main, fontSize: 20 }} />
                       </Button>
                     ) : null}
                   </Box>
@@ -718,7 +743,8 @@ const closeSnack = () => {
             />
 
             {(dependencyFeedback || attachmentFromTask?.length > 0) &&
-              (runbookStatus === RUNBOOK_STATUS.ACTIVE || runbookStatus === RUNBOOK_STATUS.COMPLETED) && (
+              (runbookStatus === RUNBOOK_STATUS.ACTIVE ||
+                runbookStatus === RUNBOOK_STATUS.COMPLETED) && (
                 <Box>
                   <Divider sx={{ pt: 2 }} />
                   <Typography mt={1} mb={1}>
@@ -728,7 +754,8 @@ const closeSnack = () => {
               )}
             {/* {dependencyFeedback &&( runbookStatus === "ACTIVE"||runbookStatus === "COMPLETED") && ( */}
             {dependencyFeedback &&
-              (runbookStatus === RUNBOOK_STATUS.ACTIVE || runbookStatus === RUNBOOK_STATUS.COMPLETED) && (
+              (runbookStatus === RUNBOOK_STATUS.ACTIVE ||
+                runbookStatus === RUNBOOK_STATUS.COMPLETED) && (
                 <Box>
                   <Box>
                     <b>Output: </b>&nbsp;{dependencyFeedback}
@@ -737,7 +764,8 @@ const closeSnack = () => {
               )}
 
             {attachmentFromTask?.length > 0 &&
-              (runbookStatus === RUNBOOK_STATUS.ACTIVE || runbookStatus === RUNBOOK_STATUS.COMPLETED) && (
+              (runbookStatus === RUNBOOK_STATUS.ACTIVE ||
+                runbookStatus === RUNBOOK_STATUS.COMPLETED) && (
                 <Box sx={{ mt: 2 }}>
                   <Typography variant="subtitle2">
                     <b>Attachments from assigned user :</b>
@@ -750,7 +778,8 @@ const closeSnack = () => {
                         display: "flex",
                         justifyContent: "space-between",
                         alignItems: "center",
-                        border: "1px solid #eee",
+                        border: "1px solid ",
+                        borderColor:theme.palette.secondary.light,
                         p: 1,
                         borderRadius: 1,
                         mt: 1,
@@ -765,7 +794,8 @@ const closeSnack = () => {
               )}
           </Box>
 
-          {runbookStatus === RUNBOOK_STATUS.DRAFT || runbookStatus === RUNBOOK_STATUS.READY ? (
+          {runbookStatus === RUNBOOK_STATUS.DRAFT ||
+          runbookStatus === RUNBOOK_STATUS.READY ? (
             <Box>
               <Box
                 sx={{
@@ -797,8 +827,8 @@ const closeSnack = () => {
                     onClick={() => setIsDeleteModalOpen(true)}
                     sx={{
                       textTransform: "none",
-                      borderColor: "#ffcccb",
-                      color: "#d32f2f",
+                      borderColor: theme.palette.runbookStatuses.reject.bg,
+                      color: theme.palette.runbookStatuses.reject.main,
                       p: 0.5,
                     }}
                   >
@@ -861,6 +891,7 @@ const closeSnack = () => {
             unassigned)
           </Typography>
         </CommonFormModal>
+
         <PdfViewerModal
           open={pdfViewerModalOpen}
           onClose={() => setPdfViewerModalOpen(false)}
@@ -872,7 +903,7 @@ const closeSnack = () => {
         openSnackbar={snack.open}
         onClose={closeSnack}
         messageSnackBar={snack.message}
-        backgroundcolor={snack.isSuccess ? "#2e7d32" : "#d32f2f"}
+        backgroundcolor={snack.isSuccess ? theme.palette.runbookStatuses.approve.bg : theme.palette.runbookStatuses.reject.bg}
         icon={snack.isSuccess ? CheckCircleOutlineIcon : CancelIcon}
       />
     </Box>

@@ -4,6 +4,7 @@ import PersonOutlineIcon from "@mui/icons-material/PersonOutline";
 import AccessTimeIcon from "@mui/icons-material/AccessTime";
 import { RunbookStatus } from "../../../components/UI/runbookDataCards/RunbookStatus";
 import { RUNBOOK_STATUS } from "../../../constants/constants";
+import theme from "../../../theme/Theme";
 export const MyTaskStep = ({
   users,
   assignedTo,
@@ -43,9 +44,10 @@ export const MyTaskStep = ({
       sx={{
         display: "flex",
         alignItems: "center",
+        
         p: 2,
-        borderBottom: isLast ? "none" : "1px solid #f0f0f0",
-        "&:hover": { backgroundColor: "#fcfcfc" },
+        borderBottom: isLast ? "none" : `1px solid ${theme.palette.grey[200]}`,
+        "&:hover": { backgroundColor: theme.palette.primary.contrastText },
         cursor: "pointer",
       }}
     >
@@ -54,7 +56,7 @@ export const MyTaskStep = ({
         direction="row"
         spacing={1}
         alignItems="center"
-        sx={{ width: 60, color: "#bfbfbf" }}
+        sx={{ width: 60, color: theme.palette.secondary.main }}
       >
         <DragIndicatorIcon
           sx={{ fontSize: 18, cursor: "grab", opacity: isGate ? 0.6 : 1 }}
@@ -64,11 +66,11 @@ export const MyTaskStep = ({
 
       {/* Main Content */}
       <Box sx={{ flexGrow: 1 }}>
-        <Typography variant="body2" sx={{ fontWeight: 600, color: isGate ? "#3B82F6" : "#262626" }}>
+        <Typography variant="body2" sx={{ fontWeight: 600, color: isGate ? theme.palette.primary.main : theme.palette.secondary.dark }}>
           {isGate?`Go/No-Go:${title}`:title}
         </Typography>
         <Stack direction="row" spacing={2} sx={{ mt: 0.5 }}>
-          <Box sx={{ display: "flex", alignItems: "center", color: "#1890ff" }}>
+          <Box sx={{ display: "flex", alignItems: "center", color: theme.palette.primary.light }}>
             <PersonOutlineIcon
               sx={{
                 display: { xs: "none", md: "flex" },
@@ -80,7 +82,7 @@ export const MyTaskStep = ({
           </Box>
           {duration != null && (
             <Box
-              sx={{ display: "flex", alignItems: "center", color: "#8c8c8c" }}
+              sx={{ display: "flex", alignItems: "center", color: theme.palette.secondary.main }}
             >
               <AccessTimeIcon
                 sx={{

@@ -15,12 +15,17 @@ import { useForm } from "react-hook-form";
 import { useState, useEffect } from "react";
 import VisibilityOffIcon from '@mui/icons-material/VisibilityOff';
 import VisibilityIcon from '@mui/icons-material/Visibility';
-
+import { clientConfig } from "../../config/appConfig";
+import theme from "../../theme/Theme";
 
 export default function LoginForm() {
   const navigate = useNavigate();
   const setToken = useAuthStore((state) => state.setToken);
-  const { control, handleSubmit } = useForm();
+  const {
+    control,
+    handleSubmit,
+  } = useForm();
+
   const [showPassword, _setShowPassword] = useState(false);
   const [openSnackbar, setOpenSnackbar] = useState(false);
   const [isSuccess, setIsSuccess] = useState(true);
@@ -70,11 +75,11 @@ export default function LoginForm() {
       justifyContent="center"
       alignItems="center"
       height="100vh"
-      bgcolor="#f5f5f5"
+      sx={{backgroundColor:theme.palette.primary.contrastText}}
     >
       <Paper elevation={6} sx={{ width: 400, p: 4, borderRadius: 3 }}>
         <Typography variant="h5" fontWeight={600} textAlign="center" mb={3}>
-          Riyaso
+            {clientConfig.companyName}
         </Typography>
 
         <form onSubmit={handleSubmit((data: any) => onSubmitHandler(data))}>
@@ -89,6 +94,18 @@ export default function LoginForm() {
             required
             labelIcon={<PersonIcon color="primary" />}
           />
+
+          {/* <FormInputTextV2
+            control={control}
+            name="password"
+            type={showPassword ? "text" : "password"}
+            label="Password"
+            noColon
+            placeholder="Enter your password"
+            rules={{ required: "Please enter password" }}
+            required
+            labelIcon={<LockIcon color="primary" />}
+          /> */}
           <FormInputTextV2
             control={control}
             name="password"
@@ -141,6 +158,35 @@ export default function LoginForm() {
         }
         icon={isSuccess ? CheckCircleOutlineIcon : CancelIcon}
       />
+
+      {/* <Snackbar
+        open={openSnackbar}
+        autoHideDuration={5000}
+        onClose={() => setOpenSnackbar(false)}
+        slots={{
+          transition: SlideTransition,
+        }}
+        message={
+          <Box display="flex" alignItems="center" gap={1}>
+            {isSuccess ? (
+              <CheckCircleOutlineIcon fontSize="small" />
+            ) : (
+              <CancelIcon fontSize="small" />
+            )}
+            {snackBarMessage}
+          </Box>
+        }
+        anchorOrigin={{ vertical: "bottom", horizontal: "left" }}
+        slotProps={{
+          content: {
+            sx: {
+              backgroundColor: isSuccess
+                ? "rgba(46, 125, 50, 0.95)"
+                : "rgba(211, 47, 47, 0.95)",
+            },
+          },
+        }}
+      /> */}
     </Box>
   );
 }

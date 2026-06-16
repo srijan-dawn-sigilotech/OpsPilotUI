@@ -1,10 +1,21 @@
-import { Popover, Box, Button, Avatar, Typography, Divider, Dialog,
-  DialogTitle, DialogContent, DialogActions } from "@mui/material";
+import {
+  Box,
+  Popover,
+  Avatar,
+  Typography,
+  Button,
+  Divider,
+  Dialog,
+  DialogContent,
+  DialogTitle,
+  DialogActions,
+} from "@mui/material";
 import { PersonAddOutlined } from "@mui/icons-material";
 import { useAuthStore } from "../../store/AuthStore";
 import { ROUTES } from "../../routes/Routes";
 import { useNavigate } from "react-router-dom";
 import React from "react";
+import theme from "../../theme/Theme";
 
 type AccountPopoverProps = {
   open: boolean;
@@ -59,42 +70,42 @@ const AccountPopover = ({ open, onClose, stringAvatar }: AccountPopoverProps) =>
       <Box display="flex" px={3} py={2} gap={3} alignItems="flex-start">
         <Avatar
           sx={{
-            bgcolor: "#DFF6DD",
-            color: "#107C41",
+            bgcolor: theme.palette.runbookStatuses.active.bg,
+            color: theme.palette.runbookStatuses.active.main,
             width: 72,
             height: 72,
             fontSize: "24px",
             fontWeight: 500,
           }}
         >
-          {userDetails?.username ? stringAvatar(userDetails.username) : "RD"}
+          {userDetails?.username ? stringAvatar(userDetails.username) :null}
         </Avatar>
         <Box display="flex" flexDirection="column" gap={0.5}>
           <Typography
             fontSize="18px"
             fontWeight={600}
-            color="#323130"
+            sx={{color:theme.palette.secondary.dark}}
             lineHeight={1.2}
           >
-            {userDetails?.username || "Riya Das"}
+            {userDetails?.username}
           </Typography>
-          <Typography fontSize="13px" color="#605E5C">
-            {userDetails?.email || "riya@sigilotech.com"}
+          <Typography fontSize="13px" sx={{ color:theme.palette.secondary.main}}>
+            {userDetails?.email}
           </Typography>
-          <Typography fontSize="13px" color="#605E5C">
-            ROLE — {userDetails?.role || "ADMIN"}
+          <Typography fontSize="13px" sx={{ color:theme.palette.secondary.main}}>
+            ROLE - {userDetails?.role }
           </Typography>
 
           <Box
             sx={{
               fontSize: "13px",
-              color: "#0078D4",
+              color:theme.palette.primary.main,
               textDecoration: "underline",
               display: "inline-block",
               mt: 0.5,
               width: "fit-content",
               "&:hover": {
-                color: "#005a9e",
+                color:theme.palette.runbookStatuses.upcoming.main,
                 cursor: "pointer",
               },
             }}
@@ -116,7 +127,7 @@ const AccountPopover = ({ open, onClose, stringAvatar }: AccountPopoverProps) =>
         </Box>
       </Box>
 
-      <Divider sx={{ borderColor: "#F3F2F1" }} />
+      <Divider sx={{ borderColor: theme.palette.secondary.light }} />
       <Dialog open={logoutDialogOpen} onClose={handleLogoutCancel}>
         <DialogTitle>Confirm Logout</DialogTitle>
         <DialogContent>Are you sure you want to log out?</DialogContent>
@@ -136,7 +147,7 @@ const AccountPopover = ({ open, onClose, stringAvatar }: AccountPopoverProps) =>
         py={3}
         sx={{
           cursor: "pointer",
-          "&:hover": { backgroundColor: "#F3F2F1" },
+          "&:hover": { backgroundColor: theme.palette.secondary.light },
         }}
         onClick={handleLogoutClick}
       >
@@ -148,13 +159,13 @@ const AccountPopover = ({ open, onClose, stringAvatar }: AccountPopoverProps) =>
             width: 30,
             height: 30,
             borderRadius: "50%",
-            border: "1px solid #A19F9D",
-            color: "#605E5C",
+            border: "1px solid ",
+            color: theme.palette.secondary.main,
           }}
         >
           <PersonAddOutlined sx={{ fontSize: "20px" }} />
         </Box>
-        <Typography fontSize="13px" color="#323130">
+        <Typography fontSize="13px" sx={{color:theme.palette.secondary.dark}}>
           Sign in with a different account
         </Typography>
       </Box>

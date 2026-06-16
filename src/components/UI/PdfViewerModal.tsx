@@ -6,7 +6,6 @@ import {
   Typography,
   Box,
   CircularProgress,
-  Button,
   Stack,
 } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
@@ -95,26 +94,26 @@ export const PdfViewerModal = ({
   }, []);
 
   // Clamp drag
-  const clampPosition = useCallback(
-    (x: number, y: number) => {
-      if (!containerRef.current || !imgRef.current) return { x, y };
+  // const clampPosition = useCallback(
+  //   (x: number, y: number) => {
+  //     if (!containerRef.current || !imgRef.current) return { x, y };
 
-      const container = containerRef.current.getBoundingClientRect();
-      const img = imgRef.current;
+  //     const container = containerRef.current.getBoundingClientRect();
+  //     const img = imgRef.current;
 
-      const scaledWidth = img.naturalWidth * scale;
-      const scaledHeight = img.naturalHeight * scale;
+  //     const scaledWidth = img.naturalWidth * scale;
+  //     const scaledHeight = img.naturalHeight * scale;
 
-      const maxX = Math.max(0, (scaledWidth - container.width) / 2);
-      const maxY = Math.max(0, (scaledHeight - container.height) / 2);
+  //     const maxX = Math.max(0, (scaledWidth - container.width) / 2);
+  //     const maxY = Math.max(0, (scaledHeight - container.height) / 2);
 
-      return {
-        x: Math.min(maxX, Math.max(-maxX, x)),
-        y: Math.min(maxY, Math.max(-maxY, y)),
-      };
-    },
-    [scale]
-  );
+  //     return {
+  //       x: Math.min(maxX, Math.max(-maxX, x)),
+  //       y: Math.min(maxY, Math.max(-maxY, y)),
+  //     };
+  //   },
+  //   [scale]
+  // );
 
   // Initial fit
   useEffect(() => {
@@ -207,7 +206,7 @@ export const PdfViewerModal = ({
           display: "flex",
           justifyContent: "center",
           alignItems: "center",
-          background: "#000",
+          background: "black",
         }}
       >
         {loading && <CircularProgress />}
@@ -228,7 +227,7 @@ export const PdfViewerModal = ({
               justifyContent: "center",
               alignItems: "center",
               cursor: zoomed ? (isDragging ? "grabbing" : "grab") : "zoom-in",
-              backgroundColor: "#000",
+              backgroundColor: "black",
             }}
           >
             <Box

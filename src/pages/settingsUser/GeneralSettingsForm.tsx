@@ -2,6 +2,7 @@ import { Box, Typography, Button } from "@mui/material";
 import { useForm } from "react-hook-form";
 import { FormInputTextV2 } from "../../components/UI/InputFields";
 import { useAuthStore } from "../../store/AuthStore";
+import theme from "../../theme/Theme";
 
 export const GeneralSettingsForm = () => {
   const userDetails = useAuthStore((state) => state.user);
@@ -29,7 +30,7 @@ export const GeneralSettingsForm = () => {
         //maxHeight:'150%',
         maxWidth: "700px", 
         width: "100%",
-        overflowY:"scroll"
+        //overflowY:"scroll"
       }}
     >
       
@@ -121,14 +122,14 @@ export const GeneralSettingsForm = () => {
           variant="contained"
           sx={{
             textTransform: "none",
-            backgroundColor: "#0076df",
+            backgroundColor:  theme.palette.primary.main,
             width: { xs: "100%", sm: "auto" },
             px: 5,
             py: 1.2,
             borderRadius: 2.5,
             fontWeight: 600,
             "&:hover": {
-              backgroundColor: "#005cb3",
+              backgroundColor: theme.palette.primary.dark,
             },
           }}
         >
