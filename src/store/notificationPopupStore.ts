@@ -50,7 +50,7 @@ export const useNotificationPopupStore =
         }
 
         return {
-          queue: [...state.queue, ...freshNotifications],
+          queue: [...state.queue, ...freshNotifications].slice(-3),
           seenPopupIds: [...state.seenPopupIds, ...freshNotifications.map((notification) => notification.nr_id)],
         };
       }),

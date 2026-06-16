@@ -25,7 +25,7 @@ export default function NotificationAppSnackbar({
   onClose,
   backgroundcolor,
   messageSnackBar,
-  autoHideDuration = 500000,
+  autoHideDuration = 5000,
   anchorOrigin = { vertical: "bottom", horizontal: "left" },
   topOffset = 24,
 }: NotificationAppSnackbarProps) {
@@ -43,7 +43,6 @@ export default function NotificationAppSnackbar({
             ? {
               top: `${topOffset}px !important`,
             } : {}),
-            //backgroundColor:"black"
         }}
         message={
           <Box
@@ -53,8 +52,7 @@ export default function NotificationAppSnackbar({
             sx={{
               color: "#1f2937",
               minWidth: { xs: 260, sm: 320 },
-              pr: 0.5,
-            
+              pr: 0.5
             }}
           >
             <Box
@@ -69,8 +67,7 @@ export default function NotificationAppSnackbar({
                 background: (theme.palette.primary as any)['100'],
                 color: theme.palette.primary.main,
                 boxShadow: "inset 0 1px 0 rgba(255,255,255,0.8)",
-                flexShrink: 0,
-                
+                flexShrink: 0
               }}
             >
               <IconComponent fontSize="small" />
@@ -88,7 +85,6 @@ export default function NotificationAppSnackbar({
                 letterSpacing: 0.1,
                 color: "black",
                 fontWidth:"bold",
-                //backgroundColor:backgroundcolor
               }}
             >
               <ReactMarkdown
@@ -106,10 +102,8 @@ export default function NotificationAppSnackbar({
               color: "#1f2937",
               border: "1px solid #60a5fa",
               borderRadius: "16px",
-              boxShadow:
-                "0 18px 40px rgba(15, 23, 42, 0.18), 0 2px 6px rgba(37, 99, 235, 0.10)",
-              backgroundImage:
-                "linear-gradient(180deg, rgba(255,255,255,0.98) 0%, rgba(248,250,252,0.98) 100%)",
+              boxShadow: "0 18px 40px rgba(15, 23, 42, 0.18), 0 2px 6px rgba(37, 99, 235, 0.10)",
+              backgroundImage: "linear-gradient(180deg, rgba(255,255,255,0.98) 0%, rgba(248,250,252,0.98) 100%)",
               backdropFilter: "blur(6px)",
               padding: "10px 14px",
               borderLeftWidth: "4px",
@@ -117,15 +111,6 @@ export default function NotificationAppSnackbar({
               borderLeftColor: "#2563eb",
               position: "relative",
               transform: "translateY(-1px)",
-              // "&::after": {
-              //   content: '""',
-              //   position: "absolute",
-              //   inset: "auto 14px 10px 14px",
-              //   height: "1px",
-              //   background:
-              //     "linear-gradient(90deg, rgba(37,99,235,0.25), rgba(37,99,235,0))",
-              //   pointerEvents: "none",
-              // },
             },
           }
         }}

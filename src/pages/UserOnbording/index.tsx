@@ -1,4 +1,4 @@
-import { Box, Button } from "@mui/material";
+import { Box, Button, Typography } from "@mui/material";
 import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import {
@@ -89,66 +89,70 @@ const UserOnboarding = () => {
 
   return (
     <>
-      {/* Button */}
-      <Box sx={{width:{xs:"85%",md:"100%",lg:"100%"}}}>
-      <Box sx={{ display: "flex", justifyContent: "flex-end", mb: 1 }}>
-        <Box sx={{ border:0,marginLeft: "", marginBottom: 1 }}>
-          <Button
-            variant="contained"
-            onClick={() => setOpenModal(true)}
-            sx={{
-              backgroundColor:theme.palette.primary.main , 
-              color: theme.palette.primary.contrastText,
-              padding: "8px 16px", 
-              marginBottom: "12px", 
-              borderRadius: "6px", 
-              textTransform: "none",
-              ...theme.typography.body1, 
-              
-              "&:hover": {
-                backgroundColor: theme.palette.primary.dark, 
-              },
-            }}
-          >
-            User Onboard
-          </Button>
-        </Box>
-      </Box>
-
-      {/* Table */}
-      <Box sx={{paddingRight:0}}>
-      <DataTableContainer title="User Table" >
-        {loading ? (
-          <div className="text-center py-4">Loading...</div>
-        ) : (
-          <DataTable<User> data={users} columns={columns} />
-        )}
-      </DataTableContainer>
-      </Box>
-
-      {/* Modal */}
-      <OnboardUsers
-        open={openModal}
-        title="Onboard User"
-        onClose={() => {
-          setOpenModal(false);
-          reset();
+      <Box
+        sx={{
+          height: "100%",
+          overflowY: "auto",
+          px: { xs: 2, md: 3, xl: 5 },
+          pt: 3,
+          pb: 10,
+          boxSizing: "border-box",
+          background:
+            "linear-gradient(180deg, rgba(248,250,252,0.92) 0%, rgba(255,255,255,1) 100%)",
         }}
-        onSubmit={handleSubmit(onSubmitHandler)}
-        control={control}
-        isLoading={isSubmitting}
-      />
+      >
+        {/* Button */}
+        <Box className="w-full flex pr-5" sx={{ pb: 2 }}>
+          <Box>
+            <Typography
+              variant="h5"
+              fontWeight={700}
+              sx={{ pl: 2 }}
+            > Team Members
+            </Typography>
+          </Box>
+          <div className="ml-auto mb-2">
+            <Button variant="contained" onClick={() => setOpenModal(true)}>
+              User Onboard
+            </Button>
+          </div>
+        </Box>
 
-      {/* Snackbar */}
-      <NotificationAppSnackbar
-        openSnackbar={openSnackbar}
-        onClose={() => setOpenSnackbar(false)}
-        messageSnackBar={snackBarMessage}
-        backgroundcolor={
-          isSuccess ? "rgba(46, 125, 50, 0.95)" : "rgba(211, 47, 47, 0.95)"
-        }
-        icon={isSuccess ? CheckCircleOutlineIcon : CancelIcon}
-      />
+        {/* Table */}
+        <DataTableContainer title="">
+          {loading ? (
+            <div className="text-center py-4">Loading...</div>
+          ) : (
+            <DataTable<User>
+              data={users}
+              columns={columns}
+              tableMaxHeight="none"
+            />
+          )}
+        </DataTableContainer>
+
+        {/* Modal */}
+        <OnboardUsers
+          open={openModal}
+          title="Onboard User"
+          onClose={() => { setOpenModal(false); reset(); }}
+          onSubmit={handleSubmit(onSubmitHandler)}
+          control={control}
+          isLoading={isSubmitting}
+        />
+
+        {/* Snackbar */}
+        <NotificationAppSnackbar
+          openSnackbar={openSnackbar}
+          onClose={() => setOpenSnackbar(false)}
+          messageSnackBar={snackBarMessage}
+          backgroundcolor={
+            isSuccess
+              ? "rgba(46, 125, 50, 0.95)"
+              : "rgba(211, 47, 47, 0.95)"
+          }
+          icon={isSuccess ? CheckCircleOutlineIcon : CancelIcon}
+        />
       </Box>
     </>
 

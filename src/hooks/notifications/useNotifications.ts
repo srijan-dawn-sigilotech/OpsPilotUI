@@ -13,7 +13,7 @@ interface SyncNotificationResponse {
   popups: PopupNotification[];
 }
 
-export const NOTIFICATION_SYNC_INTERVAL_MS = 20_000;
+export const POLLING_INTERVAL = 20_000;       // polling = 20 seconds
 
 export const useNotifications = (
   params: getUserNotificationType,
@@ -44,7 +44,7 @@ export const useSyncNotifications = (enabled = true) => {
       pushNotifications(syncData.popups ?? []);
       return syncData;
     }, enabled,
-    refetchInterval: enabled ? NOTIFICATION_SYNC_INTERVAL_MS : false,
+    refetchInterval: enabled ? POLLING_INTERVAL : false,
     refetchIntervalInBackground: true,
   });
 };
