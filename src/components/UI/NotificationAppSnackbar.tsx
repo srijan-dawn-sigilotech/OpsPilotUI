@@ -29,7 +29,6 @@ export default function NotificationAppSnackbar({
   anchorOrigin = { vertical: "bottom", horizontal: "left" },
   topOffset = 24,
 }: NotificationAppSnackbarProps) {
- console.log('first', backgroundcolor)
   return (
     <>
       <Snackbar
