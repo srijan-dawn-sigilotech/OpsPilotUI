@@ -108,6 +108,17 @@ const MyRunbook = () => {
     return Number.isFinite(parsedId) ? parsedId : null;
   };
 
+  const navigateToCreatedRunbook = (data: any) => {
+    const createdRunbookId = extractRunbookIdFromAIResponse(data);
+
+    if (createdRunbookId) {
+      navigate(ROUTES.runbookDetails.replace(":id", String(createdRunbookId)));
+      return true;
+    }
+
+    return false;
+  };
+
   const onCreateRunbook = async (data: RunbookFormValues) => {
     try {
       if (!data.runbookName) return;
@@ -117,6 +128,7 @@ const MyRunbook = () => {
         startDate: data.startDate ? dayjs(data.startDate).toISOString() : null,
       };
       const res = await createRunbook(payload);
+      navigateToCreatedRunbook(res.data);
       handleRunbookFetch(selectedFilterStatus);
       setStatusFilterRefreshToken((prev) => prev + 1);
       setOpenModal(false);
@@ -163,13 +175,14 @@ const MyRunbook = () => {
     if (!pendingTemplateId) return;
 
     try {
-      await useRunbookTemplate(pendingTemplateId);
+      const res = await useRunbookTemplate(pendingTemplateId);
       setSnack({
         open: true,
         message: "Runbook created successfully",
         isSuccess: true,
       });
 
+      navigateToCreatedRunbook(res.data);
       setStatusFilterRefreshToken((prev) => prev + 1);
       handleRunbookFetch();
     } catch (err) {
@@ -223,12 +236,11 @@ const MyRunbook = () => {
         message: "Runbook Generated Successfully Using AI",
         isSuccess: true,
       });
-      const generatedRunbookId = extractRunbookIdFromAIResponse(res.data);
+      const didNavigate = navigateToCreatedRunbook(res.data);
       setOpenAIModal(false);
       setOpenModal(false);
-
-      if (generatedRunbookId) {
-        navigate(ROUTES.runbookDetails.replace(":id", String(generatedRunbookId)));
+      if (!didNavigate) {
+        console.warn("AI runbook creation did not return a runbook id");
       }
     } catch (error) {
       console.error("Failed to Generate Runbook Using AI:", error);
