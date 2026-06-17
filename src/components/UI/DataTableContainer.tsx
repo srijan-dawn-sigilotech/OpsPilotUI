@@ -1,5 +1,5 @@
 import React from "react";
-import { Typography, Paper } from "@mui/material";
+import { Typography, Paper, Box } from "@mui/material";
 
 interface DataTableContainerProps {
   title?: React.ReactNode;
@@ -10,7 +10,8 @@ interface DataTableContainerProps {
 
 const DataTableContainer: React.FC<DataTableContainerProps> = ({ title, filters, children }) => {
   return (
-    <Paper sx={{ borderRadius: "10px", boxShadow: 0, width: "100%", mb: 1 }}>
+    <Box sx={{width:{xs:'90%',sm:'94%',lg:'100%'}, paddingLeft:{xs:1,md:0},paddingRight:{xs:3,md:0},border:0}}>
+    <Paper sx={{ borderRadius: "10px", boxShadow: 0, width: "100%", mb: 1, border:0 }}>
       {(title || filters) && (
         <div className="flex items-center justify-between">
           {title && (
@@ -27,6 +28,7 @@ const DataTableContainer: React.FC<DataTableContainerProps> = ({ title, filters,
       )}
       {children}
     </Paper >
+    </Box>
   );
 };
 

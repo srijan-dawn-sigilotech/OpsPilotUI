@@ -2,7 +2,7 @@ import { Navigate, Outlet,useLocation } from 'react-router-dom';
 
 import { ROUTES } from '../routes/Routes';
 import { useAuthStore } from '../store/AuthStore';
-import AuthFeedback from '../components/Auth/AuthFeedback';
+import AuthFeedback from '../components/Auth/SessionExpireDialogue';
 import { ROLE_PERMISSIONS } from '../constants/permissions';
 import { ROLE_REDIRECT } from '../constants/roleRedirect';
  

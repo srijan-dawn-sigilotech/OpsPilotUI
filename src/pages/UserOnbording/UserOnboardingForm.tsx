@@ -1,9 +1,14 @@
 import PersonIcon from "@mui/icons-material/Person";
 import ApartmentRoundedIcon from "@mui/icons-material/ApartmentRounded";
-import { FormInputSelectV2, FormInputTextV2 } from "../../components/UI/InputFields";
+import {
+  FormInputPhoneV2,
+  FormInputSelectV2,
+  FormInputTextV2,
+} from "../../components/UI/InputFields";
 import { ROLES } from "../../constants/roles";
 import type { Control } from "react-hook-form";
 import CommonFormModal from "../../components/UI/CommonFormModal";
+import PhoneIcon from "@mui/icons-material/Phone";
 
 const RoleMenus = [ROLES.COMMANDER, ROLES.OPERATOR];
 
@@ -22,7 +27,7 @@ export default function OnboardUsers({
   onClose,
   onSubmit,
   control,
-  isLoading
+  isLoading,
 }: Props) {
   return (
     <CommonFormModal
@@ -54,16 +59,26 @@ export default function OnboardUsers({
         noColon
         labelIcon={<ApartmentRoundedIcon color="primary" />}
       />
-
+       <FormInputPhoneV2
+        id="companyContact"
+        name="companyContact"
+        control={control}
+        label="Contact Number"
+        placeholder="Enter Phone Number"
+        // defaultCountry="NL" 
+        required={false}
+      
+      />
       <FormInputSelectV2
         control={control}
         name="role"
         label="Role"
         menus={RoleMenus}
         rules={{ required: "Please select role" }}
-        required
+        //required
         noColon
       />
+     
     </CommonFormModal>
   );
 }
