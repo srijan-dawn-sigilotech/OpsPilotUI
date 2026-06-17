@@ -74,7 +74,7 @@ export const RunbookStage = ({
   const actions = isDraft
     ? [
       {
-        label: "Step",
+        label: "Add Step",
         icon: <AddIcon />,
         onClick: () =>
           handleOpenDrawer(
@@ -89,7 +89,7 @@ export const RunbookStage = ({
           ),
       },
       {
-        label: "Gate",
+        label: "Add Gate",
         icon: (
           <CropSquareIcon sx={{ transform: "rotate(45deg)", fontSize: "10px" }} />
         ),
@@ -227,7 +227,8 @@ export const RunbookStage = ({
               onClick={(e) => e.stopPropagation()}
             >
               <MobileActionMenu
-                actions={actions.map(({ label, onClick }) => ({
+                actions={actions.map(({ label,icon, onClick }) => ({
+                  icon,
                   label,
                   onClick,
                 }))}

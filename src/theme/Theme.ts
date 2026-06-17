@@ -75,13 +75,13 @@ const theme = createTheme({
         fontSize: "1.3rem",
       },
       "@media (min-width:1200px)": {
-        fontSize: "1.5rem",
+        fontSize: "1.8rem",
       },
     },
     body1: {
       fontSize: "0.875rem",
       "@media (min-width:900px)": {
-        fontSize: "0.95rem",
+        fontSize: "0.85rem",
       },
       "@media (min-width:1200px)": {
         fontSize: "1rem",

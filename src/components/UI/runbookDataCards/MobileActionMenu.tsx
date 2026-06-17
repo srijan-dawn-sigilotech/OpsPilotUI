@@ -55,7 +55,7 @@ export default function MobileActionMenu({ actions,threeDotbuttonSx  }: MobileAc
         <MoreVertOutlinedIcon sx={{ color: "grey.600" }} />
       </Button>
 
-      <Popper open={open} anchorEl={anchorRef.current} placement="bottom-start" transition>
+      <Popper open={open} anchorEl={anchorRef.current} placement="bottom-start" transition >
         {({ TransitionProps }) => (
           <Grow {...TransitionProps}>
             <Paper>
@@ -67,14 +67,14 @@ export default function MobileActionMenu({ actions,threeDotbuttonSx  }: MobileAc
                       onClick={(e) => handleActionClick(e, action.onClick!)}
                       sx={{ display: "flex", alignItems: "center", gap: 1, ...action.sx }}
                     >
-                      {/* ✅ Icon */}
+                      {/* Icon */}
                       {action.icon && (
-                        <Box sx={{ display: "flex", alignItems: "center", width: 24 }}>
+                        <Box sx={{ display: "flex",justifyContent:"center", alignItems: "center", width: 24,height:24,border:0, fontSize: "12px", }}>
                           {action.icon}
                         </Box>
                       )}
 
-                      {/* ✅ Label */}
+                      {/* Label */}
                       {action.label}
                   </MenuItem>
                   ))}

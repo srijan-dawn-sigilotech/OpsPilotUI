@@ -1,10 +1,5 @@
 import React, { useEffect, useState } from "react";
-import {
-  Box,
-  Paper,
-  Typography,
-  Button,
-} from "@mui/material";
+import { Box, Paper, Typography, Button } from "@mui/material";
 import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
 import PersonIcon from "@mui/icons-material/Person";
 import LockOpenIcon from "@mui/icons-material/LockOpen";
@@ -12,25 +7,29 @@ import LockOutlineIcon from "@mui/icons-material/LockOutline";
 import VisibilityOffIcon from "@mui/icons-material/VisibilityOff";
 import RemoveRedEyeIcon from "@mui/icons-material/RemoveRedEye";
 import { useNavigate } from "react-router-dom";
-import CancelIcon from '@mui/icons-material/Cancel';
-import ApartmentRoundedIcon from '@mui/icons-material/ApartmentRounded';
-import { InputTextField } from "../../../components/UI/InputFields";
+import CancelIcon from "@mui/icons-material/Cancel";
+import ApartmentRoundedIcon from "@mui/icons-material/ApartmentRounded";
+import {
+  InputTextField,
+} from "../../../components/UI/InputFields";
 import NotificationAppSnackbar from "../../../components/UI/NotificationAppSnackbar";
 import { companyRegister } from "../../../services/login";
 import axios from "axios";
 import { ROUTES } from "../../../routes/Routes";
 import theme from "../../../theme/Theme";
-
-
+import PhoneIcon from "@mui/icons-material/Phone";
 
 export default function CompanyOnboardingSignIn() {
   const navigate = useNavigate();
   const [showPassword, setShowPassword] = useState(false);
-  const [companyDetails, setCompanyDetails] = useState({ cName: "", cEmail: "", cPass: "" });
+  const [companyDetails, setCompanyDetails] = useState({
+    cName: "",
+    cEmail: "",
+    cPass: "",
+  });
   const [openSnackbar, setOpenSnackbar] = useState(false);
-  const [isSuccess, setIsSuccess] = useState(true)
-  const [snackBarMessage, setSnackBarMessage] = useState("")
-
+  const [isSuccess, setIsSuccess] = useState(true);
+  const [snackBarMessage, setSnackBarMessage] = useState("");
 
   useEffect(() => {
     if (openSnackbar && isSuccess) {
@@ -38,36 +37,33 @@ export default function CompanyOnboardingSignIn() {
     }
   }, [openSnackbar, isSuccess, navigate]);
 
-
-
-  const handleSubmit = async (
-    e: React.FormEvent<HTMLFormElement>
-  ) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     try {
-       await companyRegister({
+      await companyRegister({
         companyName: companyDetails.cName,
         adminEmail: companyDetails.cEmail,
         adminPassword: companyDetails.cPass,
-        description: ""
+        description: "",
+        //phone: data.companyContact,
       });
-     
+
       setOpenSnackbar(true);
       setIsSuccess(true);
-      setSnackBarMessage("Login Successfull")
-
-
-    }
-    catch (error: unknown) {
+      setSnackBarMessage("Login Successfull");
+    } catch (error: unknown) {
       if (axios.isAxiosError(error)) {
- 
-        setSnackBarMessage(error.response?.data?.message || error.response?.data?.error || error.message || "Wrong Password");
+        setSnackBarMessage(
+          error.response?.data?.message ||
+            error.response?.data?.error ||
+            error.message ||
+            "Wrong Password",
+        );
       } else {
         console.error(error);
       }
       setOpenSnackbar(true);
       setIsSuccess(false);
-
     }
   };
 
@@ -77,13 +73,12 @@ export default function CompanyOnboardingSignIn() {
       justifyContent="center"
       alignItems="center"
       height="100vh"
-      sx={{backgroundColor:theme.palette.primary.contrastText}}
+      sx={{ backgroundColor: theme.palette.primary.contrastText }}
     >
       <Paper elevation={6} sx={{ width: 400, p: 4, borderRadius: 3 }}>
         <Typography variant="h5" fontWeight={600} textAlign="center" mb={3}>
           Company Onboarding
         </Typography>
-
 
         <form onSubmit={handleSubmit}>
           {/* ================= Company Name ================= */}
@@ -114,6 +109,7 @@ export default function CompanyOnboardingSignIn() {
             type={showPassword ? "text" : "password"}
             value={companyDetails.cPass}
             placeholder="Enter Password"
+            
             onChange={(e) =>
               setCompanyDetails({ ...companyDetails, cPass: e.target.value })
             }
@@ -122,19 +118,28 @@ export default function CompanyOnboardingSignIn() {
             onEndIconClick={() => setShowPassword((prev) => !prev)}
           />
 
+       
+
           <Button
             type="submit"
             fullWidth
             variant="contained"
-            sx={{ mt: 3, py: 1.2, borderRadius: 2, textTransform: 'none' }}
+            sx={{ mt: 3, py: 1.2, borderRadius: 2, textTransform: "none" }}
           >
             Sign Up
           </Button>
         </form>
       </Paper>
 
-      <NotificationAppSnackbar openSnackbar={openSnackbar} onClose={() => setOpenSnackbar(false)} messageSnackBar={snackBarMessage} backgroundcolor={isSuccess ? "rgba(46, 125, 50, 0.95)" : "rgba(211, 47, 47, 0.95)"} icon={isSuccess ? CheckCircleOutlineIcon : CancelIcon} />
-
+      <NotificationAppSnackbar
+        openSnackbar={openSnackbar}
+        onClose={() => setOpenSnackbar(false)}
+        messageSnackBar={snackBarMessage}
+        backgroundcolor={
+          isSuccess ? "rgba(46, 125, 50, 0.95)" : "rgba(211, 47, 47, 0.95)"
+        }
+        icon={isSuccess ? CheckCircleOutlineIcon : CancelIcon}
+      />
     </Box>
   );
 }

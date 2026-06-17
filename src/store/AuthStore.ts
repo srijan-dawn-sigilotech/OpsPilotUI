@@ -8,12 +8,21 @@ interface Company {
   adminEmail?: string;
   description?: string;
 }
-interface User {
+export interface User {
   userId: number;
   username: string;
-  email?: string;
-  role: Role;
-  company: Company;   
+  email: string;
+  role: string;
+  company: {
+    companyId: number;
+    companyName: string;
+    adminEmail: string;
+    description: string;
+  };
+  phoneNumber?: string | null;
+  createdAt?: string;
+  exp?: number;
+  iat?: number;
 }
 interface AuthStore {
   token: string | null;

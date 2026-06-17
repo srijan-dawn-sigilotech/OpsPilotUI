@@ -13,6 +13,8 @@ import CancelIcon from "@mui/icons-material/Cancel";
 import { meService } from "../../services/login";
 import { getUsersByCompanyId, userRegister } from "../../services/user";
 import theme from "../../theme/Theme";
+import { parsePhoneNumber } from "react-phone-number-input";
+
 export type User = {
   userId: number;
   email: string;
@@ -32,6 +34,14 @@ const UserOnboarding = () => {
   const { control, handleSubmit, reset } = useForm();
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  const formatPhoneForBackend = (value: string) => {
+    if (!value) return "";
+    const phone = parsePhoneNumber(value);
+    if (!phone) return value;
+
+    return `+${phone.countryCallingCode} ${phone.nationalNumber}`;
+  };
+  
   const fetchUsers = async () => {
     try {
       const meRes = await meService();
@@ -52,10 +62,12 @@ const UserOnboarding = () => {
   const onSubmitHandler = async (data: any) => {
     try {
       setIsSubmitting(true);
+      const formattedPhone = formatPhoneForBackend(data.companyContact);
       await userRegister({
         role: data.role,
         email: data.email,
         username: data.username,
+        phoneNumber: formattedPhone,
       });
 
       setOpenModal(false);
@@ -93,7 +105,7 @@ const UserOnboarding = () => {
         sx={{
           height: "100%",
           overflowY: "auto",
-          px: { xs: 2, md: 3, xl: 5 },
+          px: { xs: 0, md: 3, xl: 5 },
           pt: 3,
           pb: 10,
           boxSizing: "border-box",
@@ -102,24 +114,22 @@ const UserOnboarding = () => {
         }}
       >
         {/* Button */}
-        <Box className="w-full flex pr-5" sx={{ pb: 2 }}>
-          <Box>
-            <Typography
-              variant="h5"
-              fontWeight={700}
-              sx={{ pl: 2 }}
+        <Box className=" flex pr-5" sx={{ pb: 2, width:{xs:'90%',sm:'95%',lg:'100%'} }}>
+          <Box sx={{ display:"flex", alignItems:'center',justifyContent:'center',border:0}}>
+            <Box
+              sx={{ pl: 2, ...theme.typography.h5, fontWeight:700,}}
             > Team Members
-            </Typography>
+            </Box>
           </Box>
           <div className="ml-auto mb-2">
-            <Button variant="contained" onClick={() => setOpenModal(true)}>
+            <Button variant="contained" onClick={() => setOpenModal(true)} sx={{ ...theme.typography.body1}}>
               User Onboard
             </Button>
           </div>
         </Box>
 
         {/* Table */}
-        <DataTableContainer title="">
+        <DataTableContainer title="" >
           {loading ? (
             <div className="text-center py-4">Loading...</div>
           ) : (
@@ -155,7 +165,6 @@ const UserOnboarding = () => {
         />
       </Box>
     </>
-
   );
 };
 
