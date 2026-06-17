@@ -104,15 +104,7 @@ const MyRunbook = () => {
   const navigate = useNavigate();
 
   const extractRunbookIdFromAIResponse = (data: any): number | null => {
-    const candidate =
-      data?.runbookId ??
-      data?.id ??
-      data?.data?.runbookId ??
-      data?.data?.id ??
-      data?.runbook?.runbookId ??
-      data?.runbook?.id;
-
-    const parsedId = Number(candidate);
+    const parsedId = Number(data?.runbookId);
     return Number.isFinite(parsedId) ? parsedId : null;
   };
 
