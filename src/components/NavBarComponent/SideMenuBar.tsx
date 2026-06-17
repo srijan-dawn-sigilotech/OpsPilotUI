@@ -29,7 +29,7 @@ import { ROUTES } from "../../routes/Routes";
 import { hasAccess } from "../../utils/hasAccess";
 import type { Role } from "../../constants/roles";
 import { useAuthStore } from "../../store/AuthStore";
-import { showAuthSnackbar } from "../Auth/AuthFeedback";
+import { showAuthSnackbar } from "../Auth/SessionExpireDialogue";
 
 const drawerWidth = 240;
 
