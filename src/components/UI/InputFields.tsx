@@ -391,7 +391,7 @@ export function FormInputTextV2({
               border: "0px !important",
               boxShadow: "none !important", 
               outline: "none !important",
-              ...theme.typography.body2
+              
               
             }}
           />
