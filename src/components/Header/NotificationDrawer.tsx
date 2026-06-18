@@ -175,6 +175,7 @@ const NotificationDrawer = ({ open, onClose }: NotificationDrawerType) => {
     try {
       await readAll(undefined);
       setSelectedIds([]);
+      setIsRead(true);
       await syncNotifications();
       await refetchNotifications();
     } catch (error) {
@@ -207,8 +208,11 @@ const NotificationDrawer = ({ open, onClose }: NotificationDrawerType) => {
     try {
       await deleteAll(undefined);
       setSelectedIds([]);
-      await syncNotifications();
-      await refetchNotifications();
+      setIsRead(true);
+      await Promise.all([
+       syncNotifications(),
+       refetchNotifications()
+      ]);
     } catch (error) {
       console.error("Delete all notifications failed", error);
     }
