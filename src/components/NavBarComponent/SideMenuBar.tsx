@@ -183,7 +183,9 @@ export default function MiniDrawer() {
                   paddingLeft: 2.5,
                   display: "flex",
                   gap: 1,
+                  cursor:"pointer",
                 }}
+                onClick={()=> navigate(ROUTES.home)}
               >
                 <img src={Logo} width={30} />
                 {open && (
