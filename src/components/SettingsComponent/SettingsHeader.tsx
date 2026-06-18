@@ -6,15 +6,18 @@ const SettingsHeader = () => {
      <Box
           sx={{
             width: "100%",
-            p: 4,
+            p: {xs:1,sm:2,md:3,lg:4},
             borderBottom: `1px solid ${theme.palette.secondary.contrastText}` ,
+            border:0,
+           
           }}
         >
           <Typography
-            variant="h5"
+            // variant="h5"
             sx={{
               fontWeight: 600,
-              fontSize: "1.5rem",
+              ...theme.typography.h5,
+              //fontSize: "1.5rem",
               color: "black",
               mb: 0.5,
             }}

@@ -80,9 +80,38 @@ const theme = createTheme({
     },
     body1: {
       fontSize: "0.875rem",
+      "@media (min-width:360px)": {
+        fontSize: "0.85rem",
+      },
+      "@media (min-width:720px)": {
+        fontSize: "0.85rem",
+      },
       "@media (min-width:900px)": {
         fontSize: "0.85rem",
       },
+       "@media (min-width:1050px)": {
+    fontSize: "0.925rem",
+  },
+      "@media (min-width:1200px)": {
+        fontSize: "1rem",
+      },
+    },
+    body2: {
+      fontSize: "0.875rem",
+      fontWeight: 600,
+       
+      "@media (min-width:360px)": {
+        fontSize: "0.95rem",
+      },
+      "@media (min-width:720px)": {
+        fontSize: "0.95rem",
+      },
+      "@media (min-width:900px)": {
+        fontSize: "0.95rem",
+      },
+       "@media (min-width:1050px)": {
+    fontSize: "1rem",
+  },
       "@media (min-width:1200px)": {
         fontSize: "1rem",
       },

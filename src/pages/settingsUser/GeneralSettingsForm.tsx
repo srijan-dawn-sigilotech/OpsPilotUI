@@ -82,7 +82,8 @@ export const GeneralSettingsForm = () => {
         //maxHeight:'150%',
         maxWidth: "700px",
         width: "100%",
-        //overflowY:"scroll"
+        //overflowY:"scroll",
+        border:0
       }}
     >
       {/* ================= FULL NAME ROW ================= */}
@@ -95,7 +96,7 @@ export const GeneralSettingsForm = () => {
         }}
       >
         <Box sx={{ minWidth: { sm: "160px" } }}>
-          <Typography fontWeight={600}>Full Name</Typography>
+          <Typography fontWeight={600} sx={{...theme.typography.body2, }}>Full Name</Typography>
           <Typography
             variant="caption"
             color="text.secondary"
@@ -119,7 +120,7 @@ export const GeneralSettingsForm = () => {
         }}
       >
         <Box sx={{ minWidth: { sm: "160px" } }}>
-          <Typography fontWeight={600}>Role</Typography>
+          <Typography fontWeight={600} sx={{...theme.typography.body2}}>Role</Typography>
           <Typography
             variant="caption"
             color="text.secondary"
@@ -136,6 +137,7 @@ export const GeneralSettingsForm = () => {
       {/* ================= EMAIL ROW ================= */}
       <Box
         sx={{
+          
           display: "flex",
           flexDirection: { xs: "column", sm: "row" },
           alignItems: { xs: "flex-start", sm: "center" },
@@ -143,7 +145,7 @@ export const GeneralSettingsForm = () => {
         }}
       >
         <Box sx={{ minWidth: { sm: "160px" } }}>
-          <Typography fontWeight={600}>Email Address</Typography>
+          <Typography fontWeight={600} sx={{...theme.typography.body2}}>Email Address</Typography>
           <Typography
             variant="caption"
             color="text.secondary"
@@ -215,6 +217,7 @@ export const GeneralSettingsForm = () => {
             py: 1.2,
             borderRadius: 2.5,
             fontWeight: 600,
+            
             "&:hover": {
               backgroundColor: theme.palette.primary.dark,
             },

@@ -58,8 +58,9 @@ const AccountPopover = ({ open, onClose, stringAvatar }: AccountPopoverProps) =>
       slotProps={{
         paper: {
           sx: {
-            visibility: { xs: 'hidden', sm: 'hidden', md: 'visible', lg: 'visible' },
-            width: 360,
+            
+           // visibility: { xs: 'hidden', sm: 'hidden', md: 'visible', lg: 'visible' },
+            width: {xs:220,md:260,lg:360},
             borderRadius: "4px",
             boxShadow: "0px 4px 16px rgba(0, 0, 0, 0.15)",
           },
@@ -70,6 +71,7 @@ const AccountPopover = ({ open, onClose, stringAvatar }: AccountPopoverProps) =>
       <Box display="flex" px={3} py={2} gap={3} alignItems="flex-start">
         <Avatar
           sx={{
+            display: { xs: 'none', sm: 'none', md: 'flex', lg: 'flex' },
             bgcolor: theme.palette.runbookStatuses.active.bg,
             color: theme.palette.runbookStatuses.active.main,
             width: 72,
@@ -143,11 +145,13 @@ const AccountPopover = ({ open, onClose, stringAvatar }: AccountPopoverProps) =>
         display="flex"
         alignItems="center"
         gap={1.5}
-        px={3}
+        // px={3}
         py={3}
         sx={{
           cursor: "pointer",
-          "&:hover": { backgroundColor: theme.palette.secondary.light },
+          px: { xs: 1, md: 2, lg: 3 },
+          py: { xs: 1, md: 2, lg: 3 },
+          "&:hover": { backgroundColor: theme.palette.secondary.light, },
         }}
         onClick={handleLogoutClick}
       >

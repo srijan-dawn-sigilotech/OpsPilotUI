@@ -192,6 +192,7 @@ export default function ChangePasswordForm({
                   "&:hover": {
                     backgroundColor: theme.palette.primary.dark,
                   },
+                  
                 }}
               >
                 Save Changes
@@ -207,16 +208,20 @@ export default function ChangePasswordForm({
                   onClick={() => handleForgetPassword()}
                   sx={{
                     color: "primary.main",
-                    marginTop:{xs:2,md:0,lg:0},
+                    border:0,
+                    display:"flex",
+                    justifyContent:'center',
+                    marginTop:{xs:1,md:0,lg:0},
                     cursor: "pointer", 
                     userSelect: "none", 
+                    ...theme.typography.body1,
                     "&:hover": {
                       color: "primary.dark", 
                       textDecoration: "underline",
                     },
                   }}
                 >
-                  Forget Password?
+                  Forget Password ?
                 </Typography>
               </Box>
             </Box>

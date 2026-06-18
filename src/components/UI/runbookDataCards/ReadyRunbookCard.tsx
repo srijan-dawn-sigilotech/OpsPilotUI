@@ -114,7 +114,7 @@ const ReadyRunbookCard = ({
           >
             {runbookDescription}
           </Box>
-          <Box>
+          {/* <Box>
             Last simulated:{" "}
             {new Date(createdAt).toLocaleDateString("en-In", {
               day: "2-digit",
@@ -123,7 +123,7 @@ const ReadyRunbookCard = ({
               hour: "2-digit",
               minute: "2-digit",
             })}
-          </Box>
+          </Box> */}
           <Box>Ready to run - awaiting trigger event</Box>
         </Box>
         {/* <RunbookProgressBar /> */}

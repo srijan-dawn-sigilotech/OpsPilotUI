@@ -217,10 +217,11 @@ export function FormInput({
         <InputLabel
           htmlFor={id ?? name}
           sx={{
-            mb: 1,
+            mb: {xs:0,md:1,lg:1},
             textWrap: "wrap",
             color: "label.default",
             fontWeight: bold ? "bold" : "normal",
+            ...theme.typography.body1
           }}
         >
           {labelIcon && <span>{labelIcon}</span>} {label ?? defaultLabel}
@@ -390,6 +391,7 @@ export function FormInputTextV2({
               border: "0px !important",
               boxShadow: "none !important", 
               outline: "none !important",
+              ...theme.typography.body2
               
             }}
           />
@@ -1025,7 +1027,7 @@ export function FormInputPhoneV2({
           international={false}
           ref={field.ref}
           onChange={handlePhoneChange}
-          defaultCountry={defaultCountry|| "NL"}
+          //defaultCountry={defaultCountry|| "NL"}
           inputComponent={PhoneInputComponent} 
         />
 
