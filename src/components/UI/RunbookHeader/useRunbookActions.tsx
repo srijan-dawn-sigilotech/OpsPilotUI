@@ -147,7 +147,7 @@ export const useRunbookActions = (props: Props): RunbookAction[] => {
         icon: props.isPaused ? (
           <PlayArrowIcon sx={{ color: theme.palette.success.main }} />
         ) : (
-          <PauseIcon sx={{ color: theme.palette.primary.main }} />
+          <PauseIcon sx={{ color: theme.palette.runbookStatuses.ready.main }} />
         ),
         onClick: () => props.handlePause(props.runbookId, props.isPaused),
         sx: {
@@ -155,16 +155,24 @@ export const useRunbookActions = (props: Props): RunbookAction[] => {
             xs: "transparent",
             lg: props.isPaused
               ? theme.palette.runbookStatuses.approve.bg
-              : theme.palette.primary.light,
+              : theme.palette.runbookStatuses.ready.bg,
           },
            color: props.isPaused
               ? theme.palette.runbookStatuses.approve.main
-              : theme.palette.primary.dark,
+              : theme.palette.runbookStatuses.ready.main,
+          border: {
+            xs: "none",
+            lg: `1px solid ${
+              props.isPaused
+                ? theme.palette.runbookStatuses.approve.main
+                : theme.palette.runbookStatuses.ready.main
+            }`,
+          },
           fontWeight: "bold",
           "&:hover": {
             bgcolor: props.isPaused
-              ? "#C8E6C9"
-              : (theme.palette.primary as any)[100],
+              ? theme.palette.runbookStatuses.approve.bg
+              : theme.palette.runbookStatuses.ready.bg,
           },
         },
       },
