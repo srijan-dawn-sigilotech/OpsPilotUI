@@ -107,7 +107,7 @@ const theme = createTheme({
         fontSize: "0.95rem",
       },
       "@media (min-width:900px)": {
-        fontSize: "0.95rem",
+        fontSize: "0.85rem",
       },
        "@media (min-width:1050px)": {
     fontSize: "1rem",

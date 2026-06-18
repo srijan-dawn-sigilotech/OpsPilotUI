@@ -126,6 +126,7 @@ export const RunbookHeader = ({
     // fetchGates,
     // fetchTasks,
     // createRunbookTemplate,
+    fetchCounts,
     setSelectedFilterStatus,
   } = useRunbookStore();
  
@@ -152,6 +153,7 @@ export const RunbookHeader = ({
       fetchRunbookDetails(Number(runbookId));
     }
     handleGetCompleteTemplate();
+    fetchCounts();
     closeExecutionSnack();
   }, []);
 
@@ -378,6 +380,7 @@ export const RunbookHeader = ({
       if (success) {
         setOpenCreateManualModal(false);
         await fetchRunbookDetails(Number(runbookId));
+        await fetchCounts();
       }
     } catch (error) {
       console.error("Update failed", error);
@@ -388,6 +391,7 @@ export const RunbookHeader = ({
     try {
       await deleteRunbook(Number(runbookId));
       fetchRunbookDetails(Number(runbookId));
+      fetchCounts();
     } catch (error) {
       console.error("Delete failed", error);
     }
@@ -395,6 +399,7 @@ export const RunbookHeader = ({
   const createRunbookTemplateHandler = async (id: number): Promise<void> => {
     await createRunbookTemplate(id);
     fetchRunbookDetails(Number(runbookId));
+    fetchCounts();
 
   };
 

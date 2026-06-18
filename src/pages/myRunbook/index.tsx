@@ -33,6 +33,8 @@ import ViewQuiltIcon from "@mui/icons-material/ViewQuilt";
 import { useRunbookStore } from "../../store/runbookStore";
 import AutoAwesomeIcon from "@mui/icons-material/AutoAwesome";
 import { getAIResponse } from "../../services/AI-chatbot";
+import { useNavigate } from "react-router-dom";
+import { ROUTES } from "../../routes/Routes";
 import theme from "../../theme/Theme";
 
 type RunbookFormValues = {
@@ -94,7 +96,17 @@ const MyRunbook = () => {
   const [pendingTemplateId, setPendingTemplateId] = useState<number | null>(
     null,
   );
-  const { selectedFilterStatus, setSelectedFilterStatus } = useRunbookStore();
+  const {
+    selectedFilterStatus,
+    setSelectedFilterStatus,
+    fetchCounts,
+  } = useRunbookStore();
+  const navigate = useNavigate();
+
+  const extractRunbookIdFromAIResponse = (data: any): number | null => {
+    const parsedId = Number(data?.runbookId);
+    return Number.isFinite(parsedId) ? parsedId : null;
+  };
 
   const onCreateRunbook = async (data: RunbookFormValues) => {
     try {
@@ -205,13 +217,19 @@ const MyRunbook = () => {
           aiPrompt,
       );
       setAIResponse(res.data);
+      await fetchCounts();
       setSnack({
         open: true,
         message: "Runbook Generated Successfully Using AI",
         isSuccess: true,
       });
+      const generatedRunbookId = extractRunbookIdFromAIResponse(res.data);
       setOpenAIModal(false);
       setOpenModal(false);
+
+      if (generatedRunbookId) {
+        navigate(ROUTES.runbookDetails.replace(":id", String(generatedRunbookId)));
+      }
     } catch (error) {
       console.error("Failed to Generate Runbook Using AI:", error);
       setSnack({
