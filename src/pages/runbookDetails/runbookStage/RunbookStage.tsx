@@ -29,6 +29,7 @@ type StageModalProp = {
   stageId: number;
   runbookStatus?: string;
   setIsTaskDrawerOpen: (open: boolean) => void;
+  allSimsLocked: boolean;
 };
 
 export const RunbookStage = ({
@@ -36,6 +37,7 @@ export const RunbookStage = ({
   stageData,
   stageId,
   setIsTaskDrawerOpen,
+  allSimsLocked,
 }: StageModalProp) => {
 
   const { tasks: taskData, gates: gateData } = useRunbookStore();
@@ -251,6 +253,7 @@ export const RunbookStage = ({
                 runbookStatus={runbookStatus}
                 startIcon={<ViewCompactIcon sx={{ fontSize: 15, marginRight: 2 }} />}
                 isFeedback={task?.simFeedback}
+                allSimsLocked={allSimsLocked}
                 onClick={() =>
                   handleOpenDrawer(
                     <Box
@@ -286,6 +289,7 @@ export const RunbookStage = ({
                 gate={gate}
                 isGate={true}
                 simStatus={gate?.simStatus}
+                allSimsLocked={allSimsLocked}
                 startIcon={<CropSquareIcon sx={{ transform: "rotate(45deg)", fontSize: 6, marginRight: 3, color: "blue", backgroundColor: theme.palette.primary.main }} />}
                 onClick={() =>
                   handleOpenDrawer(
