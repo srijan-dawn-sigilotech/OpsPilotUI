@@ -8,7 +8,7 @@ const SettingsHeader = () => {
             width: "100%",
             p: {xs:1,sm:2,md:3,lg:4},
             borderBottom: `1px solid ${theme.palette.secondary.contrastText}` ,
-            border:0,
+            
            
           }}
         >

@@ -49,7 +49,7 @@ export const GeneralSettingsForm = () => {
 
   const onSubmit = async (formData: any) => {
     const formattedPhone = formatPhoneForBackend(formData.companyContact);
-    console.log("FORM VALUE:", formattedPhone);
+    
     try {
       await editUserDetails({
         username: formData?.firstName,
