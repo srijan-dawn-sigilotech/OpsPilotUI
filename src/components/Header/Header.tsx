@@ -87,7 +87,7 @@ const Header = ({ onOpenDrawer }: { onOpenDrawer: () => void }) => {
           <Box >
             <Typography
               sx={{
-                ...theme.typography.body2
+                ...theme.typography.h6
               }}
               fontWeight={500}
               textTransform="capitalize"
