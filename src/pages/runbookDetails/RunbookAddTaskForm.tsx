@@ -202,9 +202,12 @@ const closeSnack = () => {
     taskName?: string;
     stageId?: number;
   };
-  const isValidRunbookStatus = runbookStatus === RUNBOOK_STATUS.READY || runbookStatus === RUNBOOK_STATUS.ACTIVE;
+
+  const isValidRunbookStatus = runbookStatus === RUNBOOK_STATUS.READY || runbookStatus === RUNBOOK_STATUS.ACTIVE 
+  const isNotValidRunbookStatus=runbookStatus === RUNBOOK_STATUS.UPCOMING||runbookStatus === RUNBOOK_STATUS.COMPLETED
   const isTaskBlocked = TaskDetails?.taskStatus?.statusName === "BLOCKED";
-  const canEdit = !isStartSimulate && isValidRunbookStatus && isTaskBlocked;
+  const canEdit = (!isStartSimulate && isValidRunbookStatus && isTaskBlocked)||isNotValidRunbookStatus;
+    console.log('runbookStatus', runbookStatus, isValidRunbookStatus,isTaskBlocked,canEdit,runbookStatus === RUNBOOK_STATUS.READY,runbookStatus === RUNBOOK_STATUS.ACTIVE)
   const [dependencyTasks, setDependencyTasks] = useState<{
     acyclic: Task[];
     cyclic: Task[];

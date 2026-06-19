@@ -17,6 +17,7 @@ import {
   ListItemText,
 } from "@mui/material";
 import PhoneIcon from '@mui/icons-material/Phone'; 
+
 import React, { useRef } from "react";
 import { useController } from "react-hook-form";
 import 'react-phone-number-input/style.css'; 
@@ -217,10 +218,11 @@ export function FormInput({
         <InputLabel
           htmlFor={id ?? name}
           sx={{
-            mb: 1,
+            mb: {xs:0,md:1,lg:1},
             textWrap: "wrap",
             color: "label.default",
             fontWeight: bold ? "bold" : "normal",
+            ...theme.typography.body1
           }}
         >
           {labelIcon && <span>{labelIcon}</span>} {label ?? defaultLabel}
@@ -390,6 +392,7 @@ export function FormInputTextV2({
               border: "0px !important",
               boxShadow: "none !important", 
               outline: "none !important",
+              
               
             }}
           />
@@ -1025,7 +1028,7 @@ export function FormInputPhoneV2({
           international={false}
           ref={field.ref}
           onChange={handlePhoneChange}
-          defaultCountry={defaultCountry|| "NL"}
+          //defaultCountry={defaultCountry|| "NL"}
           inputComponent={PhoneInputComponent} 
         />
 
@@ -1047,74 +1050,3 @@ export function FormInputPhoneV2({
     </FormInput>
   );
 }
-
-// interface PhoneFieldProps {
-//   label?: string;
-//   value: string;
-//   onChange: (value: string) => void;
-//   placeholder?: string;
-//   required?: boolean;
-//   defaultCountry?: CountryCode;
-//   startIcon?: React.ElementType;
-// }
-// export function InputPhoneField({
-//   label,
-//   value,
-//   onChange,
-//   placeholder,
-//   required,
-//   defaultCountry = "NL",
-//   startIcon: StartIcon,
-// }: PhoneFieldProps) {
-//   const isError =
-//     required && (!value || !isValidPhoneNumber(value || ""));
-
-//   return (
-//     <Box sx={{ width: "100%", mt: 2 }}>
-//       {label && (
-//         <Box sx={{ fontSize: "14px", mb: 0.5, fontWeight: 500 }}>
-//           {label}
-//         </Box>
-//       )}
-
-//       <Box
-//         sx={{
-//           display: "flex",
-//           alignItems: "center",
-//           border: `1px solid ${
-//             isError ? "red" : theme.palette.secondary.contrastText
-//           }`,
-//           borderRadius: "6px",
-//           px: 1.5,
-//           backgroundColor: theme.palette.primary.contrastText,
-//           "&:focus-within": {
-//             borderColor: theme.palette.primary.main,
-//             boxShadow: "0 0 0 0.2rem #bfdbfe",
-//           },
-//         }}
-//       >
-//         {/* {StartIcon && (
-//           <InputAdornment position="start">
-//             <StartIcon color="primary" />
-//           </InputAdornment>
-//         )} */}
-
-//         <PhoneInput
-//           value={value}
-//           onChange={(val) => onChange(val || "")}
-//           defaultCountry={defaultCountry}
-//           international
-//           placeholder={placeholder}
-//           inputComponent={PhoneInputComponent}
-//           style={{ width: "100%" }}
-//         />
-//       </Box>
-
-//       {isError && (
-//         <Box sx={{ color: "red", fontSize: "12px", mt: 0.5 }}>
-//           Invalid phone number
-//         </Box>
-//       )}
-//     </Box>
-//   );
-// }

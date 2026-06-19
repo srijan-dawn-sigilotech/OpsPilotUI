@@ -6,6 +6,7 @@ import MobileActionMenu from "./MobileActionMenu";
 import { ROUTES } from "../../../routes/Routes";
 import { useNavigate } from "react-router-dom";
 import theme from "../../../theme/Theme";
+import { RUNBOOK_STATUS } from "../../../constants/constants";
 
 // type UpcomingRunbookCardProp = {
 //     title: string,
@@ -20,7 +21,7 @@ const ReadyRunbookCard = ({
   isMyTaskView: any;
 }) => {
   const navigate = useNavigate();
-  const { runbookId, runbookName, runbookDescription, createdAt } = item;
+  const { runbookId, runbookName, runbookDescription,runbookStatus, createdAt } = item;
   const actions = [
     {
       label: "Open runbook",
@@ -114,7 +115,7 @@ const ReadyRunbookCard = ({
           >
             {runbookDescription}
           </Box>
-          <Box>
+          {/* <Box>
             Last simulated:{" "}
             {new Date(createdAt).toLocaleDateString("en-In", {
               day: "2-digit",
@@ -123,8 +124,10 @@ const ReadyRunbookCard = ({
               hour: "2-digit",
               minute: "2-digit",
             })}
-          </Box>
-          <Box>Ready to run - awaiting trigger event</Box>
+          </Box> */}
+       <Box sx={{ display:isMyTaskView ? "none" : "block" }}>Ready to run - awaiting trigger event</Box>
+        <Box sx={{ display: isMyTaskView ? "block" : "none" }}>Simulate your task - awaiting trigger event</Box>
+          {/* <Box>Simulate your task - awaiting trigger event</Box> */}
         </Box>
         {/* <RunbookProgressBar /> */}
 

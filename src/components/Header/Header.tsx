@@ -32,9 +32,8 @@ const Header = ({ onOpenDrawer }: { onOpenDrawer: () => void }) => {
         height: "74px",
         position: "sticky",
         top: 0,
-        width:{xs:"90%",sm:"100%",md:"100%",lg:"100%"},
+        width:{xs:"98%",sm:"100%",md:"100%",lg:"100%"},
         borderBottom: theme.palette.secondary.main,
-        // zIndex: {xs:100,md:1400,lg:1400},
         fontSize: theme.typography.body1,
         backgroundColor: "white",
         boxShadow: "0px 2px 8px rgba(0, 0, 0, 0.05)",
@@ -85,13 +84,10 @@ const Header = ({ onOpenDrawer }: { onOpenDrawer: () => void }) => {
             )}
           </Avatar>
 
-          <Box>
+          <Box >
             <Typography
               sx={{
-                fontSize: {
-                  xs: theme.typography.body2.fontSize,
-                  lg: theme.typography.h5.fontSize,
-                },
+                ...theme.typography.h6
               }}
               fontWeight={500}
               textTransform="capitalize"
@@ -99,7 +95,7 @@ const Header = ({ onOpenDrawer }: { onOpenDrawer: () => void }) => {
               {userDetails?.username || "Guest"}
             </Typography>
 
-            <Typography color="gray" textTransform="capitalize">
+            <Typography color="gray" textTransform="capitalize" sx={{...theme.typography.body1}}>
               {userDetails?.role}
             </Typography>
           </Box>

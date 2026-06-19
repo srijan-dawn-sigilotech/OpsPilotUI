@@ -33,7 +33,7 @@ export const ScheduleRunbookModal = ({
         <FormInputDate
           control={control}
           name="scheduleDate"
-          label="Runbook Date"
+          label="Runbook schedule Date"
           required
           shouldDisableDate={(date: any) =>
             dayjs(date).isBefore(dayjs(), "day") ||

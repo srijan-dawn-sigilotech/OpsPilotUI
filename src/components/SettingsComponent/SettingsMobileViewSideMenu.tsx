@@ -34,6 +34,7 @@ const SettingsMobileViewSideMenu = () => {
         borderBottom: "1px solid",
         borderColor:theme.palette.secondary.light,
         display: { lg: "none" },
+        
       }}
     >
       <Box
@@ -63,7 +64,8 @@ const SettingsMobileViewSideMenu = () => {
                 textTransform: "none",
                 minHeight: 48,
                 fontWeight: 600,
-                fontSize: "0.85rem",
+                ...theme.typography.body1
+                // fontSize: "0.85rem",
               }}
             />
           ))}
