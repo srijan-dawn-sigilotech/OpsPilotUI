@@ -23,6 +23,7 @@ export const RunbookTask = ({
   taskstatus,
   onClick,
   isGate,
+  allSimsLocked,
 }: any) => {
   const { users } = useRunbookStore();
 
@@ -156,7 +157,7 @@ export const RunbookTask = ({
       </Box>
       {simStatus && runbookStatus === RUNBOOK_STATUS.READY ? (
         <>
-          {runbookStatus === RUNBOOK_STATUS.READY ? (
+          {!allSimsLocked ? (
             <Button
               onClick={!isGate ? () => setOpenModel(true) : undefined}
               size="small"
