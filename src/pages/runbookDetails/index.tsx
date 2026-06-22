@@ -99,6 +99,9 @@ export const RunbookDetails = () => {
 }, [stageData]);
 
   const { tasks, snack, closeSnack, setSnack } = useRunbookStore();
+  const allSimsLocked = tasks.every(
+    task => task.simStatus?.toUpperCase() === 'LOCKED'
+  );
 
   const readiness = useMemo(() => {
     if (!tasks?.length) return 0;
@@ -171,6 +174,7 @@ export const RunbookDetails = () => {
                     stageId={item.stageId}
                     runbookStatus={runbookStatus}
                     setIsTaskDrawerOpen={setIsTaskDrawerOpen}
+                    allSimsLocked={allSimsLocked}
                   />
                 </Box>
               </>
