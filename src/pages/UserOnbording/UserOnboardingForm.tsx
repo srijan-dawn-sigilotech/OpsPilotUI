@@ -59,15 +59,15 @@ export default function OnboardUsers({
         noColon
         labelIcon={<ApartmentRoundedIcon color="primary" />}
       />
-       <FormInputPhoneV2
+      <FormInputPhoneV2
         id="companyContact"
         name="companyContact"
         control={control}
         label="Contact Number"
         placeholder="Enter Phone Number"
-        // defaultCountry="NL" 
+        labelIcon={<PhoneIcon color="primary" />}
         required={false}
-      
+        countryCodeName="countryCode"
       />
       <FormInputSelectV2
         control={control}

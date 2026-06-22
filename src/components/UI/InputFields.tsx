@@ -17,13 +17,13 @@ import {
   ListItemText,
 } from "@mui/material";
 import PhoneIcon from '@mui/icons-material/Phone'; 
+import CallOutlinedIcon from "@mui/icons-material/CallOutlined";
 
 import React, { useRef } from "react";
 import { useController } from "react-hook-form";
-import 'react-phone-number-input/style.css'; 
-// 1. Make sure CountryCode is explicitly imported from the library
-import PhoneInput, { isValidPhoneNumber } from 'react-phone-number-input';
-import type { CountryCode } from "libphonenumber-js/core";
+import { MuiTelInput } from "mui-tel-input";
+import { parsePhoneNumber } from "libphonenumber-js";
+import type { MuiTelInputCountry } from "mui-tel-input";
 import type {
   Control,
   FieldValues,
@@ -80,6 +80,12 @@ type InputType =
   | "positivenumeric";
 
 const errorMessage = "Please fill out this required field";
+
+const getPhoneCountryCode = (value: string) => {
+  if (!value) return "";
+  const parsed = parsePhoneNumber(value);
+  return parsed?.country ?? "";
+};
 
 export function InputTextField({
   label,
@@ -901,26 +907,6 @@ export function FormInputFileV2({
 }
 
 
-const PhoneInputComponent = React.forwardRef((props: any, ref: any) => {
-  return (
-    <input
-      {...props}
-      ref={ref}
-      className="w-full border-none shadow-none"
-      style={{
-        flex: 1,
-        border: "0px none",
-        boxShadow: "none",
-        outline: "none",
-        fontSize: "1rem",
-        padding: "8px 12px",
-        background: "transparent",
-      }}
-    />
-  );
-});
-PhoneInputComponent.displayName = 'PhoneInputComponent';
-
 interface FormInputPhoneV2Props {
   id?: string;
   name?: string;
@@ -935,7 +921,9 @@ interface FormInputPhoneV2Props {
   noColon?: boolean;
   isHidden?: boolean;
   bold?: boolean;
-  defaultCountry?: CountryCode; 
+  defaultCountry?: MuiTelInputCountry; 
+  countryCodeName?: string;
+  phoneNumberName?: string;
   [key: string]: any; 
 }
 
@@ -953,29 +941,35 @@ export function FormInputPhoneV2({
   noColon = false,
   isHidden,
   bold = false,
-  defaultCountry , 
+  defaultCountry,
+  countryCodeName,
+  phoneNumberName,
   ...props
 }: FormInputPhoneV2Props) {
   const fieldName = id ?? name ?? "phoneField";
+  const resolvedPhoneName = phoneNumberName ?? fieldName;
+  const resolvedCountryCodeName = countryCodeName ?? "countryCode";
 
   const {
     field,
     fieldState: { invalid, error },
   } = useController({
-    name: fieldName,
+    name: resolvedPhoneName,
     control,
     rules: {
       required: required ? "Phone number is required" : false,
-      validate: (value) => {
-        if (!value && !required) return true;
-        return isValidPhoneNumber(value || "") || "Invalid international phone number";
-      },
       ...rules,
     },
   });
 
-  const handlePhoneChange = (newValue: string | undefined) => {
+  const { field: countryCodeField } = useController({
+    name: resolvedCountryCodeName,
+    control,
+  });
+
+  const handlePhoneChange = (newValue: string, info: { countryCode: MuiTelInputCountry | null }) => {
     field.onChange?.(newValue || "");
+    countryCodeField.onChange?.((info.countryCode ?? getPhoneCountryCode(newValue) ?? "").toUpperCase());
   };
 
   const isDisabled = props.disabled || (disabledFn && disabledFn(fieldName));
@@ -1004,32 +998,68 @@ export function FormInputPhoneV2({
           border: `1px solid ${theme.palette.secondary.contrastText}`,
           borderRadius: "6px",
           width: "100%",
-          px: 1.5, 
+          px: 1.5,
+          minHeight: 44,
           backgroundColor: isDisabled ? `${theme.palette.secondary.light}` : `${theme.palette.primary.contrastText}`,
           "&:focus-within": {
             borderColor: theme.palette.primary.main,
             boxShadow: "0 0 0 0.2rem #bfdbfe",
           },
-          "& .PhoneInput": {
+          "& .MuiTelInput-TextField": {
             width: "100%",
-            display: "flex",
-            alignItems: "center",
+            marginTop: 0,
+            marginBottom: 0,
           },
-          "& .PhoneInputCountry": {
-            marginRight: "8px",
+          "& .MuiInputBase-root": {
+            paddingLeft: 0,
+            paddingRight: 0,
+          },
+          "& .MuiOutlinedInput-notchedOutline": {
+            border: "none",
+          },
+          "& .MuiOutlinedInput-root:hover .MuiOutlinedInput-notchedOutline": {
+            border: "none",
+          },
+          "& .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline": {
+            border: "none",
+          },
+          "& .MuiInput-root:before, & .MuiInput-root:after": {
+            borderBottom: "none !important",
+          },
+          "& .MuiInput-root:hover:not(.Mui-disabled):before": {
+            borderBottom: "none !important",
+          },
+          "& .MuiInput-root.Mui-focused:after": {
+            borderBottom: "none !important",
           }
         }}
       >
-        <PhoneInput
+        <MuiTelInput
           {...props}
           disabled={isDisabled}
           value={field.value ?? ""}
           name={field.name}
-          international={false}
           ref={field.ref}
           onChange={handlePhoneChange}
-          //defaultCountry={defaultCountry|| "NL"}
-          inputComponent={PhoneInputComponent} 
+          defaultCountry={(defaultCountry as MuiTelInputCountry) ?? undefined}
+          forceCallingCode={false}
+          disableDropdown={false}
+          disableFormatting={false}
+          fullWidth
+          size="small"
+          variant="outlined"
+          unknownFlagElement={<CallOutlinedIcon sx={{ fontSize: 18, color: theme.palette.text.secondary }} />}
+          sx={{
+            "& .MuiInputBase-input": {
+              py: 1.15,
+              px: 0,
+            },
+            "& .MuiOutlinedInput-root": {
+              backgroundColor: "transparent",
+              borderRadius: 0,
+            },
+          }}
+          autoComplete="off"
         />
 
         {props.icon && (

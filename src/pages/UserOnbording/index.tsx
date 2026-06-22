@@ -1,10 +1,7 @@
-import { Box, Button, Typography } from "@mui/material";
+import { Box, Button } from "@mui/material";
 import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
-import {
-  DataTable,
-  type DataTableColumnDef,
-} from "../../components/UI/DataTable";
+import { DataTable, type DataTableColumnDef } from "../../components/UI/DataTable";
 import DataTableContainer from "../../components/UI/DataTableContainer";
 import OnboardUsers from "./UserOnboardingForm";
 import NotificationAppSnackbar from "../../components/UI/NotificationAppSnackbar";
@@ -13,7 +10,6 @@ import CancelIcon from "@mui/icons-material/Cancel";
 import { meService } from "../../services/login";
 import { getUsersByCompanyId, userRegister } from "../../services/user";
 import theme from "../../theme/Theme";
-import { parsePhoneNumber } from "react-phone-number-input";
 
 export type User = {
   userId: number;
@@ -34,14 +30,6 @@ const UserOnboarding = () => {
   const { control, handleSubmit, reset } = useForm();
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const formatPhoneForBackend = (value: string) => {
-    if (!value) return "";
-    const phone = parsePhoneNumber(value);
-    if (!phone) return value;
-
-    return `+${phone.countryCallingCode} ${phone.nationalNumber}`;
-  };
-  
   const fetchUsers = async () => {
     try {
       const meRes = await meService();
@@ -62,18 +50,17 @@ const UserOnboarding = () => {
   const onSubmitHandler = async (data: any) => {
     try {
       setIsSubmitting(true);
-      const formattedPhone = formatPhoneForBackend(data.companyContact);
       await userRegister({
         role: data.role,
         email: data.email,
         username: data.username,
-        phoneNumber: formattedPhone,
+        countryCode: data.countryCode ?? undefined,
+        phoneNumber: data.companyContact ?? undefined,
       });
 
       setOpenModal(false);
       reset();
       fetchUsers();
-
       setIsSuccess(true);
       setSnackBarMessage("User Registered Successfully");
       setOpenSnackbar(true);
@@ -92,12 +79,9 @@ const UserOnboarding = () => {
     { key: "username", header: "User Name" },
     { key: "email", header: "Email" },
     { key: "roleName", header: "Role" },
-    {
-      key: "createdAt",
-      header: "Created At",
+    { key: "createdAt", header: "Created At",
       body: (row) => new Date(row.createdAt).toLocaleString(),
-    },
-  ];
+  }];
 
   return (
     <>
@@ -116,9 +100,8 @@ const UserOnboarding = () => {
         {/* Button */}
         <Box className=" flex pr-5" sx={{ pb: 2, width:{xs:'90%',sm:'95%',lg:'100%'} }}>
           <Box sx={{ display:"flex", alignItems:'center',justifyContent:'center',border:0}}>
-            <Box
-              sx={{ pl: 2, ...theme.typography.h5, fontWeight:700,}}
-            > Team Members
+            <Box sx={{ pl: 2, ...theme.typography.h5, fontWeight: 700 }}>
+              Team Members
             </Box>
           </Box>
           <div className="ml-auto mb-2">
@@ -129,7 +112,7 @@ const UserOnboarding = () => {
         </Box>
 
         {/* Table */}
-        <DataTableContainer title="" >
+        <DataTableContainer title="">
           {loading ? (
             <div className="text-center py-4">Loading...</div>
           ) : (

@@ -4,11 +4,13 @@ type userRegisterType = {
   role: string,
   email: string,
   username: string,
-  phoneNumber: string
+  countryCode?: string,
+  phoneNumber?: string,
 }
 export type EditUserDetailsPayload = {
   username?: string;
-  phoneNumber?: string; 
+  countryCode?: string;
+  phoneNumber?: string;
 }
 
 export const getUsersByCompanyId = async (companyId: string) => {
@@ -19,10 +21,10 @@ export const userRegister = async (data: userRegisterType) => {
   return await axiosClient().post("auth/register", data);
 }
 
-export const getCommanderRegister = async () =>{
+export const getCommanderRegister = async () => {
   return await axiosClient().get("/users/commanders")
 }
 
-export const editUserDetails =  async (data:EditUserDetailsPayload) => {
-  return await axiosClient().patch("/users",data)
+export const editUserDetails =  async (data: EditUserDetailsPayload) => {
+  return await axiosClient().patch("/users", data)
 }

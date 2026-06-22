@@ -6,14 +6,13 @@ import {
 } from "../../components/UI/InputFields";
 import { useAuthStore } from "../../store/AuthStore";
 import theme from "../../theme/Theme";
-import PhoneIcon from "@mui/icons-material/Phone";
 import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
 import CancelIcon from "@mui/icons-material/Cancel";
 import { useEditUserDetails } from "../../hooks/users/useUserMutation";
-import { parsePhoneNumber } from "react-phone-number-input";
 import { editUserDetails } from "../../services/user";
 import { useState } from "react";
 import NotificationAppSnackbar from "../../components/UI/NotificationAppSnackbar";
+import parsePhoneNumberFromString, { parsePhoneNumber } from "libphonenumber-js";
 
 export const GeneralSettingsForm = () => {
   const userDetails = useAuthStore((state) => state.user);
@@ -30,30 +29,35 @@ export const GeneralSettingsForm = () => {
     return value.replace(/\s+/g, "");
   };
 
-  const formatPhoneForBackend = (value: string) => {
+  const getCountryCodeFromPhone = (value: string) => {
     if (!value) return "";
     const phone = parsePhoneNumber(value);
-    if (!phone) return value;
-    return `+${phone.countryCallingCode} ${phone.nationalNumber}`;
+    return phone?.country ?? "";
   };
 
-  const { mutateAsync: updateProfile, isPending } = useEditUserDetails();
+  const { isPending } = useEditUserDetails();
   const { control, handleSubmit } = useForm({
     defaultValues: {
       firstName: userDetails?.username || "",
       role: userDetails?.role || "",
       email: userDetails?.email || "",
       companyContact: convertBackendToE164(userDetails?.phoneNumber || ""),
+      countryCode: (userDetails?.countryCode || getCountryCodeFromPhone(userDetails?.phoneNumber || "") || "").toUpperCase(),
     },
   });
 
   const onSubmit = async (formData: any) => {
-    const formattedPhone = formatPhoneForBackend(formData.companyContact);
-    
     try {
+      const phoneNumber = formData?.companyContact
+        ? parsePhoneNumberFromString(
+            formData.companyContact,
+            formData.countryCode,
+          )?.number : "";
+
       await editUserDetails({
         username: formData?.firstName,
-        phoneNumber: formattedPhone,
+        countryCode: phoneNumber ? formData?.countryCode : "",
+        phoneNumber,
       });
       setSnack({
         open: true,
@@ -192,6 +196,7 @@ export const GeneralSettingsForm = () => {
             placeholder="Enter Phone Number"
             //defaultCountry="IN"
             required={false}
+            countryCodeName="countryCode"
             //icon={<PhoneIcon />}
           />
         </Box>
