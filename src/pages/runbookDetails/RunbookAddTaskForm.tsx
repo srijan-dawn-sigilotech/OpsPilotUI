@@ -708,7 +708,7 @@ const closeSnack = () => {
                       onClick={() => handlePdfViewerModalOpen(file)}
                     >
                       {/* <a href={file.fileUrl} target="_blank" rel="noreferrer"> */}
-                      {file.fileName} &nbsp; {formatFileSize(file.size)}
+                      {`${file.fileName} ${formatFileSize(file.size)}`}
                       {/* </a> */}
                     </Button>
                     {runbookStatus === RUNBOOK_STATUS.DRAFT ? (
