@@ -67,7 +67,7 @@ const BUTTON_CONFIG = [
     icon: <BlockIcon />,
     action: "BLOCKED",
     disabled: false,
-  }
+  },
 ];
 
 export const MyTaskStepDetails = () => {
@@ -85,7 +85,7 @@ export const MyTaskStepDetails = () => {
   const [runbookData, setRunbookData] = useState<Runbook | null>(null);
   const [task, setTask] = useState<any | null>(null);
   const [simTask, setSimTask] = useState<any | null>(null);
-  const [loading, setLoading] = useState(false)
+  const [loadingAction, setLoadingAction] = useState<string | null>(null);
   const { fetchUsers, users } = useRunbookStore();
   const { control, getValues } = useForm({});
 
@@ -94,7 +94,7 @@ export const MyTaskStepDetails = () => {
 
     try {
       const formData = new FormData();
-      setLoading(true);
+      setLoadingAction(label);
       formData.append("taskStatus", label);
       formData.append("taskId", String(taskId));
       formData.append("feedbackOutput", getValues("feedback") || "");
@@ -116,15 +116,15 @@ export const MyTaskStepDetails = () => {
       }
     } catch (error) {
       console.error(error);
-    }
-    finally{
-      setLoading(false)
+    } finally {
+      setLoadingAction(null);
     }
   };
 
-  const handleBlockTask = async () =>{
-    setBlockedFormOpen(true)
-  }
+  const handleBlockTask = async () => {
+    //setLoadingAction("Blocked");
+    setBlockedFormOpen(true);
+  };
 
   useEffect(() => {
     fetchUsers();
@@ -333,7 +333,10 @@ export const MyTaskStepDetails = () => {
                         bgcolor: theme.palette.runbookStatuses.active.main,
                         color: "white",
                         boxShadow: "none",
-                        "&:hover": { bgcolor: theme.palette.runbookStatuses.approve.main, color: "white" },
+                        "&:hover": {
+                          bgcolor: theme.palette.runbookStatuses.approve.main,
+                          color: "white",
+                        },
                       }}
                       label={
                         <Box
@@ -439,7 +442,7 @@ export const MyTaskStepDetails = () => {
                               justifyContent: "space-between",
                               alignItems: "center",
                               border: "1px solid ",
-                              borderColor:theme.palette.secondary.contrastText,
+                              borderColor: theme.palette.secondary.contrastText,
                               p: 1,
                               borderRadius: 1,
                               mt: 1,
@@ -482,7 +485,7 @@ export const MyTaskStepDetails = () => {
                               justifyContent: "space-between",
                               alignItems: "center",
                               border: "1px solid ",
-                              borderColor:theme.palette.secondary.contrastText,
+                              borderColor: theme.palette.secondary.contrastText,
                               p: 1,
                               borderRadius: 1,
                               mt: 1,
@@ -530,7 +533,8 @@ export const MyTaskStepDetails = () => {
                                 justifyContent: "space-between",
                                 alignItems: "center",
                                 border: "1px solid ",
-                                borderColor:theme.palette.secondary.contrastText,
+                                borderColor:
+                                  theme.palette.secondary.contrastText,
                                 p: 1,
                                 borderRadius: 1,
                                 mt: 1,
@@ -627,46 +631,44 @@ export const MyTaskStepDetails = () => {
                   gap: 2,
                 }}
               >
-                {BUTTON_CONFIG.map(
-                  ({ label, color, icon, disabled }) => (
-                    <Tooltip key={label} title={label} placement="bottom">
-                      <FormButtonV2
-                        variant="outlined"
-                        startIcon={icon}
-                        disabled={disabled}
-                        onClick={() => {
-                          if (label === "Blocked") {
-                            handleBlockTask();
-                          } else {
-                            handleCompleteTask(label);
-                          }
-                        }}
-                        sx={{
-                          borderColor: color,
-                          color: color,
-                          boxShadow: "none",
-                          // Ensure button takes full width in mobile column view
-                          width: { xs: "100%", md: "auto" },
-                          justifyContent: "flex-start", // Keeps text/icon aligned left in mobile
-                          fontWeight: label === "Blocked" ? "bold" : "normal",
-                          "&:hover": {
-                            bgcolor: color,
-                            color: "white",
-                            borderColor: color,
-                          },
-                        }}
-                        label={
-                          <Box
-                            component="span"
-                            sx={{ display: { xs: "inline", lg: "inline" } }}
-                          >
-                            {loading?"...Saving" : label}
-                          </Box>
+                {BUTTON_CONFIG.map(({ label, color, icon, disabled }) => (
+                  <Tooltip key={label} title={label} placement="bottom">
+                    <FormButtonV2
+                      variant="outlined"
+                      startIcon={icon}
+                      disabled={loadingAction !== null && loadingAction !== label}
+                      onClick={() => {
+                        if (label === "Blocked") {
+                          handleBlockTask();
+                        } else {
+                          handleCompleteTask(label);
                         }
-                      />
-                    </Tooltip>
-                  ),
-                )}
+                      }}
+                      sx={{
+                        borderColor: color,
+                        color: color,
+                        boxShadow: "none",
+                        // Ensure button takes full width in mobile column view
+                        width: { xs: "100%", md: "auto" },
+                        justifyContent: "flex-start", // Keeps text/icon aligned left in mobile
+                        fontWeight: label === "Blocked" ? "bold" : "normal",
+                        "&:hover": {
+                          bgcolor: color,
+                          color: "white",
+                          borderColor: color,
+                        },
+                      }}
+                      label={
+                        <Box
+                          component="span"
+                          sx={{ display: { xs: "inline", lg: "inline" } }}
+                        >
+                          {loadingAction === label ? "...Saving" : label}
+                        </Box>
+                      }
+                    />
+                  </Tooltip>
+                ))}
               </Box>
             </Paper>
           )}
@@ -676,10 +678,17 @@ export const MyTaskStepDetails = () => {
             fileUrl={pdfFileLink}
             token={token ?? undefined}
           />
-         
         </Box>
       </Box>
-       <BlockFeedbackForm open={blockedFormOpen} task={task} onRefresh={fetchTask} onClose={()=>setBlockedFormOpen(false)} loading={loading} setLoading={setLoading}/>
+      <BlockFeedbackForm
+        open={blockedFormOpen}
+        task={task}
+        onRefresh={fetchTask}
+        onClose={() => setBlockedFormOpen(false)}
+        loading={loadingAction === "Blocked"}
+        setLoading={(val: boolean) => setLoadingAction(val ? "Blocked" : null)}
+      />
+      {/* <BlockFeedbackForm open={blockedFormOpen} task={task} onRefresh={fetchTask} onClose={()=>setBlockedFormOpen(false)} loading={loading} setLoading={setLoading}/> */}
     </>
   );
 };
