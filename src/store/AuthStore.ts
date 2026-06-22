@@ -19,6 +19,7 @@ export interface User {
     adminEmail: string;
     description: string;
   };
+  countryCode?: string | null;
   phoneNumber?: string | null;
   createdAt?: string;
   exp?: number;
