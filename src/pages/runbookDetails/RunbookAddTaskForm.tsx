@@ -202,12 +202,16 @@ const closeSnack = () => {
     taskName?: string;
     stageId?: number;
   };
-
+  const formatFileSize = (bytes: number) => {
+  if (!bytes) return "0 B";
+  const sizes = ["B", "KB", "MB", "GB"];
+  const i = Math.floor(Math.log(bytes) / Math.log(1024));
+  return `${(bytes / Math.pow(1024, i)).toFixed(2)} ${sizes[i]}`;
+};
   const isValidRunbookStatus = runbookStatus === RUNBOOK_STATUS.READY || runbookStatus === RUNBOOK_STATUS.ACTIVE 
   const isNotValidRunbookStatus=runbookStatus === RUNBOOK_STATUS.UPCOMING||runbookStatus === RUNBOOK_STATUS.COMPLETED
   const isTaskBlocked = TaskDetails?.taskStatus?.statusName === "BLOCKED";
   const canEdit = (!isStartSimulate && isValidRunbookStatus && isTaskBlocked)||isNotValidRunbookStatus;
-    console.log('runbookStatus', runbookStatus, isValidRunbookStatus,isTaskBlocked,canEdit,runbookStatus === RUNBOOK_STATUS.READY,runbookStatus === RUNBOOK_STATUS.ACTIVE)
   const [dependencyTasks, setDependencyTasks] = useState<{
     acyclic: Task[];
     cyclic: Task[];
@@ -704,7 +708,7 @@ const closeSnack = () => {
                       onClick={() => handlePdfViewerModalOpen(file)}
                     >
                       {/* <a href={file.fileUrl} target="_blank" rel="noreferrer"> */}
-                      {file.fileName}
+                      {`${file.fileName} ${formatFileSize(file.size)}`}
                       {/* </a> */}
                     </Button>
                     {runbookStatus === RUNBOOK_STATUS.DRAFT ? (

@@ -9,3 +9,14 @@ createRoot(document.getElementById('root')!).render(
     <App />
   </BrowserRouter>,
 )
+
+const bootLoader = document.getElementById('app-boot-loader');
+
+if (bootLoader) {
+  bootLoader.style.opacity = '0';
+  bootLoader.style.transition = 'opacity 180ms ease';
+
+  window.setTimeout(() => {
+    bootLoader.remove();
+  }, 180);
+}
