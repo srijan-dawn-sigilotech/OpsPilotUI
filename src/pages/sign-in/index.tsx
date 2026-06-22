@@ -31,18 +31,20 @@ export default function LoginForm() {
   const [isSuccess, setIsSuccess] = useState(true);
   const [snackBarMessage, setSnackBarMessage] = useState("");
   const [resetRequired, setResetRequired] = useState("");
+  const [isProcessing, setIsProcessing] = useState(false);
 
   useEffect(() => {
     if (resetRequired) {
       navigate(ROUTES.setPassword);
     }
-    else if (openSnackbar && isSuccess && !resetRequired) {
+    else if (openSnackbar && isSuccess && !resetRequired && !isProcessing) {
       navigate("/");
     }
-  }, [openSnackbar, isSuccess, resetRequired, navigate]);
+  }, [openSnackbar, isSuccess,isProcessing, resetRequired, navigate]);
 
   const handleCompanyOnBoard = () => navigate(ROUTES.onBoarding);
   const onSubmitHandler = async (data: any) => {
+    setIsProcessing(true);
     try {
       const user = await loginService({
         email: data.email,
@@ -56,16 +58,37 @@ export default function LoginForm() {
       setOpenSnackbar(true);
       setIsSuccess(true);
     } catch (error: unknown) {
-      setOpenSnackbar(true);
+      console.error("Login API Error:", error);
+
       setIsSuccess(false);
+
+      let errorMessage = "An unexpected error occurred.";
+
       if (axios.isAxiosError(error)) {
-        setSnackBarMessage(error.response?.data?.message);
+        errorMessage =
+          error.response?.data?.message ||
+          error.response?.data?.error ||
+          error.message ||
+          "Invalid email or password.";
+      } else if (error instanceof Error) {
+        errorMessage = error.message;
       }
-      if (error instanceof Error) {
-        console.error("Error:", error.message);
-      } else {
-        console.error("Unexpected error:", error);
-      }
+
+      setSnackBarMessage(errorMessage);
+      setOpenSnackbar(true);
+
+      // setOpenSnackbar(true);
+      // setIsSuccess(false);
+      // if (axios.isAxiosError(error)) {
+      //   setSnackBarMessage(error.response?.data?.message);
+      // }
+      // if (error instanceof Error) {
+      //   console.error("Error:", error.message);
+      // } else {
+      //   console.error("Unexpected error:", error);
+      // }
+    } finally {
+      setIsProcessing(false);
     }
   };
 
@@ -132,6 +155,7 @@ export default function LoginForm() {
 
           <Button
             fullWidth
+            type="button"
             sx={{ mt: 1, textTransform: "none" }}
             onClick={() => navigate(ROUTES.forgetPassword)}
           >
@@ -140,6 +164,7 @@ export default function LoginForm() {
 
           <Button
             fullWidth
+            type="button"
             sx={{ mt: 1, textTransform: "none" }}
             onClick={handleCompanyOnBoard}
           >

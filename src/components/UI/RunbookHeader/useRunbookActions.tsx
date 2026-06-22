@@ -218,17 +218,17 @@ export const useRunbookActions = (props: Props): RunbookAction[] => {
             xs: "transparent",
             lg: showDeleteTemplate
               ? theme.palette.runbookStatuses.reject.bg
-              : theme.palette.primary.light,
+              : theme.palette.runbookStatuses.ready.bg,
           },
           color: showDeleteTemplate
               ? theme.palette.runbookStatuses.reject.main
-              : theme.palette.primary.dark,
+              : theme.palette.runbookStatuses.ready.main,
           border: {
             xs: "transparent",
              lg: `1px solid ${
                 showDeleteTemplate
                   ? theme.palette.runbookStatuses.reject.main
-                  : theme.palette.primary.dark
+                  : theme.palette.runbookStatuses.ready.main
               }`,
           },
           fontWeight: "bold",
