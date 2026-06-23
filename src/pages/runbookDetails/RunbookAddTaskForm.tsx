@@ -802,7 +802,8 @@ const closeSnack = () => {
           </Box>
 
           {runbookStatus === RUNBOOK_STATUS.DRAFT ||
-          runbookStatus === RUNBOOK_STATUS.READY ? (
+          runbookStatus === RUNBOOK_STATUS.READY 
+          ? (
             <Box>
               <Box
                 sx={{
@@ -833,6 +834,7 @@ const closeSnack = () => {
                     startIcon={<DeleteOutlineIcon />}
                     onClick={() => setIsDeleteModalOpen(true)}
                     sx={{
+                      visibility:RUNBOOK_STATUS.READY===runbookStatus?"hidden":"visible",
                       textTransform: "none",
                       borderColor: theme.palette.runbookStatuses.reject.bg,
                       color: theme.palette.runbookStatuses.reject.main,
