@@ -50,12 +50,17 @@ const UserOnboarding = () => {
   const onSubmitHandler = async (data: any) => {
     try {
       setIsSubmitting(true);
+      const phoneNumber =
+        data.companyContact
+          ?.replace(/[^\d+]/g, '')
+          ?.trim();
+
       await userRegister({
         role: data.role,
         email: data.email,
         username: data.username,
         countryCode: data.countryCode ?? undefined,
-        phoneNumber: data.companyContact ?? undefined,
+        phoneNumber: phoneNumber || undefined,
       });
 
       setOpenModal(false);
