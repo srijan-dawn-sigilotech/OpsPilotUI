@@ -34,7 +34,6 @@ export default function BlockFeedbackForm({
   onClose,
   onRefresh,
   setLoading,
-  loading
 }: BlockFeedbackFormProps) {
   const [feedback, setFeedback] = useState("");
   const handleSubmit = async () => {

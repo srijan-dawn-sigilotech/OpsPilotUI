@@ -90,11 +90,11 @@ export default function MiniDrawer() {
 
   React.useEffect(() => {
     if (isMobile) {
-      setOpen(false); // mobile → closed
+      setOpen(false); 
     } else if (isTabletOrBelow) {
-      setOpen(false); // tablet → collapsed
+      setOpen(false); 
     } else {
-      setOpen(true); // desktop → open
+      setOpen(true); 
     }
   }, [isMobile, isTabletOrBelow]);
 
@@ -129,19 +129,17 @@ export default function MiniDrawer() {
   }, [userRole]);
 
   const isActiveMenu = (menu: MenuItem) => {
-    // ✅ handle HOME separately
     if (menu.path === "/") {
       return location.pathname === "/";
     }
 
-    // ✅ check custom active paths
+   
     if (menu.activePaths) {
       return menu.activePaths.some((path) =>
         location.pathname.startsWith(path),
       );
     }
 
-    // ✅ normal matching
     return location.pathname.startsWith(menu.path);
   };
 
@@ -168,13 +166,11 @@ export default function MiniDrawer() {
           {/* Logo */}
           <Box>
             <Box
-              // className="border-0 p-0 h-18.5 border-b border-blue-500"
               sx={{
-                //border: 1,
                 p: 0,
                 height: "74px",
                 borderBottom: 1,
-                borderColor: theme.palette.primary.light, // or "blue"
+                borderColor: theme.palette.primary.light,
               }}
             >
               <Box
@@ -237,8 +233,6 @@ export default function MiniDrawer() {
                         minHeight: 48,
                         px: 2.5,
                         justifyContent: open ? "initial" : "center",
-
-                        // ✅ ACTIVE STYLE
                         borderLeft: isActive
                           ? "4px solid white"
                           : "4px solid transparent",

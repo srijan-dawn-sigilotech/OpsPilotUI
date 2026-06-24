@@ -35,7 +35,6 @@ export const MyTaskDetails = () => {
         const response = await getAllAssignedTasks(Number(id));
         let stages = response.data.stages ?? [];
 
-        // Some backends return only tasks in `/tasks/my-tasks`; ensure assigned gates are still visible.
         const anyHasGates = stages.some((s: any) => Array.isArray(s?.gates) && s.gates.length > 0);
         if (!anyHasGates) {
           try {
@@ -60,7 +59,6 @@ export const MyTaskDetails = () => {
         setData(stages);
         setRunbookData(response.data);
 
-        // setAllTask(response.data.tasks);
 
         fetchUsers();
       } catch (error) {
@@ -76,7 +74,7 @@ export const MyTaskDetails = () => {
         sx={{
           p: 2,
           height: "100%",
-          maxHeight: "90vh", // tweak if needed
+          maxHeight: "90vh", 
           overflowY: "auto",
         }}
       >

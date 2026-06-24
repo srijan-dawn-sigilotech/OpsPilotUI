@@ -9,7 +9,7 @@ import theme from "../../../theme/Theme";
 
 interface ActiveRunbookCardProps {
   item: any;
-  isMyTaskView?: boolean; // Define the prop here
+  isMyTaskView?: boolean; 
 }
 const ActiveRunbookCard = ({ item, isMyTaskView }: ActiveRunbookCardProps) => {
   const { runbookId, runbookName, runbookDescription, createdAt } = item;
@@ -110,10 +110,10 @@ const ActiveRunbookCard = ({ item, isMyTaskView }: ActiveRunbookCardProps) => {
             <Box
               sx={{
                 display: {xs:"-webkit-box",md:'block'},
-                WebkitLineClamp: 1, // Forces text to stay on exactly 1 line
+                WebkitLineClamp: 1, 
                 WebkitBoxOrient: "vertical",
-                overflow: "hidden", // Hides the text that overflows
-                textOverflow: {xs:"ellipsis" ,md:'clip',lg:'clip'}, // Adds the "..." at the end
+                overflow: "hidden", 
+                textOverflow: {xs:"ellipsis" ,md:'clip',lg:'clip'}, 
                 width: "100%",
               }}
             >

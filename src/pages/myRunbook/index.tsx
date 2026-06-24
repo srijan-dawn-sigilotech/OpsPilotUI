@@ -467,7 +467,6 @@ const MyRunbook = () => {
                     }}
                     onClick={() => {
                       setPendingTemplateId(Number(item?.runbookId));
-                      // setOpenTemplateModal(false);
                       setConfirmOpen(true);
                     }}
                   >

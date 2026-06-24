@@ -22,7 +22,6 @@ const SettingsMobileViewSideMenu = () => {
     },
   ];
 
-  // ✅ Get active tab from URL
   const activeIndex = menuItems.findIndex(
     (item) => item.path === location.pathname
   );
@@ -46,7 +45,7 @@ const SettingsMobileViewSideMenu = () => {
         }}
       >
         <Tabs
-          value={activeIndex === -1 ? 0 : activeIndex} // fallback safety
+          value={activeIndex === -1 ? 0 : activeIndex} 
           onChange={(e, newValue) =>
             navigate(menuItems[newValue].path)
           }
@@ -65,7 +64,6 @@ const SettingsMobileViewSideMenu = () => {
                 minHeight: 48,
                 fontWeight: 600,
                 ...theme.typography.body1
-                // fontSize: "0.85rem",
               }}
             />
           ))}

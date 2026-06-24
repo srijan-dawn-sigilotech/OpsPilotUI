@@ -16,8 +16,8 @@ import {
 
 import FeedbackForm from "./FeedbackForm";
 import {
-  FormButtonV2,
-  FormInputFileV2,
+  FormButton,
+  FormInputFile,
   FormInputTextArea,
 } from "../../../components/UI/InputFields";
 import { useForm } from "react-hook-form";
@@ -35,7 +35,6 @@ import { useStartTask } from "../../../hooks/executions/useExecutionMutation";
 import { RUNBOOK_STATUS } from "../../../constants/constants";
 import BlockFeedbackForm from "./BlockFeedbackForm";
 import theme from "../../../theme/Theme";
-//import { useUsers } from "../../../hooks/users/useUsers";
 
 type Runbook = {
   runbookId: number;
@@ -122,7 +121,6 @@ export const MyTaskStepDetails = () => {
   };
 
   const handleBlockTask = async () => {
-    //setLoadingAction("Blocked");
     setBlockedFormOpen(true);
   };
 
@@ -160,10 +158,6 @@ export const MyTaskStepDetails = () => {
     if (!isSimulation) fetchTask();
   }, [taskId, isSimulation]);
 
-  // const handleSetStartTask = async () =>{
-  //   await startTask(taskId)
-  //   setIsStartTask(true)
-  // }
   const refreshSimulation = async () => {
     if (!id || !taskId) return;
     try {
@@ -215,13 +209,7 @@ export const MyTaskStepDetails = () => {
     return match?.username ?? "-";
   }, [task?.assignedTo, task?.assignedToId, users]);
 
-  // const attachmentsLabel = useMemo(() => {
-  //   const raw = task?.attachments ?? simTask?.attachments;
-  //   if (raw == null) return "-";
-  //   if (Array.isArray(raw)) return raw.filter(Boolean).join(", ") || "-";
-  //   const s = String(raw).trim();
-  //   return s || "-";
-  // }, [simTask?.attachments, task?.attachments]);
+  
   const attachments = task?.attachments ?? simTask?.attachments ?? [];
   const previousAttachments = task?.dependency?.attachmentOutput ?? [];
   const attachmentOutput = task?.attachmentOutput ?? [];
@@ -265,7 +253,7 @@ export const MyTaskStepDetails = () => {
         sx={{
           p: 2,
           height: "100%",
-          maxHeight: "90vh", // tweak if needed
+          maxHeight: "90vh", 
           overflowY: "auto",
         }}
       >
@@ -324,10 +312,10 @@ export const MyTaskStepDetails = () => {
                   }}
                 >
                   <Tooltip title="Start Task" placement="bottom">
-                    <FormButtonV2
+                    <FormButton
                       variant="contained"
                       startIcon={<CheckCircleIcon />}
-                      onClick={() => handleStartTask()} // Move to READY
+                      onClick={() => handleStartTask()}
                       sx={{
                         borderColor: theme.palette.runbookStatuses.active.main,
                         bgcolor: theme.palette.runbookStatuses.active.main,
@@ -579,14 +567,12 @@ export const MyTaskStepDetails = () => {
                         : "none"
                     }
                   >
-                    <FormInputFileV2
+                    <FormInputFile
                       control={control}
                       name="attachments"
                       label="Attachments"
-                      //existingAttachmentLen={existingAttachments.length}
                       multiple
                       isMyTaskView={true}
-                      //runbookStatus={runbookStatus}
                     />
                   </Grid>
 
@@ -626,14 +612,13 @@ export const MyTaskStepDetails = () => {
                   p: 2,
                   display: "flex",
                   border: 0,
-                  // Stack as a column on small screens, row on medium and up
                   flexDirection: { xs: "column", md: "row" },
                   gap: 2,
                 }}
               >
-                {BUTTON_CONFIG.map(({ label, color, icon, disabled }) => (
+                {BUTTON_CONFIG.map(({ label, color, icon }) => (
                   <Tooltip key={label} title={label} placement="bottom">
-                    <FormButtonV2
+                    <FormButton
                       variant="outlined"
                       startIcon={icon}
                       disabled={loadingAction !== null && loadingAction !== label}
@@ -648,9 +633,8 @@ export const MyTaskStepDetails = () => {
                         borderColor: color,
                         color: color,
                         boxShadow: "none",
-                        // Ensure button takes full width in mobile column view
                         width: { xs: "100%", md: "auto" },
-                        justifyContent: "flex-start", // Keeps text/icon aligned left in mobile
+                        justifyContent: "flex-start", 
                         fontWeight: label === "Blocked" ? "bold" : "normal",
                         "&:hover": {
                           bgcolor: color,

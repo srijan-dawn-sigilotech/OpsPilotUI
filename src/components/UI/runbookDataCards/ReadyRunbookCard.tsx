@@ -6,13 +6,8 @@ import MobileActionMenu from "./MobileActionMenu";
 import { ROUTES } from "../../../routes/Routes";
 import { useNavigate } from "react-router-dom";
 import theme from "../../../theme/Theme";
-import { RUNBOOK_STATUS } from "../../../constants/constants";
 
-// type UpcomingRunbookCardProp = {
-//     title: string,
-//     desc: string,
-//     createdBy: string,
-// }
+
 const ReadyRunbookCard = ({
   item,
   isMyTaskView,
@@ -21,7 +16,7 @@ const ReadyRunbookCard = ({
   isMyTaskView: any;
 }) => {
   const navigate = useNavigate();
-  const { runbookId, runbookName, runbookDescription,runbookStatus, createdAt } = item;
+  const { runbookId, runbookName, runbookDescription } = item;
   const actions = [
     {
       label: "Open runbook",
@@ -92,7 +87,6 @@ const ReadyRunbookCard = ({
             ))}
           </Box>
           <Box sx={{ display: { xs: "flex", sm: "flex", md: "none" } }}>
-            {/* <MoreHorizOutlinedIcon sx={{backgroundColor:"grey.300", color:"grey.600",borderRadius:50}}/> */}
             <MobileActionMenu
               actions={actions.map(({ label, onClick }) => ({
                 label,
@@ -106,30 +100,20 @@ const ReadyRunbookCard = ({
           <Box
             sx={{
               display: { xs: "-webkit-box", md: "block" },
-              WebkitLineClamp: 1, // Forces text to stay on exactly 1 line
+              WebkitLineClamp: 1, 
               WebkitBoxOrient: "vertical",
-              overflow: "hidden", // Hides the text that overflows
-              textOverflow: { xs: "ellipsis", md: "clip", lg: "clip" }, // Adds the "..." at the end
+              overflow: "hidden", 
+              textOverflow: { xs: "ellipsis", md: "clip", lg: "clip" },
               width: "100%",
             }}
           >
             {runbookDescription}
           </Box>
-          {/* <Box>
-            Last simulated:{" "}
-            {new Date(createdAt).toLocaleDateString("en-In", {
-              day: "2-digit",
-              month: "short",
-              year: "numeric",
-              hour: "2-digit",
-              minute: "2-digit",
-            })}
-          </Box> */}
+          
        <Box sx={{ display:isMyTaskView ? "none" : "block" }}>Ready to run - awaiting trigger event</Box>
         <Box sx={{ display: isMyTaskView ? "block" : "none" }}>Simulate your task - awaiting trigger event</Box>
-          {/* <Box>Simulate your task - awaiting trigger event</Box> */}
         </Box>
-        {/* <RunbookProgressBar /> */}
+        
 
         <Box
           sx={{

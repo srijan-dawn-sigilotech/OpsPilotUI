@@ -8,11 +8,6 @@ import { ROUTES } from "../../../routes/Routes";
 import dayjs from "dayjs";
 import theme from "../../../theme/Theme";
 
-// type UpcomingRunbookCardProp = {
-//   title: string,
-//   desc: string,
-//   createdBy: string,
-// }
 const UpcomingRunbookCard = ({ item }: { item: any }) => {
   const { runbookName, runbookDescription, startDate } = item;
   const navigate = useNavigate();
@@ -83,7 +78,6 @@ const UpcomingRunbookCard = ({ item }: { item: any }) => {
             ))}
           </Box>
           <Box sx={{ display: { xs: "flex", sm: "flex", md: "none" } }}>
-            {/* <MoreHorizOutlinedIcon sx={{backgroundColor:"grey.300", color:"grey.600",borderRadius:50}}/> */}
 
             <MobileActionMenu actions={actions} />
           </Box>
@@ -93,10 +87,10 @@ const UpcomingRunbookCard = ({ item }: { item: any }) => {
           <Box
             sx={{
               display: { xs: "-webkit-box", md: "block" },
-              WebkitLineClamp: 1, // Forces text to stay on exactly 1 line
+              WebkitLineClamp: 1, 
               WebkitBoxOrient: "vertical",
-              overflow: "hidden", // Hides the text that overflows
-              textOverflow: { xs: "ellipsis", md: "clip", lg: "clip" }, // Adds the "..." at the end
+              overflow: "hidden", 
+              textOverflow: { xs: "ellipsis", md: "clip", lg: "clip" }, 
               width: "100%",
             }}
           >

@@ -7,7 +7,7 @@ import {
 } from '@mui/material';
 import { useForm } from 'react-hook-form';
 import { temporaryPassword } from '../../../services/login';
-import { FormInputTextV2 } from '../../../components/UI/InputFields';
+import { FormInputText } from '../../../components/UI/InputFields';
 import NotificationAppSnackbar from '../../../components/UI/NotificationAppSnackbar';
 import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
 import CancelIcon from "@mui/icons-material/Cancel";
@@ -85,7 +85,7 @@ export default function ForgotPassword() {
           Enter your account email and we will send you a reset link.
         </Typography>
 
-        <FormInputTextV2
+        <FormInputText
           name="email"
           control={control}
           label="Email address"

@@ -18,7 +18,7 @@ const cardComponentMap: Record<string, React.FC<any>> = {
 type RunbookDataCardProps = {
   data: any[];
   isMyTaskView?: boolean,
-  isSimulate?:boolean; // optional flag
+  isSimulate?:boolean; 
 };
 
 const RunbookDataCard = ({ data, isMyTaskView,isSimulate }: RunbookDataCardProps) => {
@@ -50,7 +50,6 @@ const RunbookDataCard = ({ data, isMyTaskView,isSimulate }: RunbookDataCardProps
     ) : (
       <Box sx={{ display: "flex", gap: 2, flexWrap: "wrap", justifyContent: "center" }}>
         {data.map((item: any) => {
-          //const statusKey = item?.runbookStatus?.statusName;
           const statusKey = isSimulate ? "READY" : item?.runbookStatus?.statusName;
           const CardComponent = cardComponentMap[statusKey]  ;
 
@@ -70,22 +69,5 @@ const RunbookDataCard = ({ data, isMyTaskView,isSimulate }: RunbookDataCardProps
     </Box>
   </>
 )}
-
-//     <Box sx={{ display: "flex", gap: 2, flexWrap: "wrap", justifyContent: "center" }}>
-//       {data?.map((item: any) => {
-//         const statusKey = item?.runbookStatus?.statusName;
-//         const CardComponent = cardComponentMap[statusKey];
-//         if (!CardComponent) return null;
-
-//         return (
-//           <CardComponent
-//             key={item.runbookId}
-//             item={item}
-//           />
-//         );
-//       })}
-//     </Box>
-//   );
-// };
 
 export default RunbookDataCard;

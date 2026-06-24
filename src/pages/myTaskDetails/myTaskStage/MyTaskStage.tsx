@@ -17,7 +17,7 @@ type MyTaskStageProp = {
   };
   stageId: number;
   runbookId: number;
-  taskData: any[]; // already filtered tasks
+  taskData: any[]; 
   gateData?: any[];
   users: any[];
   runbookData: any;
@@ -36,7 +36,6 @@ export const MyTaskStage = ({
 }: MyTaskStageProp) => {
   const navigate = useNavigate();
   const location = useLocation();
-  //const { data: taskData, isLoading, refetch: refetchTaskData } = useTasks(Number(id));
   const totalItems = (taskData?.length ?? 0) + (gateData?.length ?? 0);
 
   return (
@@ -103,7 +102,7 @@ export const MyTaskStage = ({
                       );
                 }}
                 />
-              // </Box>
+     
             );
           })}
 

@@ -19,12 +19,7 @@ const DraftRunbookCard = ({ item }: { item: any }) => {
       },
     },
 
-    // {
-    //   label: "Publish",
-    //   icon: <CheckCircleOutlineIcon />,
-    //   onClick: () => {
-    //   },
-    // },
+  
   ];
 
   return (
@@ -99,10 +94,10 @@ const DraftRunbookCard = ({ item }: { item: any }) => {
           <Box
               sx={{
                 display: {xs:"-webkit-box",md:'block'},
-                WebkitLineClamp: 1, // Forces text to stay on exactly 1 line
+                WebkitLineClamp: 1, 
                 WebkitBoxOrient: "vertical",
-                overflow: "hidden", // Hides the text that overflows
-                textOverflow: {xs:"ellipsis" ,md:'clip',lg:'clip'}, // Adds the "..." at the end
+                overflow: "hidden", 
+                textOverflow: {xs:"ellipsis" ,md:'clip',lg:'clip'}, 
                 width: "100%",
               }}
             >

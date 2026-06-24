@@ -1,23 +1,10 @@
 import { create } from "zustand";
-import {
-  getAllStage,
-} from "../services/stage";
-
-import {
-  multipleUserAssign,
-} from "../services/task";
-
-import {
-  getAllGates,
-} from "../services/gate";
-
 import { getCommanderRegister, getUsersByCompanyId } from "../services/user";
 import { meService } from "../services/login";
 import type { Role } from "../constants/roles";
 import {
   countRunbooksByStatus,
   getRunbookDetailsById,
-  // useRunbookTemplate as useRunbookTemplateAPI,
 } from "../services/runbook";
 
 type RunbookStatus = "ACTIVE" | "COMPLETED" | "DRAFT" | "READY" | "UPCOMING";
@@ -124,16 +111,7 @@ export interface CreateTaskPayload {
 
 export interface UpdateTaskPayload extends CreateTaskPayload {}
 
-// interface CreateGatePayload {
-//   gateName: string;
-//   decisionMaker: string;
-//   stageId: number;
-// }
 
-// interface UpdateGatePayload extends CreateGatePayload {
-//   assignedToId: number;
-//   gateStatus: "LOCKED" | "ACTIVE" | "APPROVED" | "REJECTED" | string;
-// }
 
 interface RunbookDataStatus {
   statusId: number;
@@ -154,7 +132,7 @@ interface RunbookData {
   runbookName: string;
   runbookStatus: RunbookDataStatus;
   runbookStatusId: number;
-  stages: any[]; // You can replace 'any' with a Stage interface if needed
+  stages: any[]; 
   startDate: string;
 }
 type RunbookCounts = {
@@ -165,7 +143,6 @@ type RunbookCounts = {
   UPCOMING?: number;
 };
 
-// 1. Define specific types for your data (replace 'any' with your actual interfaces if available)
 interface RunbookStore {
   users: Users[];
   commander: Commander[];
@@ -186,28 +163,13 @@ interface RunbookStore {
   setSelectedFilterStatus: (status: RunbookStatus) => void;
 
 
-  // User Actions
+  
   fetchUsers: () => Promise<void>;
   fetchCommender: () => Promise<void>;
-  //Runbook fetch
   fetchRunbookDetails: (id: number) => Promise<void>;
-
-  // Stage Actions
-  // fetchStages: () => Promise<void>;
-
-  // Task Actions
-  // fetchTasks: () => Promise<void>;
-  // getSameDepartment: (taskId: number) => Promise<void>;
-  // multipleUserAssign: (taskId: number) => Promise<boolean>;
   setTasks: (tasks:Tasks[]) => void;
   setGates: (gates:Gates[]) => void;
   setStages: (stages:Stages[]) => void;
-  // Gate Actions
-  // fetchGates: () => Promise<void>;
-
-  //schedule runbook
- 
-  // useRunbookTemplate: (runbookId: number) => Promise<void>;
   fetchCounts: () => Promise<void>;
 }
 
@@ -275,69 +237,6 @@ export const useRunbookStore = create<RunbookStore>((set, get) => ({
     })),
   
 
-
-
-  // ---------------- STAGES ----------------
-  // fetchStages: async () => {
-  //   const runbookId = get().runbookId;
-
-  //   if (!runbookId) return;
-
-  //   try {
-  //     const res = await getAllStage(runbookId);
-  //     set({ stages: res.data });
-  //   } catch (error) {
-  //     console.error(error);
-  //   }
-  // },
-
-  // ---------------- TASKS ----------------
-  // fetchTasks: async () => {
-  //   const runbookId = get().runbookId;
-  //   if (!runbookId) return;
-  //   try {
-  //     const res = await getAllTask(runbookId);
-  //     set({ tasks: res.data });
-      
-  //   } catch (error) {
-  //     console.error(error);
-  //   }
-  // },
-
-  //----------------User Assign---------------
-  // getSameDepartment: async (taskId: number) => {
-  //   try {
-  //     await getSameDepartmentAPI(taskId);
-  //   } catch (error) {
-  //     console.error(error);
-  //   }
-  // },
-
-  // multipleUserAssign: async (taskId: number) => {
-  //   if (!taskId) return false;
-  //   try {
-  //     await multipleUserAssign(taskId);
-  //     get().setSnack("Assigned user successfully", true);
-  //     return true;
-  //   } catch (error) {
-  //     get().setSnack("Failed to assign user", true);
-  //     return false;
-  //   }
-  // },
-
-  // ---------------- GATES ----------------
-  // fetchGates: async () => {
-  //   const runbookId = get().runbookId;
-  //   if (!runbookId) return;
-  //   try {
-  //     const res = await getAllGates(runbookId);
-  //     set({ gates: res.data });
-  //   } catch (error) {
-  //     console.error(error);
-  //   }
-  // },
-
-  //snackbar code
   snack: { open: false, message: "", isSuccess: false },
 
   setSnack: (message, isSuccess) =>

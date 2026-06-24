@@ -67,7 +67,6 @@ export const MyTaskGateFeedback = () => {
         }
       }
 
-      // Fallback: gates might not be embedded under stages for this endpoint.
       const gatesRes = await getAllGates(Number(id));
       const found = (gatesRes.data ?? []).find(
         (g: any) => Number(g?.gateId) === gateIdNum,
@@ -82,7 +81,6 @@ export const MyTaskGateFeedback = () => {
 
   useEffect(() => {
     refresh();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id, gateId, isSimulation]);
 
   const currentStatus = useMemo(() => {
@@ -97,19 +95,6 @@ export const MyTaskGateFeedback = () => {
     return "";
   }, [gate, isSimulation]);
 
-  // const canAct = useMemo(() => {
-  //   if (!gate) return false;
-  //   if (submitting) return false;
-  //   if (!currentStatus) return true;
-  //   const key = String(currentStatus).toUpperCase();
-  //   return key === "ACTIVE" || key === "RUNNING";
-  // }, [currentStatus, gate, submitting]);
-
-  // const showDecisionButtons = useMemo(() => {
-  //   if (!gate) return false;
-  //   if (!isSimulation) return true;
-  //   return String(gate?.simStatus || "").toUpperCase() === "ACTIVE";
-  // }, [gate, isSimulation]);
 
   const handleDecision = async (decision: "APPROVE" | "REJECT") => {
     if (!id || !gateId || !gate) return;
@@ -200,7 +185,6 @@ export const MyTaskGateFeedback = () => {
               <Button
                 variant="contained"
                 color="success"
-                //disabled={!canAct}
                 onClick={() => handleDecision("APPROVE")}
               >
                 Approve
@@ -208,7 +192,6 @@ export const MyTaskGateFeedback = () => {
               <Button
                 variant="contained"
                 color="error"
-                //disabled={!canAct}
                 onClick={() => handleDecision("REJECT")}
               >
                 Reject

@@ -50,35 +50,4 @@ export const axiosClientWithoutAuth = (headers = {}) => {
     return defaultAxiosClient;
 }
 
-//     defaultAxiosClient.defaults.headers.common['Content-Type'] = 'application/json';
-   
-//     const token = useAuthStore.getState().token;
-    
-//     if (token) {
-//         defaultAxiosClient.defaults.headers.common['Authorization'] = `Bearer ${token}`
-//     }
-//     return defaultAxiosClient;
-// }
 
-
-
-// axiosClient.interceptors.request.use((config)=>{
-//     const token=localStorage.getItem("auth");
-//     if(token){
-//         config.headers.Authorization=`Bearer ${token}`
-//     }
-//     return config;
-// },(error)=>Promise.reject(error));
-
-
-// axiosInstance.interceptors.response.use(
-//   (response) => response,
-//   (error) => {
-//     if (error.response?.status === 401) {
-//     }
-
-//     return Promise.reject(error);
-//   }
-// );
-
-// export default axiosInstance;

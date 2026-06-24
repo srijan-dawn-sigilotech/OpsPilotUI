@@ -1,9 +1,9 @@
 import PersonIcon from "@mui/icons-material/Person";
 import ApartmentRoundedIcon from "@mui/icons-material/ApartmentRounded";
 import {
-  FormInputPhoneV2,
-  FormInputSelectV2,
-  FormInputTextV2,
+  FormInputPhone,
+  FormInputSelect,
+  FormInputText,
 } from "../../components/UI/InputFields";
 import { ROLES } from "../../constants/roles";
 import type { Control } from "react-hook-form";
@@ -37,7 +37,7 @@ export default function OnboardUsers({
       onSubmit={onSubmit}
       isLoading={isLoading}
     >
-      <FormInputTextV2
+      <FormInputText
         control={control}
         name="email"
         type="email"
@@ -49,7 +49,7 @@ export default function OnboardUsers({
         labelIcon={<PersonIcon color="primary" />}
       />
 
-      <FormInputTextV2
+      <FormInputText
         control={control}
         name="username"
         label="User Name"
@@ -59,7 +59,7 @@ export default function OnboardUsers({
         noColon
         labelIcon={<ApartmentRoundedIcon color="primary" />}
       />
-      <FormInputPhoneV2
+      <FormInputPhone
         id="companyContact"
         name="companyContact"
         control={control}
@@ -69,13 +69,12 @@ export default function OnboardUsers({
         required={false}
         countryCodeName="countryCode"
       />
-      <FormInputSelectV2
+      <FormInputSelect
         control={control}
         name="role"
         label="Role"
         menus={RoleMenus}
         rules={{ required: "Please select role" }}
-        //required
         noColon
       />
      

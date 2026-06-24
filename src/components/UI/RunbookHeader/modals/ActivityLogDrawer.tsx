@@ -12,7 +12,6 @@ type Props = {
 const formatLogDate = (isoString: any) => {
   if (!isoString) return "Unknown";
   const dateObj = new Date(isoString);
-  // Returns format: "2026-05-18 11:37 AM"
   return `${dateObj.toLocaleDateString("en-CA")} ${dateObj.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" })}`;
 };
 

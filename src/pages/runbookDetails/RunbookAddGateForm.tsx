@@ -1,7 +1,7 @@
 import { Box, Button, Divider, Typography } from "@mui/material";
 import {
-  FormInputSelectV2,
-  FormInputTextV2,
+  FormInputSelect,
+  FormInputText,
 } from "../../components/UI/InputFields";
 import { useForm } from "react-hook-form";
 import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
@@ -36,13 +36,8 @@ export default function RunbookAddGateForm({
   stageId,
   IsEdit,
   runbookStatus,
-  // onGateAdded,
   GateDetails,
-  // onPostGate,
-  
-  // onDeleteGate
 }: RunbookAddGateFormProp) {
-  // const {fetchGates:onGateAdded} = useRunbookStore();
   const {id} = useParams<{ id: string }>();
   const {  refetch: onGateAdded } = useGates(Number(id));
   const { mutateAsync: onPostGate } = useCreateGate();
@@ -50,7 +45,6 @@ export default function RunbookAddGateForm({
   const { mutateAsync: onDeleteGate } = useDeleteGate();
 
   const { handleSubmit, control } = useForm({
-    // 'values' replaces 'defaultValues' for reactive updates
     values: {
       gateId: GateDetails?.gateId,
       Name: GateDetails?.gateName || "",
@@ -85,7 +79,6 @@ export default function RunbookAddGateForm({
             decisionMaker: data.decisionMaker || "", 
             stageId: Number(stageId),
             assignedToId: data.assignedTo ?? null, 
-            // approved: true,
             gateStatus:"LOCKED"
         
             
@@ -137,7 +130,7 @@ export default function RunbookAddGateForm({
         <Box sx={{ 
           paddingLeft: 2, paddingRight: 2,display:"block" ,gap:20, 
           }}>
-          <FormInputTextV2
+          <FormInputText
             control={control}
             name="Name"
             type="text"
@@ -149,7 +142,7 @@ export default function RunbookAddGateForm({
             disabled={isDisabled}
           />
 
-          <FormInputTextV2
+          <FormInputText
             control={control}
             name="decisionMaker"
             type="text"
@@ -157,11 +150,9 @@ export default function RunbookAddGateForm({
             noColon
             placeholder="Enter decision maker"
             disabled={isDisabled}
-            // rules={{ required: "Please enter step Description" }}
-            
           />
           {isDisabled ? (
-          <FormInputSelectV2
+          <FormInputSelect
             control={control}
             name="assignedTo"
             label="Assigned To"
@@ -187,12 +178,10 @@ export default function RunbookAddGateForm({
               },
               visibility:isDisabled && isStartSimulate===true?"hidden":"visible",
               p:2,
-              //  p: IsEdit?2:3,
-              //  pl:IsEdit?8:0,
               display: "flex",
               justifyContent: "space-between",
               alignItems: "center",
-              bgcolor: "white", // Ensures content doesn't show behind it
+              bgcolor: "white",
             }}
           >
             {IsEdit?
@@ -216,7 +205,6 @@ export default function RunbookAddGateForm({
             <Box sx={{ display: "flex", gap: 1 }}>
               <Button
                 onClick={(e) => {
-                  //to prevent the console warning(focus warning)
                   (e.currentTarget as HTMLButtonElement).blur();
                   onClose();
                 }}
@@ -243,9 +231,7 @@ export default function RunbookAddGateForm({
         onSubmit={()=>handleDeleteConfirm()}
         width={450}
         okText="Delete"
-       
-        // Optional: you can add a red color style to the button in the CommonFormModal logic
-      >
+       >
         <Typography>
           Are you sure you want to delete the gate{" "}
           <strong>"{GateDetails?.gateName}"</strong>?

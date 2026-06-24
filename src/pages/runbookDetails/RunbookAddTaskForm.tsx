@@ -11,11 +11,11 @@ import {
   Typography,
 } from "@mui/material";
 import {
-  FormInputNumberV2,
-  FormInputSelectV2,
-  FormInputTextV2,
+  FormInputNumber,
+  FormInputSelect,
+  FormInputText,
   FormInputTextArea,
-  FormInputFileV2,
+  FormInputFile,
 } from "../../components/UI/InputFields";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
@@ -98,7 +98,6 @@ const normalizeDependencyType = (value: any) => {
     .toUpperCase();
 };
 
-// ✅ Utility to normalize dependency type
 
 type RunbookAddTaskFormProp = {
   onClose: () => void;
@@ -236,7 +235,6 @@ const closeSnack = () => {
   }, [dependencyType, setValue]);
 
   useEffect(() => {
-    // Ensure add drawer opens with clean dependency fields
     if (!IsEdit) {
       setValue("dependencyType", "");
       setValue("dependencyTaskId", "");
@@ -261,8 +259,6 @@ const closeSnack = () => {
             stageId,
           );
           const tasks = res?.data ?? [];
-
-          // In create mode → all are selectable (no cycle concern)
           acyclic = tasks;
           cyclic = [];
         }
@@ -287,7 +283,6 @@ const closeSnack = () => {
       if (!IsEdit || !TaskDetails?.taskId) return;
 
       try {
-        //const res = await getTaskDetailsById(TaskDetails.taskId);
         const res = await getTaskDetailsById(TaskDetails.taskId);
         const task = res?.data;
 
@@ -303,7 +298,6 @@ const closeSnack = () => {
           Department: task.department ?? "",
           estimatedDuration: task.estimatedDuration ?? 0,
 
-          // ✅ FIXED: USE dependencyId (NOT dependency object)
           dependencyType: task.dependencyId
             ? dependencyTypeMap[task.dependencyId]
             : "No dependency",
@@ -354,12 +348,10 @@ const closeSnack = () => {
     setPdfFileLink(file?.previewUrl);
   };
  
-  // Path to your axiosClient file
   const onSubmitHandler = async (data: any): Promise<boolean> => {
     try {
       const formData = new FormData();
 
-      // 🔹 Common fields
       formData.append("taskName", data.Name || "");
       formData.append("description", data.Description || "");
       formData.append("stageId", String(stageId));
@@ -371,7 +363,6 @@ const closeSnack = () => {
         formData.append("assignedToId", String(data.assignedTo));
       }
 
-      // 🔹 Dependency
       const dependencyTypeNormalized = normalizeDependencyType(
         data.dependencyType,
       );
@@ -387,7 +378,6 @@ const closeSnack = () => {
         }
       }
 
-      // 🔹 Files
       if (data.attachments?.length) {
         Array.from(data.attachments).forEach((file: any) => {
           formData.append("files", file);
@@ -532,7 +522,7 @@ const closeSnack = () => {
               },
             }}
           >
-            <FormInputTextV2
+            <FormInputText
               control={control}
               name="Name"
               type="text"
@@ -553,7 +543,7 @@ const closeSnack = () => {
               disabled={isDisabled}
             />
 
-            <FormInputTextV2
+            <FormInputText
               control={control}
               name="Department"
               type="text"
@@ -563,7 +553,7 @@ const closeSnack = () => {
               disabled={isDisabled}
             />
 
-            <FormInputNumberV2
+            <FormInputNumber
               control={control}
               name="estimatedDuration"
               label="Estimated duration (min)"
@@ -571,7 +561,7 @@ const closeSnack = () => {
               disabled={isDisabled}
             />
 
-            <FormInputSelectV2
+            <FormInputSelect
               control={control}
               name="dependencyType"
               label="Dependency Type"
@@ -647,24 +637,21 @@ const closeSnack = () => {
               />
             ) : null}
             {isDisabled ? (
-              <FormInputSelectV2
+              <FormInputSelect
                 control={control}
                 name="assignedTo"
                 label="Assigned To"
                 noColon
                 menus={assignedToMenu}
                 disabled={canEdit
-                  // isStartSimulate ||
-                  // (runbookStatus !== RUNBOOK_STATUS.READY &&
-                  //   runbookStatus !== RUNBOOK_STATUS.ACTIVE) ||
-                  // TaskDetails?.taskStatus?.statusName !== "BLOCKED"
+                  
                 }
               />
             ) : null}
 
             {/* --------------Attachment part---------------- */}
             {runbookStatus === RUNBOOK_STATUS.DRAFT ? (
-              <FormInputFileV2
+              <FormInputFile
                 control={control}
                 name="attachments"
                 label="Attachments"
@@ -878,7 +865,6 @@ const closeSnack = () => {
           width={450}
           okText="Delete"
 
-          // Optional: you can add a red color style to the button in the CommonFormModal logic
         >
           <Typography>
             Are you sure you want to delete the step{" "}

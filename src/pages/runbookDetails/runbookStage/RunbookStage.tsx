@@ -61,7 +61,6 @@ export const RunbookStage = ({
   };
   const handleDeleteConfirm = async () => {
     await deleteStage(stageId);
-    // fetchStages();
     refetchStageData();
     setIsDeleteModalOpen(false);
   };

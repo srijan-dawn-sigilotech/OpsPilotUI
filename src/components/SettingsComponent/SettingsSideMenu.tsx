@@ -18,7 +18,6 @@ import theme from "../../theme/Theme";
 const SettingsSideMenu = () => {
   const [isCollapsed, setIsCollapsed] = useState(false);
   const navigate = useNavigate();
-  // Layout configuration matching your side menu requirements
   const expandedWidth = 260;
   const collapsedWidth = 72;
 
@@ -46,7 +45,6 @@ const SettingsSideMenu = () => {
         transition: "width 0.2s ease-in-out",
         borderRight: "1px solid ",
         borderColor:theme.palette.secondary.contrastText,
-        // border:2,borderColor:'black',
         pt: 2,
         px: 2,
         overflowX: "hidden",
@@ -97,10 +95,6 @@ const SettingsSideMenu = () => {
               {!isCollapsed && (
                 <ListItemText
                   primary={item.text}
-                  // primaryTypographyProps={{
-                  //   fontWeight: isSelected ? 600 : 500,
-                  //   fontSize: '0.95rem'
-                  // }}
                 />
               )}
             </ListItemButton>

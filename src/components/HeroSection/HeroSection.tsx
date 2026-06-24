@@ -15,11 +15,6 @@ interface HeroSectionProp{
 
 const HeroSection = ({primaryLabel,secondaryLabel,userName}:HeroSectionProp) => {
     const { fetchCounts,runbookCounts } = useRunbookStore();
-    //  useEffect(() => {
-    //     fetchCounts();
-    // }, [fetchCounts]);
-
-    // Mapping counts safely, defaulting to 0 if the key doesn't exist yet
     const openCount = (runbookCounts?.READY ?? 0) + (runbookCounts?.UPCOMING ?? 0);
     const inProgressCount = runbookCounts?.ACTIVE ?? 0;
     const closedCount = runbookCounts?.COMPLETED ?? 0;

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Box, Paper, Typography, Button } from "@mui/material";
 import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
 import PersonIcon from "@mui/icons-material/Person";
@@ -9,23 +9,23 @@ import RemoveRedEyeIcon from "@mui/icons-material/RemoveRedEye";
 import { useNavigate } from "react-router-dom";
 import CancelIcon from "@mui/icons-material/Cancel";
 import ApartmentRoundedIcon from "@mui/icons-material/ApartmentRounded";
-import {
-  InputTextField,
-} from "../../../components/UI/InputFields";
 import NotificationAppSnackbar from "../../../components/UI/NotificationAppSnackbar";
 import { companyRegister } from "../../../services/login";
 import axios from "axios";
 import { ROUTES } from "../../../routes/Routes";
 import theme from "../../../theme/Theme";
-import PhoneIcon from "@mui/icons-material/Phone";
+import { FormInputText } from "../../../components/UI/InputFields";
+import { useForm } from "react-hook-form";
 
 export default function CompanyOnboardingSignIn() {
   const navigate = useNavigate();
   const [showPassword, setShowPassword] = useState(false);
-  const [companyDetails, setCompanyDetails] = useState({
-    cName: "",
-    cEmail: "",
-    cPass: "",
+  const { control, handleSubmit } = useForm({
+    defaultValues: {
+      cName: "",
+      cEmail: "",
+      cPass: "",
+    },
   });
   const [openSnackbar, setOpenSnackbar] = useState(false);
   const [isSuccess, setIsSuccess] = useState(true);
@@ -37,20 +37,19 @@ export default function CompanyOnboardingSignIn() {
     }
   }, [openSnackbar, isSuccess, navigate]);
 
-  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
+  
+  const onSubmit = async (data: any) => {
     try {
       await companyRegister({
-        companyName: companyDetails.cName,
-        adminEmail: companyDetails.cEmail,
-        adminPassword: companyDetails.cPass,
+        companyName: data.cName,
+        adminEmail: data.cEmail,
+        adminPassword: data.cPass,
         description: "",
-        //phone: data.companyContact,
       });
 
       setOpenSnackbar(true);
       setIsSuccess(true);
-      setSnackBarMessage("Login Successfull");
+      setSnackBarMessage("Login Successful");
     } catch (error: unknown) {
       if (axios.isAxiosError(error)) {
         setSnackBarMessage(
@@ -59,14 +58,11 @@ export default function CompanyOnboardingSignIn() {
             error.message ||
             "Wrong Password",
         );
-      } else {
-        console.error(error);
       }
       setOpenSnackbar(true);
       setIsSuccess(false);
     }
   };
-
   return (
     <Box
       display="flex"
@@ -80,45 +76,37 @@ export default function CompanyOnboardingSignIn() {
           Company Onboarding
         </Typography>
 
-        <form onSubmit={handleSubmit}>
-          {/* ================= Company Name ================= */}
-
-          <InputTextField
+        <form onSubmit={handleSubmit(onSubmit)}>
+          <FormInputText
+            name="cName"
+            control={control}
             label="Company Name"
-            value={companyDetails.cName}
             placeholder="Company Name"
-            onChange={(e) =>
-              setCompanyDetails({ ...companyDetails, cName: e.target.value })
-            }
-            startIcon={ApartmentRoundedIcon}
+            labelIcon={<ApartmentRoundedIcon color="primary"/>}
+            rules={{ required: true }}
           />
-          {/* ================= Company Email ================= */}
-          <InputTextField
+
+          <FormInputText
+            name="cEmail"
+            control={control}
             label="Company Email"
             type="email"
-            value={companyDetails.cEmail}
             placeholder="Company Email"
-            onChange={(e) =>
-              setCompanyDetails({ ...companyDetails, cEmail: e.target.value })
-            }
-            startIcon={PersonIcon}
-          />
-          {/* ================= Company Password ================= */}
-          <InputTextField
-            label="Password"
-            type={showPassword ? "text" : "password"}
-            value={companyDetails.cPass}
-            placeholder="Enter Password"
-            
-            onChange={(e) =>
-              setCompanyDetails({ ...companyDetails, cPass: e.target.value })
-            }
-            startIcon={showPassword ? LockOpenIcon : LockOutlineIcon}
-            endIcon={showPassword ? RemoveRedEyeIcon : VisibilityOffIcon}
-            onEndIconClick={() => setShowPassword((prev) => !prev)}
+            labelIcon={<PersonIcon color="primary"/>}
+            rules={{ required: true }}
           />
 
-       
+          <FormInputText
+            name="cPass"
+            control={control}
+            label="Password"
+            type={showPassword ? "text" : "password"}
+            placeholder="Enter Password"
+            labelIcon={showPassword ? <LockOpenIcon color="primary"/> : <LockOutlineIcon color="primary"/>}
+            icon={showPassword ? <RemoveRedEyeIcon /> : <VisibilityOffIcon />}
+            onIconClick={() => setShowPassword((prev) => !prev)}
+            rules={{ required: true }}
+          />
 
           <Button
             type="submit"
@@ -129,6 +117,7 @@ export default function CompanyOnboardingSignIn() {
             Sign Up
           </Button>
         </form>
+        
       </Paper>
 
       <NotificationAppSnackbar

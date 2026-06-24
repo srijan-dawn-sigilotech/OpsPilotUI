@@ -1,6 +1,6 @@
 import { Box, Typography, Stack, Tooltip, Alert } from "@mui/material";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
-import { FormButtonV2 } from "../InputFields";
+import { FormButton } from "../InputFields";
 import { RunbookStatus } from "../runbookDataCards/RunbookStatus";
 import { publishRunbook, getRunbookTemplates } from "../../../services/runbook";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -55,14 +55,14 @@ type RunbookHeaderProps = {
   scheduleRunbook?: (payload: any) => void;
 };
 export interface Runbook {
-  createdAt: string; // ISO date string
+  createdAt: string; 
   createdById: number;
   deletedAt: string | null;
   endDate: string | null;
   executionPaused: boolean;
   isDeleted: boolean;
   isSimulating: boolean;
-  modifiedAt: string; // ISO date string
+  modifiedAt: string; 
   modifiedById: number;
   runbookDescription: string;
   runbookId: number;
@@ -82,7 +82,7 @@ export const RunbookHeader = ({
 }: RunbookHeaderProps) => {
   const { control, handleSubmit } = useForm({
     defaultValues: {
-      scheduleDate: null, // Default to today
+      scheduleDate: null, 
     },
   });
   const {
@@ -99,23 +99,19 @@ export const RunbookHeader = ({
   const isRunbookPage = location.pathname.includes("/myrunbook");
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
-  //const [startSimulate, setStartSimulate] = useState(isSimulating);
   const [startSimulate, setStartSimulate] = useState(Boolean(isSimulating));
   const [showConfirmStop, setShowConfirmStop] = useState(false);
   const [activeRunbook, setActiveRunbook] = useState(false);
   const [openTemplateDeleteModal, setOpenTemplateDeleteModal] = useState(false);
   const { setIsStartSimulate, resetStartSimulate } = useSimulationStore();
   const [openRunbookDeleteModal, setOpenRunbookDeleteModal] = useState(false);
-  const { data: tasks, refetch: fetchTasks } = useTasks(Number(runbookId));
-  const { data: gates, refetch: fetchGates } = useTasks(Number(runbookId));
+  const {  refetch: fetchTasks } = useTasks(Number(runbookId));
+  const {  refetch: fetchGates } = useTasks(Number(runbookId));
 
   const {
-    // executionStart,
-    // executionStop,
     closeExecutionSnack,
   } = useExecutionStore();
   const { mutateAsync: executionStop } = useExecutionStop();
-  // const scheduleRunbook = useRunbookStore((s) => s.scheduleRunbook);
   const { mutateAsync: scheduleRunbook } = useScheduleRunbook();
   const runbookDataStore = useRunbookStore((s) => s.runbookData);
   const [isRunbookTemplate, setIsRunbookTemplate] = useState(false);
@@ -123,9 +119,6 @@ export const RunbookHeader = ({
   const [activityDrawerOpen, setActivityDrawerOpen] = useState(false);
   const {
     fetchRunbookDetails,
-    // fetchGates,
-    // fetchTasks,
-    // createRunbookTemplate,
     fetchCounts,
     setSelectedFilterStatus,
   } = useRunbookStore();
@@ -133,7 +126,6 @@ export const RunbookHeader = ({
   const { mutateAsync: updateRunbook } = useUpdateRunbook();
   const { mutateAsync: deleteRunbook } = useDeleteRunbook();
   const { mutateAsync: createRunbookTemplate } = useCreateRunbookTemplate();
-  //const [isPaused, setIsPaused] = useState(runbookData?.executionPaused);
   const [isPaused, setIsPaused] = useState(
     Boolean(runbookData?.executionPaused),
   );
@@ -171,7 +163,7 @@ export const RunbookHeader = ({
       setActivityLogs(res?.data || []);
     } catch (error) {
       console.error("Failed to fetch activity logs", error);
-      setActivityLogs([]); // fallback
+      setActivityLogs([]); 
     }
   };
   const onSchedule = async (data: any) => {
@@ -232,7 +224,6 @@ export const RunbookHeader = ({
 
   const handleGetCompleteTemplate = async () => {
     try {
-      //const res = await getAllRunbooks(statusCom);
       const res = await getRunbookTemplates();
       const targetRunbook = res.data.find(
         (runbook: Runbook) => runbook.runbookId === Number(runbookId),
@@ -258,7 +249,7 @@ export const RunbookHeader = ({
     } catch (error) {
       console.error("Failed to update status:", error);
     }
-    //navigate(-1);
+    
   };
 
   const handleStartSimulate = async (runbookId: number | string) => {
@@ -280,7 +271,7 @@ export const RunbookHeader = ({
       console.error(error);
       const errorMessage =
         error?.response?.data?.message ||
-        error?.message || // fallback
+        error?.message || 
         "Failed to start simulation";
 
       setSnack({
@@ -289,7 +280,7 @@ export const RunbookHeader = ({
         isSuccess: false,
       });
     }
-    //navigate(-1)
+   
   };
 
   const handleExecutionStart = async (runbookId: number | string) => {
@@ -306,7 +297,7 @@ export const RunbookHeader = ({
       console.error(error);
       const errorMessage =
         error?.response?.data?.message ||
-        error?.message || // fallback
+        error?.message || 
         "Failed to start execution";
 
       setExecutionSnack({
@@ -355,7 +346,6 @@ export const RunbookHeader = ({
       message: "Simulation stopped successfully!",
       isSuccess: true,
     });
-    // navigate(-1);
   } catch (error: any) {
     console.error("Error stopping simulation:", error);
 
@@ -423,7 +413,6 @@ export const RunbookHeader = ({
     handleStatus,
     handlePause,
     handleExecutionStop,
-    // createRunbookTemplate,
     createRunbookTemplate: createRunbookTemplateHandler,
     setShowConfirmStop,
     setOpen,
@@ -447,7 +436,7 @@ export const RunbookHeader = ({
         </Alert>
       ) : null}
 
-      <FormButtonV2
+      <FormButton
         onClick={onBack}
         label="Back to overview"
         startIcon={<ArrowBackIcon fontSize="small" />}
@@ -612,7 +601,7 @@ export const RunbookHeader = ({
                 .filter((action) => action.show)
                 .map((action) => (
                   <Tooltip key={action.label} title={action.label}>
-                    <FormButtonV2
+                    <FormButton
                       variant="outlined"
                       startIcon={action.icon}
                       onClick={action.onClick}

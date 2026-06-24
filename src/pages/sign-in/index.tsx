@@ -10,7 +10,7 @@ import { ROUTES } from "../../routes/Routes";
 import ArrowRightAltIcon from "@mui/icons-material/ArrowRightAlt";
 import axios from "axios";
 import { useAuthStore } from "../../store/AuthStore";
-import { FormInputTextV2 } from "../../components/UI/InputFields";
+import { FormInputText } from "../../components/UI/InputFields";
 import { useForm } from "react-hook-form";
 import { useState, useEffect } from "react";
 import VisibilityOffIcon from '@mui/icons-material/VisibilityOff';
@@ -76,17 +76,6 @@ export default function LoginForm() {
 
       setSnackBarMessage(errorMessage);
       setOpenSnackbar(true);
-
-      // setOpenSnackbar(true);
-      // setIsSuccess(false);
-      // if (axios.isAxiosError(error)) {
-      //   setSnackBarMessage(error.response?.data?.message);
-      // }
-      // if (error instanceof Error) {
-      //   console.error("Error:", error.message);
-      // } else {
-      //   console.error("Unexpected error:", error);
-      // }
     } finally {
       setIsProcessing(false);
     }
@@ -106,7 +95,7 @@ export default function LoginForm() {
         </Typography>
 
         <form onSubmit={handleSubmit((data: any) => onSubmitHandler(data))}>
-          <FormInputTextV2
+          <FormInputText
             control={control}
             name="email"
             type="email"
@@ -118,7 +107,7 @@ export default function LoginForm() {
             labelIcon={<PersonIcon color="primary" />}
           />
 
-          {/* <FormInputTextV2
+          {/* <FormInputText
             control={control}
             name="password"
             type={showPassword ? "text" : "password"}
@@ -129,7 +118,7 @@ export default function LoginForm() {
             required
             labelIcon={<LockIcon color="primary" />}
           /> */}
-          <FormInputTextV2
+          <FormInputText
             control={control}
             name="password"
             label="Password"

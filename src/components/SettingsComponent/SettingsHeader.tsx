@@ -13,11 +13,9 @@ const SettingsHeader = () => {
           }}
         >
           <Typography
-            // variant="h5"
             sx={{
               fontWeight: 600,
               ...theme.typography.h5,
-              //fontSize: "1.5rem",
               color: "black",
               mb: 0.5,
             }}
