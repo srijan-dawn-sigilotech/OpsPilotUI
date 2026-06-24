@@ -209,10 +209,10 @@ const NotificationDrawer = ({ open, onClose }: NotificationDrawerType) => {
       await deleteAll(undefined);
       setSelectedIds([]);
       setIsRead(true);
-      await Promise.all([
-       syncNotifications(),
-       refetchNotifications()
-      ]);
+      
+      await syncNotifications(),
+      await refetchNotifications()
+  
     } catch (error) {
       console.error("Delete all notifications failed", error);
     }
@@ -240,7 +240,6 @@ const NotificationDrawer = ({ open, onClose }: NotificationDrawerType) => {
             overflow: "hidden",
             width: { xs: 360, sm: 360, md: 460, lg: 460 },
             padding: 2,
-            //paddingTop: { xs: "8%", md: "8%", lg: "5%" },
             backgroundColor: theme.palette.secondary.light,
           },
         }}
@@ -302,9 +301,6 @@ const NotificationDrawer = ({ open, onClose }: NotificationDrawerType) => {
                   alignItems: "center",
                   transition: "color 0.2s",
                   fontSize: "15px",
-                  // "&:hover": {
-                  //   color: "black",
-                  // },
                 }}
                 onClick={isRead ? handleDeleteAll : handleMarkedAllRead}
               >
@@ -323,7 +319,7 @@ const NotificationDrawer = ({ open, onClose }: NotificationDrawerType) => {
         >
           {isLoading && cursor === null ? (
             <Typography>Loading...</Typography>
-          ) : notifications.length ? (
+          ) : notifications.length > 0 ? (
             <>
               {notifications.map((item, index) => (
                 <Paper

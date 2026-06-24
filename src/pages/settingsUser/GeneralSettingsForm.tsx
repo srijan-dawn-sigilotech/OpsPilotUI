@@ -1,8 +1,8 @@
 import { Box, Typography, Button, CircularProgress } from "@mui/material";
 import { useForm } from "react-hook-form";
 import {
-  FormInputPhoneV2,
-  FormInputTextV2,
+  FormInputPhone,
+  FormInputText,
 } from "../../components/UI/InputFields";
 import { useAuthStore } from "../../store/AuthStore";
 import theme from "../../theme/Theme";
@@ -83,10 +83,8 @@ export const GeneralSettingsForm = () => {
         gap: { xs: 0, sm: 3 },
         p: { xs: 0, sm: 3, md: 4 },
         height: "100%",
-        //maxHeight:'150%',
         maxWidth: "700px",
         width: "100%",
-        //overflowY:"scroll",
         border:0
       }}
     >
@@ -110,7 +108,7 @@ export const GeneralSettingsForm = () => {
           </Typography>
         </Box>
         <Box sx={{ flexGrow: 1, width: "100%" }}>
-          <FormInputTextV2 name="firstName" control={control} disabled />
+          <FormInputText name="firstName" control={control} disabled />
         </Box>
       </Box>
 
@@ -134,7 +132,7 @@ export const GeneralSettingsForm = () => {
           </Typography>
         </Box>
         <Box sx={{ flexGrow: 1, width: "100%" }}>
-          <FormInputTextV2 name="role" control={control} label="" disabled />
+          <FormInputText name="role" control={control} label="" disabled />
         </Box>
       </Box>
 
@@ -159,7 +157,7 @@ export const GeneralSettingsForm = () => {
           </Typography>
         </Box>
         <Box sx={{ flexGrow: 1, width: "100%" }}>
-          <FormInputTextV2 name="email" control={control} disabled />
+          <FormInputText name="email" control={control} disabled />
         </Box>
       </Box>
 
@@ -183,21 +181,18 @@ export const GeneralSettingsForm = () => {
           </Typography>
         </Box>
         <Box sx={{ flexGrow: 1, width: "100%" }}>
-          {/* <FormInputTextV2
+          {/* <FormInputText
             name="phone"
             control={control}
             placeholder="Enter your mobile number"
           /> */}
-          <FormInputPhoneV2
+          <FormInputPhone
             id="companyContact"
             name="companyContact"
             control={control}
-            //label="Contact Number"
             placeholder="Enter Phone Number"
-            //defaultCountry="IN"
             required={false}
             countryCodeName="countryCode"
-            //icon={<PhoneIcon />}
           />
         </Box>
       </Box>

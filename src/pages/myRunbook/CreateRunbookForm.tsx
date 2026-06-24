@@ -1,4 +1,4 @@
-import { FormInputTextV2 } from "../../components/UI/InputFields";
+import { FormInputText } from "../../components/UI/InputFields";
 import type { Control } from "react-hook-form";
 import CommonFormModal from "../../components/UI/CommonFormModal";
 import { Grid } from "@mui/material";
@@ -50,7 +50,7 @@ export default function CreateRunbook({
     >
       <Grid container spacing={2}>
         <Grid size={12}>
-          <FormInputTextV2
+          <FormInputText
             control={control}
             name="runbookName"
             type="text"
@@ -63,7 +63,7 @@ export default function CreateRunbook({
         </Grid>
 
         <Grid size={12}>
-          <FormInputTextV2
+          <FormInputText
             control={control}
             name="runbookDescription"
             type="text"

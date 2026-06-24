@@ -21,22 +21,7 @@ export const MyTaskStep = ({
 }: any) => {
   const assignedUser = users.find((u: any) => u.userId === assignedTo);
   const displayName = assignedTo ? assignedUser?.username : department;
-  //  const { id } = useParams<{ id: string }>();
-  //  const {fetchRunbookDetails} = useRunbookStore();
-  //  useEffect(()=>{
-  //     if(!id) return;
-  //     const getRunbookById = async() =>{
-  //       try {
-  //          await fetchRunbookDetails(Number(id))
-  //       } catch (error) {
-  //         console.error(error)
-  //       }
-  //     }
-  //     getRunbookById();
-  //  },[])
-  //const location = useLocation();
-  //const params = new URLSearchParams(location.search);
-  //const isPaused = params.get("isPaused") === "true";
+  
 
   return (
     <Box
@@ -99,7 +84,6 @@ export const MyTaskStep = ({
 
     
       {simStatus && runbookData?.runbookStatus?.statusName === RUNBOOK_STATUS.READY ? (
-        // <RunbookStatus status={simStatus}/>
         <>
           {runbookData?.runbookStatus?.statusName === RUNBOOK_STATUS.READY ? (
             <RunbookStatus status={simStatus} />

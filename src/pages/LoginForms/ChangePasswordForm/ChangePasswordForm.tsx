@@ -11,7 +11,7 @@ import NotificationAppSnackbar from "../../../components/UI/NotificationAppSnack
 import { resetPassword, temporaryPassword } from "../../../services/login";
 import { ROUTES } from "../../../routes/Routes";
 import axios from "axios";
-import { FormInputTextV2 } from "../../../components/UI/InputFields";
+import { FormInputText } from "../../../components/UI/InputFields";
 import VisibilityOffIcon from "@mui/icons-material/VisibilityOff";
 import VisibilityIcon from "@mui/icons-material/Visibility";
 import { useAuthStore } from "../../../store/AuthStore";
@@ -103,10 +103,9 @@ export default function ChangePasswordForm({
       <Paper
         elevation={settingsView ? 0 : 6}
         sx={{
-          // Responsive fluid widths
           width: "100%",
           maxWidth: settingsView ? { xs: "100%", sm: 500, md: 600 } : 400,
-          p: { xs: settingsView ? 0 : 2, sm: 3, md: 4 }, // Dynamic padding drops down on mobile screen size bounds
+          p: { xs: settingsView ? 0 : 2, sm: 3, md: 4 }, 
           borderRadius: 3,
           boxSizing: "border-box",
         }}
@@ -120,7 +119,7 @@ export default function ChangePasswordForm({
         <form onSubmit={handleSubmit(onSubmitHandler)}>
           {/* Current Password */}
           <Box sx={{ mb: 2.5 }}>
-            <FormInputTextV2
+            <FormInputText
               control={control}
               name="oldPassword"
               label="Current Password"
@@ -137,7 +136,7 @@ export default function ChangePasswordForm({
 
           {/* New Password */}
           <Box sx={{ mb: 2.5 }}>
-            <FormInputTextV2
+            <FormInputText
               control={control}
               name="newPassword"
               label="New Password"
@@ -156,7 +155,7 @@ export default function ChangePasswordForm({
 
           {/* Confirm Password */}
           <Box sx={{ mb: 3 }}>
-            <FormInputTextV2
+            <FormInputText
               control={control}
               name="confirmPassword"
               label="Confirm Password"

@@ -6,14 +6,10 @@ import MobileActionMenu from "./MobileActionMenu";
 import { useNavigate } from "react-router-dom";
 import { ROUTES } from "../../../routes/Routes";
 import theme from "../../../theme/Theme";
-// type CompleteRunbookCardProp = {
-//   title: string,
-//   desc: string,
-//   createdBy: string,
-// }
+
 interface CompleteRunbookCardProps {
   item: any;
-  isMyTaskView?: boolean; // Define the prop here
+  isMyTaskView?: boolean; 
 }
 const CompleteRunbookCard = ({
   item,
@@ -25,9 +21,7 @@ const CompleteRunbookCard = ({
      if (isMyTaskView) {
     navigate(`/mytask/${runbookId}`);
   }
-    // {
-    //   isMyTaskView ? navigate(`/mytask/${runbookId}`) : "";
-    // }
+   
   };
   const actions = [
     {
@@ -37,9 +31,7 @@ const CompleteRunbookCard = ({
         navigate(ROUTES.runbookDetails.replace(":id", String(runbookId)));
       },
     },
-    // {
-    //   label: "Post-run report",
-    // },
+   
   ];
   return (
     <DataCardContainer>
@@ -136,10 +128,10 @@ const CompleteRunbookCard = ({
             <Box
               sx={{
                 display: {xs:"-webkit-box",md:'block'},
-                WebkitLineClamp: 1, // Forces text to stay on exactly 1 line
+                WebkitLineClamp: 1, 
                 WebkitBoxOrient: "vertical",
-                overflow: "hidden", // Hides the text that overflows
-                textOverflow: {xs:"ellipsis" ,md:'clip',lg:'clip'}, // Adds the "..." at the end
+                overflow: "hidden", 
+                textOverflow: {xs:"ellipsis" ,md:'clip',lg:'clip'}, 
                 width: "100%",
               }}
             >

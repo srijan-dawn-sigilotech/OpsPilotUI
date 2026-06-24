@@ -1,5 +1,3 @@
-// src/hooks/tasks/useTaskMutation.ts
-
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { postRunbookTask,editTaskById, deleteTaskById } from "../../services/task";
 import { useRunbookStore } from "../../store/runbookStore";
@@ -46,7 +44,6 @@ export const useDeleteTask = () => {
 
     onSuccess: () => {
        queryClient.invalidateQueries({ queryKey: ["tasks", Number(runbookId)] });
-      //queryClient.invalidateQueries({ queryKey: ["gates", runbookId] }); 
     },
     onError: (err) => {
     console.error(" delete failed", err);

@@ -4,7 +4,7 @@ import { completeGateSimulation } from "../services/simulation";
 type SimulationStore = {
   isStartSimulate: boolean;
 
-  // actions
+
   setIsStartSimulate: (value: boolean) => void;
   resetStartSimulate: () => void;
   completeGateSimulation: (gateUd: number, status: string) => Promise<boolean>;

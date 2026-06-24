@@ -3,8 +3,8 @@ import { Box, Paper, Typography, Stack, Button } from "@mui/material";
 import AddIcon from "@mui/icons-material/Add";
 import { useCreateStage, useUpdateStage } from "../../hooks/stages/useStageMutation";
 import {
-  FormButtonV2,
-  FormInputTextV2,
+  FormButton,
+  FormInputText,
 } from "../../components/UI/InputFields";
 import { useForm } from "react-hook-form";
 import { useRunbookStore } from "../../store/runbookStore";
@@ -57,7 +57,6 @@ const { mutateAsync: updateStage } = useUpdateStage();
     }
   }, [initialData, IsEdit, reset, runbookId]);
 
-  // 1. Added 'async' here
   const onSubmitHandler = async (data: any) => {
     setLoading(true);
     const payload = {
@@ -135,7 +134,7 @@ const { mutateAsync: updateStage } = useUpdateStage();
             </Typography>
 
             <Stack spacing={2.5} sx={{ mt: 2 }}>
-              <FormInputTextV2
+              <FormInputText
                 control={control}
                 value={initialData}
                 name="stageName"
@@ -145,7 +144,7 @@ const { mutateAsync: updateStage } = useUpdateStage();
                 required
               />
 
-              <FormInputTextV2
+              <FormInputText
                 control={control}
                 name="description"
                 label="Description (Optional)"
@@ -153,7 +152,7 @@ const { mutateAsync: updateStage } = useUpdateStage();
               />
               <Stack>
                 <Box>
-                  {/* <FormInputFileV2
+                  {/* <FormInputFile
                     control={control}
                     name="attachments"
                     label="Attachments"
@@ -165,7 +164,7 @@ const { mutateAsync: updateStage } = useUpdateStage();
               </Stack>
               {/* <Stack direction="row" spacing={2}>
                 <Box flex={1}>
-                  <FormInputTextV2
+                  <FormInputText
                     control={control}
                     name="startTrigger"
                     label="Start trigger"
@@ -173,7 +172,7 @@ const { mutateAsync: updateStage } = useUpdateStage();
                   />
                 </Box>
                 <Box flex={1}>
-                  <FormInputTextV2
+                  <FormInputText
                     control={control}
                     name="ownerRole"
                     label="Owner role (optional)"
@@ -202,7 +201,7 @@ const { mutateAsync: updateStage } = useUpdateStage();
               </Stack> */}
 
               <Stack direction="row" spacing={2}>
-                <FormButtonV2
+                <FormButton
                   type="submit"
                   variant="contained"
                   disableElevation
@@ -212,7 +211,7 @@ const { mutateAsync: updateStage } = useUpdateStage();
                   disabled={loading} // Prevent double submission
                 />
 
-                <FormButtonV2
+                <FormButton
                   variant="text"
                   color="inherit"
                   label="Cancel"

@@ -9,9 +9,6 @@ type assignUserType = {
   assigneeId:number
 }
 
-// export const postRunbookTask = async (data: CreateTaskPayload) => {
-//   return await taskApi().post("", data);
-// }
 export const postRunbookTask = async (data: FormData) => {
   return await taskApi().post("", data, {
     headers: {
@@ -36,11 +33,6 @@ export const getTaskDetailsById = async (id: string | number) => {
   return await taskApi().get(String(id));
 }
 
-
-
-// export const editTaskById = async (id: number , data: UpdateTaskPayload) => {
-//   return await taskApi().put(String(id), data);
-// }
 export const editTaskById = async (id: number, data: FormData) => {
   return await taskApi().put(String(id), data, {
     headers: {

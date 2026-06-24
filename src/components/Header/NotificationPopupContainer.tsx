@@ -3,7 +3,6 @@ import { useNotificationPopupStore } from "../../store/notificationPopupStore";
 import NotificationAppSnackbar from "../UI/NotificationAppSnackbar";
 import { NotificationsOutlined } from "@mui/icons-material";
 import notificationSound from "../../assets/notificationSound.mp3";
-import theme from "../../theme/Theme";
 
 const NotificationPopupContainer = () => {
   const queue = useNotificationPopupStore(s => s.queue);
@@ -30,7 +29,6 @@ const NotificationPopupContainer = () => {
       audioRef.current.currentTime = 0;
     }
     audioRef.current?.play().catch(() => {
-      // Ignore autoplay restrictions.
     });
   }, [latestNotification]);
 

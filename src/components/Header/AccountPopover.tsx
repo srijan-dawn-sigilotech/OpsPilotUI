@@ -58,8 +58,6 @@ const AccountPopover = ({ open, onClose, stringAvatar }: AccountPopoverProps) =>
       slotProps={{
         paper: {
           sx: {
-            
-           // visibility: { xs: 'hidden', sm: 'hidden', md: 'visible', lg: 'visible' },
             width: {xs:220,md:260,lg:360},
             borderRadius: "4px",
             boxShadow: "0px 4px 16px rgba(0, 0, 0, 0.15)",
@@ -145,7 +143,6 @@ const AccountPopover = ({ open, onClose, stringAvatar }: AccountPopoverProps) =>
         display="flex"
         alignItems="center"
         gap={1.5}
-        // px={3}
         py={3}
         sx={{
           cursor: "pointer",

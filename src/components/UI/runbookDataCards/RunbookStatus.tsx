@@ -1,13 +1,12 @@
 import { Box } from "@mui/material";
 import theme from "../../../theme/Theme";
 
-// 1. Update the interface to include 'status'
+
 interface StageModalProp {
-  status: string; // <--- Add this line
-  sx?: any;       // (Optional) if you use the sx prop
+  status: string; 
+  sx?: any;       
 }
 
-// 2. Apply it to the component
 export const RunbookStatus = ({ status, sx }: StageModalProp) => {
   
 

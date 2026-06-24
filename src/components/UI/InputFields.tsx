@@ -1,12 +1,10 @@
 import {
   TextField,
-  InputAdornment,
   IconButton,
   InputLabel,
   Select,
   MenuItem,
   FormControl,
-  type SelectChangeEvent,
   Box,
   FormHelperText,
   OutlinedInput,
@@ -36,24 +34,6 @@ import { styled } from "@mui/material/styles";
 import CloudUploadIcon from "@mui/icons-material/CloudUpload";
 import CloseIcon from "@mui/icons-material/Close";
 import theme from "../../theme/Theme";
-
-interface InputTextFieldProps {
-  label: string;
-  type?: string;
-  value: string;
-  placeholder?: string;
-  onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
-  startIcon?: React.ElementType;
-  endIcon?: React.ElementType;
-  onEndIconClick?: () => void;
-}
-
-interface InputSelectProps {
-  label: string;
-  value: string;
-  onChangevalue: (e: SelectChangeEvent) => void;
-  menus: string[];
-}
 
 type FormInputDateProps<T extends FieldValues> = {
   control: Control<T>;
@@ -87,49 +67,7 @@ const getPhoneCountryCode = (value: string) => {
   return parsed?.country ?? "";
 };
 
-export function InputTextField({
-  label,
-  type = "text",
-  value,
-  placeholder,
-  onChange,
-  startIcon: StartIcon,
-  endIcon: EndIcon,
-  onEndIconClick,
-}: InputTextFieldProps) {
-  return (
-    <TextField
-      fullWidth
-      label={label}
-      type={type}
-      value={value}
-      placeholder={placeholder}
-      margin="normal"
-      onChange={onChange}
-      slotProps={{
-        input: {
-          startAdornment: StartIcon && (
-            <InputAdornment position="start">
-              <StartIcon color="primary" />
-            </InputAdornment>
-          ),
-          endAdornment: EndIcon && (
-            <InputAdornment position="end">
-              <IconButton onClick={onEndIconClick} edge="end">
-                <EndIcon color="primary" />
-              </IconButton>
-            </InputAdornment>
-          ),
-        },
-      }}
-      sx={{
-        "& input::placeholder": {
-          fontSize: "13px",
-        },
-      }}
-    />
-  );
-}
+
 
 export function FormInputTextArea({
   id,
@@ -252,11 +190,11 @@ export function FormInput({
 
 export function InputText({ type = "text", onChange, ...props }: any) {
   const patterns: Record<Exclude<InputType, "text">, string> = {
-    numeric: "^-?[0-9]\\d*\\.?\\d*$", // Allows positive and negative numbers
-    int: "^-?[0-9]\\d*$", // Allows positive and negative integers
-    tel: "^\\d{0,10}$", // Allows up to 10 digits
-    alpha: "^[A-Za-z ]+$", // Allows only alphabetic characters
-    positivenumeric: "^[0-9]\\d*\\.?\\d*$", // Allows only positive numbers greater than 0
+    numeric: "^-?[0-9]\\d*\\.?\\d*$", 
+    int: "^-?[0-9]\\d*$", 
+    tel: "^\\d{0,10}$", 
+    alpha: "^[A-Za-z ]+$", 
+    positivenumeric: "^[0-9]\\d*\\.?\\d*$", 
   };
 
   let onChangeFinal = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -302,8 +240,8 @@ export function InputText({ type = "text", onChange, ...props }: any) {
         ? { type: type === "positivenumeric" ? "decimal" : "tel" }
         : { type: type })}
       inputProps={{
-        pattern: (patterns as Record<string, string>)[type], // Apply the pattern based on the type
-        inputMode: type === "positivenumeric" ? "decimal" : undefined, // Set inputMode for iOS
+        pattern: (patterns as Record<string, string>)[type], 
+        inputMode: type === "positivenumeric" ? "decimal" : undefined, 
         form: {
           autoComplete: "off",
         },
@@ -316,7 +254,7 @@ export function InputText({ type = "text", onChange, ...props }: any) {
   );
 }
 
-export function FormInputTextV2({
+export function FormInputText({
   id,
   name,
   control,
@@ -425,7 +363,7 @@ export function FormInputTextV2({
   );
 }
 
-export function FormInputSelectV2({
+export function FormInputSelect({
   id,
   name,
   control,
@@ -482,17 +420,7 @@ export function FormInputSelectV2({
         <MenuItem value="" disabled>
           Select {label}
         </MenuItem>
-        {/* {menus.map((item: string) => (
-          // <MenuItem key={item} value={item}>
-          //   {item}
-          // </MenuItem>
-           <MenuItem 
-      key={item.value ?? item} 
-      value={item.value ?? item}
-    >
-      {item.label ?? item}
-    </MenuItem>
-        ))} */}
+      
         {menus.map((item: any) => {
           const val = typeof item === "object" ? item.value : item;
           const lab = typeof item === "object" ? item.label : item;
@@ -505,34 +433,6 @@ export function FormInputSelectV2({
         })}
       </Select>
     </FormInput>
-  );
-}
-
-export function InputSelect({
-  label,
-  value,
-  onChangevalue,
-  menus,
-}: InputSelectProps) {
-  return (
-    <>
-      <FormControl fullWidth sx={{ marginTop: 1 }}>
-        <InputLabel id="demo-simple-select-label">{label}</InputLabel>
-        <Select
-          value={value}
-          label="Role"
-          onChange={onChangevalue}
-          sx={{
-            fontSize: "14px",
-            paddingLeft: 2,
-          }}
-        >
-          {menus.map((item) => {
-            return <MenuItem value={item}>{item}</MenuItem>;
-          })}
-        </Select>
-      </FormControl>
-    </>
   );
 }
 
@@ -607,17 +507,17 @@ export function FormInputDate<T extends FieldValues>({
   );
 }
 
-export function FormButtonV2({
+export function FormButton({
   id,
   name,
   label,
   width,
   height,
-  border, // number (2) -> "2px solid", string ("1px dashed"), or boolean
+  border,
   className = "",
   disabledFn,
   isHidden = false,
-  sx = {}, // sx handled as a prop
+  sx = {}, 
   startIcon,
   endIcon,
   onClick,
@@ -625,7 +525,6 @@ export function FormButtonV2({
 }: any) {
   if (isHidden) return null;
 
-  // Logic to handle the border thickness/style
   const borderStyle =
     typeof border === "number"
       ? `${border}px solid`
@@ -637,13 +536,12 @@ export function FormButtonV2({
 
   const isDisabled = props.disabled || (disabledFn && disabledFn(id ?? name));
 
-  // Merge everything into the sx object
   const combinedSx = {
     width: width ?? "auto",
     height: height ?? "auto",
     textTransform: "none",
     border: borderStyle,
-    ...sx, // User's sx prop handles the color and overrides
+    ...sx, 
   };
 
   return (
@@ -664,7 +562,7 @@ export function FormButtonV2({
   );
 }
 
-export function FormInputNumberV2({
+export function FormInputNumber({
   id,
   name,
   control,
@@ -708,20 +606,17 @@ export function FormInputNumberV2({
           const val = e.target.value;
           field.onChange(val === "" ? "" : Number(val));
         }}
-        // 1. Use slotProps instead of inputProps
         slotProps={{
           htmlInput: {
             min: 0,
             step: 1,
-            style: { appearance: "textfield" }, // Helps with consistency
+            style: { appearance: "textfield" }, 
           },
         }}
-        // 2. Styling the rounded container and arrows via sx
         sx={{
           "& .MuiOutlinedInput-root": {
             borderRadius: "8px",
           },
-          // Ensures the up/down arrows from your image stay visible
           "& input::-webkit-outer-spin-button, & input::-webkit-inner-spin-button":
             {
               opacity: 1,
@@ -752,7 +647,7 @@ const UploadZoneContainer = styled(Box)(({ theme }) => ({
   },
 }));
 
-export function FormInputFileV2({
+export function FormInputFile({
   id,
   name,
   control,
@@ -783,7 +678,6 @@ export function FormInputFileV2({
 
   if (isHidden) return null;
 
-  // Safely get file array length for structure handling
   const filesArray = Array.isArray(field.value)
     ? field.value
     : field.value
@@ -803,7 +697,6 @@ export function FormInputFileV2({
       multiple ? [...existingFiles, ...validFiles] : validFiles[0],
     );
 
-    // Reset input value so the same file can be re-uploaded if removed
     e.target.value = "";
   };
 
@@ -907,7 +800,7 @@ export function FormInputFileV2({
 }
 
 
-interface FormInputPhoneV2Props {
+interface FormInputPhoneProps {
   id?: string;
   name?: string;
   control?: Control<any>; 
@@ -927,7 +820,7 @@ interface FormInputPhoneV2Props {
   [key: string]: any; 
 }
 
-export function FormInputPhoneV2({
+export function FormInputPhone({
   id,
   name,
   control,
@@ -945,7 +838,7 @@ export function FormInputPhoneV2({
   countryCodeName,
   phoneNumberName,
   ...props
-}: FormInputPhoneV2Props) {
+}: FormInputPhoneProps) {
   const fieldName = id ?? name ?? "phoneField";
   const resolvedPhoneName = phoneNumberName ?? fieldName;
   const resolvedCountryCodeName = countryCodeName ?? "countryCode";

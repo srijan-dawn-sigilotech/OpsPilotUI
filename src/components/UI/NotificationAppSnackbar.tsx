@@ -23,7 +23,6 @@ export default function NotificationAppSnackbar({
   openSnackbar,
   icon: IconComponent,
   onClose,
-  backgroundcolor,
   messageSnackBar,
   autoHideDuration = 5000,
   anchorOrigin = { vertical: "bottom", horizontal: "left" },

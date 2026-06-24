@@ -2,17 +2,12 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { meService } from "../services/login";
 import type { Role } from "../constants/roles";
-interface Company {
-  companyId: number;
-  companyName: string;
-  adminEmail?: string;
-  description?: string;
-}
+
 export interface User {
   userId: number;
   username: string;
   email: string;
-  role: string;
+  role: Role;
   company: {
     companyId: number;
     companyName: string;
@@ -30,10 +25,8 @@ interface AuthStore {
   user: User | null;
   tokenExpiresAt: number | null;
    _hasHydrated: boolean;
-  // isAuthenticated:boolean;
 
   setToken: (token: string, expiresAt?: number | string | null) => void;
-  // getToken: () => string | null;
   setUser: (user: User) => void;
   fetchMe: () => Promise<void>;
   logout: () => void;
@@ -61,12 +54,10 @@ export const useAuthStore = create<AuthStore>()(
         set({
           token,
           tokenExpiresAt: hasValidExpiry ? tokenExpiresAt : null,
-          // , isAuthenticated:true
         });
       },
       setUser: (user) => set({ user }),
 
-      // getToken: () => get().token,
 
       fetchMe: async () => {
         const token = get().token;
@@ -87,7 +78,6 @@ export const useAuthStore = create<AuthStore>()(
           token: null,
           user: null,
           tokenExpiresAt: null
-          // isAuthenticated:false
         });
         localStorage.removeItem("API_token");
       },

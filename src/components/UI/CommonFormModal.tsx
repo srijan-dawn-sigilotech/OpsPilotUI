@@ -19,13 +19,9 @@ type CommonFormModalProps = {
   onClose: () => void;
   onSubmit?: () => void;
   children: React.ReactNode;
-
-  // optional
   isLoading?: boolean;
   width?: BoxProps['width']
   hideFooter?: boolean;
-
-  // form behavior
   isDisabled?: boolean;
   isEdit?: boolean;
 

@@ -26,7 +26,6 @@ const SettingsLayout = () => {
         >
           <Box
             sx={{
-              // border: 2,
               overflowY: "scroll",
               backgroundColor: "white",
               p: { xs: 2, sm: 3, md: 4, lg: 0 },

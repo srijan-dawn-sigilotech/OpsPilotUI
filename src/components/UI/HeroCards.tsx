@@ -46,7 +46,6 @@ const HeroCards = ({
             borderRadius: 2,
             p: 0,
             display: "flex",
-            // Switch between horizontal row and vertical column
             flexDirection: isTop ? "column" : "row",
             justifyContent: isTop ? "center" : "space-between",
             alignItems: isTop ? "center" : "flex-start",
@@ -76,7 +75,6 @@ const HeroCards = ({
                   overflow: "hidden",
                   "&::-webkit-scrollbar": { width: "4px" },
                   "&::-webkit-scrollbar-thumb": {
-                    //backgroundColor: "black",
                     borderRadius: "10px",
                   },
                 }}

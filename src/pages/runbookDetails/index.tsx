@@ -38,10 +38,7 @@ export const RunbookDetails = () => {
     fetchUsers,
     users,
     stages: allStage,
-    // fetchStages,
     setRunbookIds,
-    //fetchTasks,
-    // fetchGates,
     fetchCommender,
     
   } = useRunbookStore();
@@ -64,9 +61,6 @@ export const RunbookDetails = () => {
         setData(response.data);
         setRunbookStatus(response.data.runbookStatus.statusName);
         Promise.all([
-          // fetchStages(),
-          //fetchTasks(),
-          // fetchGates(),
           fetchUsers(),
           fetchCommender(),
         ]);
@@ -127,7 +121,7 @@ export const RunbookDetails = () => {
         sx={{
           p: {xs:0,md:2,lg:2},
           height: "100%",
-          maxHeight: "90vh", // tweak if needed
+          maxHeight: "90vh", 
           overflowY: "auto",
         }}
       >

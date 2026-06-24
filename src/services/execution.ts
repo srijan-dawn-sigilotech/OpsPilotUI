@@ -5,12 +5,6 @@ const executionApi = () =>
     baseURL: `${axiosClient().defaults.baseURL}/execution`,
   });
 
-//   type completeTaskProp = {
-//   taskStatus:string,
-//   taskId: number,
-//   feedbackOutput: string,
-//   attachmentOutput?: string
-// }
 
 type completeGateProp = {
   status: string,
@@ -33,9 +27,6 @@ export const startTask = async(taskId: string| number) =>{
     return await executionApi().post(`/start-task/${taskId}`)
 }
 
-// export const completeTask = async (data:completeTaskProp) => {
-//     return await executionApi().post('/complete-task',data)
-// }
 export const completeTask = async (data: FormData) => {
   return await executionApi().post("/complete-task", data, {
     headers: {

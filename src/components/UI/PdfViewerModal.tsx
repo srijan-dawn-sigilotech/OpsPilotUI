@@ -31,7 +31,6 @@ export const PdfViewerModal = ({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Image zoom state
   const [scale, setScale] = useState(1);
   const [position, setPosition] = useState({ x: 0, y: 0 });
   const [isDragging, setIsDragging] = useState(false);
@@ -41,7 +40,6 @@ export const PdfViewerModal = ({
   const imgRef = useRef<HTMLImageElement>(null);
   const start = useRef({ x: 0, y: 0 });
 
-  // Fetch file
   const fetchFile = async () => {
     try {
       setLoading(true);
@@ -76,7 +74,6 @@ export const PdfViewerModal = ({
     }
   };
 
-  // Compute scale
   const computeScale = useCallback(() => {
     if (!containerRef.current || !imgRef.current) return null;
 
@@ -93,29 +90,6 @@ export const PdfViewerModal = ({
     };
   }, []);
 
-  // Clamp drag
-  // const clampPosition = useCallback(
-  //   (x: number, y: number) => {
-  //     if (!containerRef.current || !imgRef.current) return { x, y };
-
-  //     const container = containerRef.current.getBoundingClientRect();
-  //     const img = imgRef.current;
-
-  //     const scaledWidth = img.naturalWidth * scale;
-  //     const scaledHeight = img.naturalHeight * scale;
-
-  //     const maxX = Math.max(0, (scaledWidth - container.width) / 2);
-  //     const maxY = Math.max(0, (scaledHeight - container.height) / 2);
-
-  //     return {
-  //       x: Math.min(maxX, Math.max(-maxX, x)),
-  //       y: Math.min(maxY, Math.max(-maxY, y)),
-  //     };
-  //   },
-  //   [scale]
-  // );
-
-  // Initial fit
   useEffect(() => {
     if (!blobUrl) return;
 
