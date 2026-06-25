@@ -21,6 +21,7 @@ type RunbookAddGateFormProp = {
   stageId: number;
   IsEdit: boolean;
   runbookStatus?:string;
+  hasBlockedTask?:boolean;
   GateDetails?: {
     gateId?: number;
     gateName?: string;
@@ -36,6 +37,7 @@ export default function RunbookAddGateForm({
   stageId,
   IsEdit,
   runbookStatus,
+  hasBlockedTask,
   GateDetails,
 }: RunbookAddGateFormProp) {
   const {id} = useParams<{ id: string }>();
@@ -158,9 +160,10 @@ export default function RunbookAddGateForm({
             label="Assigned To"
             noColon
             menus={assignedToMenu}
-            disabled={isStartSimulate || (runbookStatus !== RUNBOOK_STATUS.READY)}
-          />):""}
+            disabled={  (isStartSimulate || (runbookStatus !== RUNBOOK_STATUS.READY && runbookStatus !== RUNBOOK_STATUS.ACTIVE ))}
+          />):null}
 
+            {/* RUNBOOK_STATUS.ACTIVE===runbookStatus?  hasBlockedTask : */}
          
         </Box>
         

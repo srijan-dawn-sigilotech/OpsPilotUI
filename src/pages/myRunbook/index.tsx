@@ -239,7 +239,7 @@ const MyRunbook = () => {
       setOpenAIModal(false);
       setOpenModal(false);
       if (!didNavigate) {
-        console.log(res.data);
+     
         console.warn("AI runbook creation did not return a runbook id");
       }
     } catch (error) {
@@ -449,6 +449,7 @@ const MyRunbook = () => {
               },
               gap: 2,
               p: 2,
+              
               overflowY: "auto",
             }}
           >
@@ -460,6 +461,7 @@ const MyRunbook = () => {
                     sx={{
                       textTransform: "none",
                       borderRadius: "10px",
+                     
                       "&:hover": {
                         backgroundColor: theme.palette.secondary.light,
                         boxShadow: "0px 4px 10px rgba(0,0,0,0.05)",

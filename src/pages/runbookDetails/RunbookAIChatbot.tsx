@@ -74,10 +74,14 @@ export const RunbookAIChat = ({ runbookId }: { runbookId: number }) => {
     } catch (error: any) {
       console.error("Failed to get AI response:", error);
 
+      const errorMessage =
+        error?.response?.data?.message || 
+        error?.message ||
+        "Sorry, I couldn't process your request right now. Please try again.";
+
       addMessage(runbookId, {
         role: "assistant",
-        content:
-          "Sorry, I couldn't process your request right now. Please try again.",
+        content:errorMessage,
       });
     } finally {
       setIsThinking(false);
