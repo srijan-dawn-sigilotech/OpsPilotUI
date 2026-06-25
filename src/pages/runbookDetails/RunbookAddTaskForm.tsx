@@ -65,8 +65,8 @@ export const PRIORITY = {
 export const DEPENDENCY_TYPES = {
   FINISH_TO_START: "FINISH TO START",
   START_TO_START: "START TO START",
-  START_TO_FINISH: "START TO FINISH",
-  FINISH_TO_FINISH: "FINISH TO FINISH",
+  // START_TO_FINISH: "START TO FINISH",
+  // FINISH_TO_FINISH: "FINISH TO FINISH",
 } as const;
 const dependencyTypeMap: Record<number, string> = {
   1: "FINISH TO START",
