@@ -6,12 +6,68 @@ import MobileActionMenu from "./MobileActionMenu";
 import { useNavigate } from "react-router-dom";
 import { ROUTES } from "../../../routes/Routes";
 import theme from "../../../theme/Theme";
+import { useEffect, useState } from "react";
+import { getTaskDetailsById } from "../../../services/task";
 
 interface ActiveRunbookCardProps {
   item: any;
-  isMyTaskView?: boolean; 
+  isMyTaskView?: boolean;
 }
 const ActiveRunbookCard = ({ item, isMyTaskView }: ActiveRunbookCardProps) => {
+  const [presentStatus, setPresentStatus] = useState({
+    statusName: "",
+    bgColor: "",
+    textColor: "",
+  }); 
+  const getStatusDetails = (item: any, theme: any) => {
+    if (item.executionPaused) {
+      return {
+        statusName: "PAUSED",
+        ...theme.palette.runbookStatuses.simulate,
+      };
+    }
+    switch (item.presentStatus) {
+      case "OK":
+        return {
+          statusName: "RUNNING",
+          ...theme.palette.runbookStatuses.active,
+        };
+      case "BLOCKED":
+        return {
+          statusName: "BLOCKED",
+          ...theme.palette.runbookStatuses.blocked,
+        };
+      case "REJECTED":
+        return {
+          statusName: "REJECTED",
+          ...theme.palette.runbookStatuses.reject,
+        };
+      default:
+        return {
+          statusName: "ACTIVE",
+          ...theme.palette.runbookStatuses.active,
+        };
+    }
+  };
+  useEffect(() => {
+    const status = getStatusDetails(item, theme);
+
+    setPresentStatus({
+      statusName: status.statusName,
+      bgColor: status.bg,
+      textColor: status.main,
+    });
+  }, [item]);
+  //  const setPresentStatus =
+  //     item.executionPaused
+  //   ? 'Paused'
+  //   : item.presentStatus === 'OK'
+  //   ? 'Running'
+  //   : item.presentStatus === 'BLOCKED'
+  //   ? 'BLOCKED'
+  //   : item.presentStatus === 'REJECTED'
+  //   ? 'REJECTED'
+  //   : 'Active';
   const { runbookId, runbookName, runbookDescription, createdAt } = item;
   const navigate = useNavigate();
   const handleClick = (): void => {
@@ -56,10 +112,10 @@ const ActiveRunbookCard = ({ item, isMyTaskView }: ActiveRunbookCardProps) => {
               <Box
                 sx={{
                   display: { xs: "none", sm: "none", md: "flex" },
-                  backgroundColor: theme.palette.runbookStatuses.active.bg,
+                  backgroundColor:  presentStatus.bgColor,
                   border: 1,
-                  borderColor: theme.palette.runbookStatuses.active.main,
-                  color: theme.palette.runbookStatuses.active.main,
+                  borderColor: presentStatus.textColor,
+                  color:  presentStatus.textColor,
                   fontSize: "12px",
                   padding: 0.7,
                   fontWeight: "bold",
@@ -70,7 +126,7 @@ const ActiveRunbookCard = ({ item, isMyTaskView }: ActiveRunbookCardProps) => {
                   wordBreak: "normal",
                 }}
               >
-                Running
+                {/* Running */} {presentStatus.statusName}
               </Box>
             </Box>
             {isMyTaskView ? (
@@ -109,11 +165,11 @@ const ActiveRunbookCard = ({ item, isMyTaskView }: ActiveRunbookCardProps) => {
           <Box sx={{ color: "gray", marginBottom: 1 }}>
             <Box
               sx={{
-                display: {xs:"-webkit-box",md:'block'},
-                WebkitLineClamp: 1, 
+                display: { xs: "-webkit-box", md: "block" },
+                WebkitLineClamp: 1,
                 WebkitBoxOrient: "vertical",
-                overflow: "hidden", 
-                textOverflow: {xs:"ellipsis" ,md:'clip',lg:'clip'}, 
+                overflow: "hidden",
+                textOverflow: { xs: "ellipsis", md: "clip", lg: "clip" },
                 width: "100%",
               }}
             >
@@ -141,10 +197,10 @@ const ActiveRunbookCard = ({ item, isMyTaskView }: ActiveRunbookCardProps) => {
             <Box
               sx={{
                 display: "flex",
-                backgroundColor: theme.palette.runbookStatuses.active.bg,
+                backgroundColor:  presentStatus.bgColor,
                 border: 1,
-                borderColor: theme.palette.runbookStatuses.active.main,
-                color: theme.palette.runbookStatuses.active.main,
+                borderColor: presentStatus.textColor,
+                color:  presentStatus.textColor,
                 fontSize: "12px",
                 padding: 0.7,
                 fontWeight: "bold",
@@ -153,7 +209,8 @@ const ActiveRunbookCard = ({ item, isMyTaskView }: ActiveRunbookCardProps) => {
                 wordBreak: "normal",
               }}
             >
-              Running
+              {/* Running  */}
+              {presentStatus.statusName}
             </Box>
           </Box>
         </Box>

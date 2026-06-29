@@ -136,7 +136,6 @@ export default function RunbookAddTaskForm({
   const { refetch: onTaskAdded } = useTasks(Number(runbookId));
   const { id } = useParams<{ id: string }>();
   const runbookIdFromRoute = Number(id);
-  console.log('hasBlockedTask', hasBlockedTask)
   const [snack, setSnack] = useState({
     open: false,
     message: "",

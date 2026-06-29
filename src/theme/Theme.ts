@@ -14,6 +14,8 @@ declare module "@mui/material/styles" {
       aiTextColor:{main:string;bg:string};
       aiTheme:{main:string;bg:string};
       done:{main:string;bg:string};
+      blocked:{main:string;bg:string};
+      inProgress:{main:string;bg:string};
     };
   }
   interface PaletteOptions {
@@ -29,6 +31,8 @@ declare module "@mui/material/styles" {
       aiTextColor:{main:string;bg:string};
       aiTheme:{main:string;bg:string};
       done:{main:string;bg:string};
+      blocked:{main:string;bg:string};
+      inProgress:{main:string;bg:string};
     };
   }
 }
@@ -63,8 +67,9 @@ const theme = createTheme({
       reject:{main:"#D32F2F", bg:"#FDECEA"},
       done:{main:"#016535", bg:"#95dfaf"},
       aiTextColor:{main:"#44015b ",bg:"#F5F3FF "},
-      aiTheme:{main:"#4F46E5",bg:"#7C3AED"}
-
+      aiTheme:{main:"#4F46E5",bg:"#7C3AED"},
+      blocked: { main: "#B71C1C", bg: "#FDECEA" },
+      inProgress: { main: "#1B5E20", bg: "#E8F5E9" },
     },
   },
   typography:{

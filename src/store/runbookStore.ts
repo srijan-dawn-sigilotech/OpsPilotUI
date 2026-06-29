@@ -55,7 +55,7 @@ export interface Tasks {
   taskStatus: TaskStatusInterface;
 }
 
-interface Gates {
+export interface Gates {
   approved: boolean;
   assignedToId: null;
   createdAt: string;

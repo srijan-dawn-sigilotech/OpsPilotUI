@@ -18,13 +18,13 @@ export const RunbookStatus = ({ status, sx }: StageModalProp) => {
     UPCOMING: "upcoming",
     COMPLETED: "completed",
     APPROVE:"approve",
-    
+    BLOCKED:"blocked",
     SIMULATE: "simulate",
 
     DONE: "done",
-    "IN PROGRESS": "upcoming",
+    "IN PROGRESS": "inProgress",
     APPROVED: "done",
-    REJECT:"reject"
+    REJECTED:"reject"
   };
 
   const statusKey =

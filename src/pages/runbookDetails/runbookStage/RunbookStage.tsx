@@ -29,6 +29,7 @@ import { useParams } from "react-router-dom";
 import { useStages } from "../../../hooks/stages/useStages";
 import theme from "../../../theme/Theme";
 
+
 type StageModalProp = {
   stageData: {
     title: string;
@@ -297,6 +298,7 @@ export const RunbookStage = ({
                 key={index}
                 index={index}
                 task={task}
+                hasBlockedTask={hasBlockedTask}
                 isGate={false}
                 taskstatus={task?.taskStatus?.statusName}
                 simStatus={task?.simStatus}
@@ -337,6 +339,7 @@ export const RunbookStage = ({
                 key={index}
                 index={countLength.taskDataLen + index}
                 runbookStatus={runbookStatus}
+                hasBlockedTask={hasBlockedTask}
                 taskstatus={gate?.gateStatus}
                 gate={gate}
                 isGate={true}
