@@ -20,7 +20,7 @@ import CropSquareIcon from "@mui/icons-material/CropSquare";
 import CommonFormModal from "../../../components/UI/CommonFormModal";
 import RunbookAddStage from "../RunbookAddStageForm";
 import RunbookAddGateForm from "../RunbookAddGateForm";
-import { useRunbookStore, type Tasks } from "../../../store/runbookStore";
+import { useRunbookStore, type Gates, type Tasks } from "../../../store/runbookStore";
 import ViewCompactIcon from "@mui/icons-material/ViewCompact";
 import { getTaskDetailsById } from "../../../services/task";
 import { useDeleteStage } from "../../../hooks/stages/useStageMutation";
@@ -324,7 +324,7 @@ export const RunbookStage = ({
                         runbookStatus={runbookStatus}
                         stageId={stageId}
                         IsEdit={true}
-                        TaskDetails={task as any}
+                        TaskDetails={task as Tasks}
                       />
                     </Box>,
                   )
@@ -371,7 +371,7 @@ export const RunbookStage = ({
                         onClose={handleCloseDrawer}
                         stageId={stageId}
                         IsEdit={true}
-                        GateDetails={gate}
+                        GateDetails={gate as Gates}
                         runbookStatus={runbookStatus}
                         hasBlockedTask={hasBlockedTask}
                       />

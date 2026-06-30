@@ -3,9 +3,9 @@ import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import { FormButton } from "../InputFields";
 import { RunbookStatus } from "../runbookDataCards/RunbookStatus";
 import { publishRunbook, getRunbookTemplates } from "../../../services/runbook";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { useForm } from "react-hook-form";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { startSimulation, stopSimulation } from "../../../services/simulation";
 import NotificationAppSnackbar from "../NotificationAppSnackbar";
 import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
@@ -110,7 +110,8 @@ export const RunbookHeader = ({
   const [openRunbookDeleteModal, setOpenRunbookDeleteModal] = useState(false);
   const { refetch: fetchTasks } = useTasks(Number(runbookId));
   const { refetch: fetchGates } = useGates(Number(runbookId));
-
+  const [searchParams] = useSearchParams();
+  const isSimulation = searchParams.get("simulate") === "true";
   const { closeExecutionSnack } = useExecutionStore();
   const { mutateAsync: executionStop } = useExecutionStop();
   const { mutateAsync: scheduleRunbook } = useScheduleRunbook();
@@ -138,7 +139,17 @@ export const RunbookHeader = ({
     isSuccess: false,
   });
 
+  const computedStatus = useMemo(() => {
+  if (isPaused) return "PAUSED";
+  if (isSimulation) return "Simulate";
+  if (status === RUNBOOK_STATUS.ACTIVE) {
+    return presentRunbookStatus ?? "";
+  }
+  return status ?? "";
+}, [isPaused, isSimulation, status, presentRunbookStatus]);
+
   useEffect(() => {
+  
     if (runbookId) {
       fetchRunbookDetails(Number(runbookId));
     }
@@ -146,6 +157,8 @@ export const RunbookHeader = ({
     fetchCounts();
     closeExecutionSnack();
   }, []);
+
+
 
   const handleSnackClose = () => setSnack((prev) => ({ ...prev, open: false }));
   const handleExecutionSnackClose = () =>
@@ -478,15 +491,12 @@ export const RunbookHeader = ({
               }}
             >
               {runbookDataStore?.runbookName}
-              {/* {runbookData?.runbookName || title } */}
+        
             </Typography>
 
-            {/* <RunbookStatus status={status} /> */}
-            {status === RUNBOOK_STATUS.ACTIVE ? (
-              <RunbookStatus status={presentRunbookStatus} />
-            ) : (
-              <RunbookStatus status={status} />
-            )}
+            <RunbookStatus
+              status={computedStatus}
+            />
 
             {status === RUNBOOK_STATUS.DRAFT ? (
               <Box
@@ -579,9 +589,9 @@ export const RunbookHeader = ({
             )}
           </Stack>
 
-          <Stack direction="row" spacing={3} alignItems="center">
+          <Stack direction="row" spacing={3} alignItems="center" sx={{color:theme.palette.secondary.main}}>
             {/* <RunbookProgressBar /> */}
-            <Box>{description}</Box>
+            <Box>{runbookDataStore?.runbookDescription}</Box>
           </Stack>
         </Box>
 

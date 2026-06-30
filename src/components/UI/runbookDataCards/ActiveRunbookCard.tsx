@@ -29,7 +29,7 @@ const ActiveRunbookCard = ({ item, isMyTaskView }: ActiveRunbookCardProps) => {
     switch (item.presentStatus) {
       case "OK":
         return {
-          statusName: "RUNNING",
+          statusName: "ACTIVE",
           ...theme.palette.runbookStatuses.active,
         };
       case "BLOCKED":

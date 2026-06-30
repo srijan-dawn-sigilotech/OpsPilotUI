@@ -7,7 +7,6 @@ import { ROUTES } from "../../../routes/Routes";
 import { useNavigate } from "react-router-dom";
 import theme from "../../../theme/Theme";
 
-
 const ReadyRunbookCard = ({
   item,
   isMyTaskView,
@@ -52,10 +51,16 @@ const ReadyRunbookCard = ({
             <Box
               sx={{
                 display: { xs: "none", sm: "none", md: "flex" },
-                backgroundColor: theme.palette.runbookStatuses.ready.bg,
+                backgroundColor: isMyTaskView
+                  ? theme.palette.runbookStatuses.simulate.bg
+                  : theme.palette.runbookStatuses.ready.bg,
                 border: 1,
-                borderColor: theme.palette.runbookStatuses.ready.main,
-                color: theme.palette.runbookStatuses.ready.main,
+                borderColor: isMyTaskView
+                  ? theme.palette.runbookStatuses.simulate.main
+                  : theme.palette.runbookStatuses.ready.main,
+                color: isMyTaskView
+                  ? theme.palette.runbookStatuses.simulate.main
+                  : theme.palette.runbookStatuses.ready.main,
                 fontSize: "12px",
                 padding: 0.7,
                 fontWeight: "bold",
@@ -66,7 +71,7 @@ const ReadyRunbookCard = ({
                 wordBreak: "normal",
               }}
             >
-              Ready
+              {isMyTaskView?"Simulate":"Ready"}
             </Box>
           </Box>
           <Box
@@ -100,20 +105,23 @@ const ReadyRunbookCard = ({
           <Box
             sx={{
               display: { xs: "-webkit-box", md: "block" },
-              WebkitLineClamp: 1, 
+              WebkitLineClamp: 1,
               WebkitBoxOrient: "vertical",
-              overflow: "hidden", 
+              overflow: "hidden",
               textOverflow: { xs: "ellipsis", md: "clip", lg: "clip" },
               width: "100%",
             }}
           >
             {runbookDescription}
           </Box>
-          
-       <Box sx={{ display:isMyTaskView ? "none" : "block" }}>Ready to run - awaiting trigger event</Box>
-        <Box sx={{ display: isMyTaskView ? "block" : "none" }}>Simulate your task - awaiting trigger event</Box>
+
+          <Box sx={{ display: isMyTaskView ? "none" : "block" }}>
+            Ready to run - awaiting trigger event
+          </Box>
+          <Box sx={{ display: isMyTaskView ? "block" : "none" }}>
+            Simulate your task - awaiting trigger event
+          </Box>
         </Box>
-        
 
         <Box
           sx={{
@@ -125,10 +133,16 @@ const ReadyRunbookCard = ({
           <Box
             sx={{
               display: "flex",
-              backgroundColor: theme.palette.runbookStatuses.ready.bg,
+              backgroundColor: isMyTaskView
+                ? theme.palette.runbookStatuses.simulate.bg
+                : theme.palette.runbookStatuses.ready.bg,
               border: 1,
-              borderColor: theme.palette.runbookStatuses.ready.main,
-              color: theme.palette.runbookStatuses.ready.main,
+              borderColor: isMyTaskView
+                ? theme.palette.runbookStatuses.simulate.main
+                : theme.palette.runbookStatuses.ready.main,
+              color: isMyTaskView
+                ? theme.palette.runbookStatuses.simulate.main
+                : theme.palette.runbookStatuses.ready.main,
               fontSize: "12px",
               padding: 0.7,
               fontWeight: "bold",
@@ -137,7 +151,7 @@ const ReadyRunbookCard = ({
               wordBreak: "normal",
             }}
           >
-            Ready
+            {isMyTaskView ? "Simulate" : "Ready"}
           </Box>
         </Box>
       </Box>

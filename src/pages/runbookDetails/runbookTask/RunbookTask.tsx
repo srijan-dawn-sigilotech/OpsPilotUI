@@ -28,7 +28,6 @@ export const RunbookTask = ({
   hasBlockedTask
 }: any) => {
   const { users } = useRunbookStore();
-
   const getDisplayName = () => {
     if (isGate) {
       const user = users.find((u: any) => u.userId === gate?.assignedToId);
@@ -143,7 +142,7 @@ export const RunbookTask = ({
                   }}
                 />
                 <Typography variant="caption">
-                  {task?.estimatedDuration} min{" "}
+                  {task?.taskStatus?.statusName==="DONE"?task?.actualDuration: task?.estimatedDuration} min{" "}
                 </Typography>
               </Box>
             ) : null}

@@ -35,7 +35,7 @@ import { useStartTask } from "../../../hooks/executions/useExecutionMutation";
 import { RUNBOOK_STATUS } from "../../../constants/constants";
 import BlockFeedbackForm from "./BlockFeedbackForm";
 import theme from "../../../theme/Theme";
-
+import { useMyTaskStore } from "../../../store/MyTaskStore";
 type Runbook = {
   runbookId: number;
   runbookName: string;
@@ -79,14 +79,14 @@ export const MyTaskStepDetails = () => {
   const token = useAuthStore((state) => state.token);
   const { mutateAsync: startTask } = useStartTask();
   const queryClient = useQueryClient();
-
+  const {presentRunbookStatus}=useMyTaskStore();
   const navigate = useNavigate();
   const [runbookData, setRunbookData] = useState<Runbook | null>(null);
   const [task, setTask] = useState<any | null>(null);
   const [simTask, setSimTask] = useState<any | null>(null);
   const [loadingAction, setLoadingAction] = useState<string | null>(null);
   const { fetchUsers, users } = useRunbookStore();
-  const { control, getValues } = useForm({});
+  const { control, getValues } = useForm({});   
 
   const handleCompleteTask = async (label: any) => {
     if (!taskId) return;
@@ -262,6 +262,7 @@ export const MyTaskStepDetails = () => {
             runbookId={id}
             runbookData={runbookData}
             title={runbookData.runbookName}
+            presentRunbookStatus={presentRunbookStatus}
             status={
               isSimulation ? "Ready" : runbookData.runbookStatus.statusName
             }

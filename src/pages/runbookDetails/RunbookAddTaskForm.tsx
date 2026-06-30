@@ -113,7 +113,7 @@ type RunbookAddTaskFormProp = {
     estimatedDuration?: number | string;
     description?: string;
     assignedToId?: number;
-    attachments?: string;
+    attachments?: string|null;
     dependency?: string | null;
     dependencyTaskId?: number | null;
     desiredOutput?: string;
@@ -673,8 +673,9 @@ export default function RunbookAddTaskForm({
                 label="Assigned To"
                 noColon
                 menus={assignedToMenu}
-                disabled={ canEdit }
-                // RUNBOOK_STATUS.ACTIVE===runbookStatus ? !hasBlockedTask :
+                disabled=
+                // { canEdit }
+                {RUNBOOK_STATUS.ACTIVE===runbookStatus ? !hasBlockedTask : canEdit}
               />
             ) : null}
 
