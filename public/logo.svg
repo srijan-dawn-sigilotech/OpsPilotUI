@@ -1,0 +1,112 @@
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  width="44"
+  height="44"
+  viewBox="0 0 44 44"
+  fill="none"
+>
+  <line
+    x1="22"
+    y1="16"
+    x2="22"
+    y2="5"
+    stroke="#C9922A"
+    stroke-width="3.2"
+  />
+  <rect
+    x="20.4"
+    y="3.4"
+    width="3.2"
+    height="3.2"
+    fill="#C9922A"
+  />
+
+  <line
+    x1="26.243"
+    y1="17.757"
+    x2="34.021"
+    y2="9.979"
+    stroke="#0F172A"
+    stroke-width="1.8"
+  />
+  <rect
+    x="32.921"
+    y="8.879"
+    width="2.2"
+    height="2.2"
+    fill="#0F172A"
+    transform="rotate(45 34.021 9.979)"
+  />
+
+  <line
+    x1="28"
+    y1="22"
+    x2="39"
+    y2="22"
+    stroke="#0F172A"
+    stroke-width="1.8"
+  />
+  <rect
+    x="37.9"
+    y="20.9"
+    width="2.2"
+    height="2.2"
+    fill="#0F172A"
+  />
+
+  <line
+    x1="26.243"
+    y1="26.243"
+    x2="34.021"
+    y2="34.021"
+    stroke="#C9922A"
+    stroke-width="3.2"
+  />
+  <rect
+    x="32.421"
+    y="32.421"
+    width="3.2"
+    height="3.2"
+    fill="#C9922A"
+    transform="rotate(45 34.021 34.021)"
+  />
+
+  <line
+    x1="22"
+    y1="28"
+    x2="22"
+    y2="39"
+    stroke="#0F172A"
+    stroke-width="1.8"
+  />
+  <rect
+    x="20.9"
+    y="37.9"
+    width="2.2"
+    height="2.2"
+    fill="#0F172A"
+  />
+
+  <line
+    x1="16"
+    y1="22"
+    x2="5"
+    y2="22"
+    stroke="#0F172A"
+    stroke-width="1.8"
+  />
+  <rect
+    x="3.9"
+    y="20.9"
+    width="2.2"
+    height="2.2"
+    fill="#0F172A"
+  />
+
+  <circle
+    cx="22"
+    cy="22"
+    r="6"
+    fill="#C9922A"
+  />
+</svg>

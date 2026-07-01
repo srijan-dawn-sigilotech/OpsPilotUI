@@ -10,7 +10,7 @@ import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
 import CancelIcon from "@mui/icons-material/Cancel";
 import { getRunbookDetailsById, scheduleUpcomingRunbook } from "../../services/runbook";
 import RunbookProgressBar from "../../components/UI/RunbookProgressBar";
-import { useRunbookStore } from "../../store/runbookStore";
+import { useRunbookStore, type Gates, type Tasks } from "../../store/runbookStore";
 import { useSimulationStore } from "../../store/simulateStore";
 import { RUNBOOK_STATUS } from "../../constants/constants";
 import { useTasks } from "../../hooks/tasks/useTasks";
@@ -19,21 +19,48 @@ import { useStages } from "../../hooks/stages/useStages";
 import { RunbookAIChat } from "./RunbookAIChatbot";
 import theme from "../../theme/Theme";
 
-export const RunbookDetails = () => {
+ const RunbookDetails = () => {
   const [data, setData] = useState<any>(null);
   const [runbookStatus, setRunbookStatus] = useState();
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { resetStartSimulate } = useSimulationStore();
-   const { data: stageData, refetch: refetchStageData } = useStages(Number(id));
+  const { data: stageData, refetch: refetchStageData } = useStages(Number(id));
   const { data: taskData, refetch: refetchTaskData } = useTasks(Number(id));
    const { data: gateData, refetch: refetchGateData } = useGates(Number(id));
-  useEffect(() => {
+  const [presentRunbookStatus, setPresentRunbookStatus] = useState<"ACTIVE"|"PAUSED" | "BLOCKED" | "REJECTED" | "OK">("OK");
+useEffect(() => {
+  let status:"ACTIVE"| "PAUSED" |"BLOCKED" | "REJECTED" | "OK" = "OK";
+  const hasBlockedTask =
+    taskData?.some(
+      (task: Tasks) => task?.taskStatus?.statusName === "BLOCKED"
+    ) || false;
+  const hasRejectedGate =
+    gateData?.some(
+      (gate: Gates) => gate?.gateStatus === "REJECTED"
+    ) || false;
+
+  if(data?.executionPaused){
+    status = "PAUSED";
+  }
+  else if (hasBlockedTask) {
+    status = "BLOCKED";
+  } 
+  else if (hasRejectedGate) {
+    status = "REJECTED";
+  }
+  else{
+    status = "ACTIVE";
+  }
+  setPresentRunbookStatus(status);
+}, [data,taskData,gateData]);
+
+useEffect(() => {
     if (!id) return;
     setRunbookIds(Number(id));
   }, [id]);
   const [isTaskDrawerOpen, setIsTaskDrawerOpen] = useState(false);
-
+  
   const {
     fetchUsers,
     users,
@@ -130,6 +157,7 @@ export const RunbookDetails = () => {
             runbookId={id}
             runbookData={data}
             title={data.runbookName}
+            presentRunbookStatus={presentRunbookStatus}
             status={data.runbookStatus.statusName}
             description={data.description}
             onBack={() => {
@@ -157,6 +185,7 @@ export const RunbookDetails = () => {
 
         <Box>
           {allStage.map((item) => {
+           
             return (
               <>
                 <Box>
@@ -193,3 +222,5 @@ export const RunbookDetails = () => {
     </>
   );
 };
+
+export default RunbookDetails;

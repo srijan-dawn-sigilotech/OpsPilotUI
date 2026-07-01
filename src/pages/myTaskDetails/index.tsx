@@ -8,11 +8,13 @@ import { getAllAssignedTasks } from "../../services/task";
 import { meService } from "../../services/login";
 import { getAllGates } from "../../services/gate";
 import { useRunbookStore } from "../../store/runbookStore";
+import { useMyTaskStore } from "../../store/MyTaskStore";
 interface Runbook {
   runbookId: number;
   runbookName: string;
   runbookDescription: string;
   description?: string;
+  executionPaused?:boolean;
   runbookStatus: {
     statusName: string;
   };
@@ -26,7 +28,34 @@ export const MyTaskDetails = () => {
   const isSimulation = searchParams.get("simulate") === "true";
   const navigate = useNavigate();
   const {fetchUsers,users}=useRunbookStore()
+ 
+  const { presentRunbookStatus, setPresentRunbookStatus } = useMyTaskStore();
+  useEffect(() => {
+    let status:"ACTIVE"| "PAUSED" |"BLOCKED" | "REJECTED" | "OK" = "OK";
+    const hasBlockedTask =
+       data.some((stage: any) => 
+    stage?.tasks?.some((task: any) => task?.taskStatus?.statusName === "BLOCKED")
+  );
 
+    const hasRejectedGate =
+    data.some((stage: any) => 
+    stage?.gates?.some((gate: any) => gate?.gateStatus === "REJECTED")
+  );
+  
+    if(runbookData?.executionPaused){
+      status = "PAUSED";
+    }
+    else if (hasBlockedTask) {
+      status = "BLOCKED";
+    } 
+    else if (hasRejectedGate) {
+      status = "REJECTED";
+    }
+    else{
+      status = "ACTIVE";
+    }
+    setPresentRunbookStatus(status);
+  }, [data]);
 
   useEffect(() => {
     const runbookDetails = async () => {
@@ -83,6 +112,7 @@ export const MyTaskDetails = () => {
           runbookId={id}
           runbookData={runbookData}
           title={runbookData.runbookName}
+          presentRunbookStatus={presentRunbookStatus}
           status={isSimulation ? "Ready" : runbookData.runbookStatus.statusName}
           description={runbookData.description}
           onBack={() => navigate(-1)}

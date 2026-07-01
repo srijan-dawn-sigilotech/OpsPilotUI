@@ -9,7 +9,8 @@ import { RunbookStatus } from "../../../components/UI/runbookDataCards/RunbookSt
 import { RUNBOOK_STATUS } from "../../../constants/constants";
 import { useActivateTask } from "../../../hooks/executions/useExecutionMutation";
 import theme from "../../../theme/Theme";
-
+import MobileActionMenu from "../../../components/UI/runbookDataCards/MobileActionMenu";
+import RestartAltIcon from '@mui/icons-material/RestartAlt';
 type FeedbackItem = {
   question: string;
   answer: string;
@@ -24,9 +25,9 @@ export const RunbookTask = ({
   onClick,
   isGate,
   allSimsLocked,
+  hasBlockedTask
 }: any) => {
   const { users } = useRunbookStore();
-
   const getDisplayName = () => {
     if (isGate) {
       const user = users.find((u: any) => u.userId === gate?.assignedToId);
@@ -57,6 +58,13 @@ export const RunbookTask = ({
       },
     });
   };
+  const actions = [
+    {
+      label: "Revert Step",
+      icon: <RestartAltIcon />,
+       onClick:() => setExecutionActiveModal(true)
+    },
+  ];
 
   return (
     <Box
@@ -134,7 +142,7 @@ export const RunbookTask = ({
                   }}
                 />
                 <Typography variant="caption">
-                  {task?.estimatedDuration} min{" "}
+                  {task?.taskStatus?.statusName==="DONE"?task?.actualDuration: task?.estimatedDuration} min{" "}
                 </Typography>
               </Box>
             ) : null}
@@ -178,7 +186,7 @@ export const RunbookTask = ({
       ) : null}
       {taskstatus && runbookStatus === RUNBOOK_STATUS.ACTIVE ? (
         <Button
-          onClick={() => setExecutionActiveModal(true)}
+          // onClick={() => setExecutionActiveModal(true)}
           size="small"
           sx={{
             height: 22,
@@ -192,6 +200,17 @@ export const RunbookTask = ({
           <RunbookStatus status={taskstatus} />
         </Button>
       ) : null}
+
+      {(hasBlockedTask &&
+        <Box>
+          <MobileActionMenu
+            actions={actions.map(({ label, onClick }) => ({
+              label,
+              onClick,
+            }))}
+          />
+        </Box>
+      )}
 
       <CommonFormModal
         open={openModel}
@@ -218,7 +237,10 @@ export const RunbookTask = ({
                 marginBottom: "8px",
               }}
             >
-              <Box component="span" sx={{ fontWeight: 700, color: theme.palette.secondary.main }}>
+              <Box
+                component="span"
+                sx={{ fontWeight: 700, color: theme.palette.secondary.main }}
+              >
                 {item.question}
               </Box>
 
@@ -226,7 +248,9 @@ export const RunbookTask = ({
                 component="span"
                 sx={{
                   fontWeight: 700,
-                  color: item.answer?.includes("NO") ? "red" : theme.palette.runbookStatuses.active.main,
+                  color: item.answer?.includes("NO")
+                    ? "red"
+                    : theme.palette.runbookStatuses.active.main,
                 }}
               >
                 {item.answer && ` — ${item.answer}`}
@@ -247,7 +271,7 @@ export const RunbookTask = ({
         okText={isActivating ? "Starting..." : "Done"}
         cancelText=""
       >
-        <Box>Do you want to start the execution from this step ?</Box>
+        <Box><RestartAltIcon/> Do you want to start the execution from this step ?</Box>
       </CommonFormModal>
     </Box>
   );

@@ -65,8 +65,8 @@ export const PRIORITY = {
 export const DEPENDENCY_TYPES = {
   FINISH_TO_START: "FINISH TO START",
   START_TO_START: "START TO START",
-  START_TO_FINISH: "START TO FINISH",
-  FINISH_TO_FINISH: "FINISH TO FINISH",
+  // START_TO_FINISH: "START TO FINISH",
+  // FINISH_TO_FINISH: "FINISH TO FINISH",
 } as const;
 const dependencyTypeMap: Record<number, string> = {
   1: "FINISH TO START",
@@ -97,13 +97,14 @@ const normalizeDependencyType = (value: any) => {
     .replace(/\s+/g, " ")
     .toUpperCase();
 };
-
+// ✅ Utility to normalize dependency type
 
 type RunbookAddTaskFormProp = {
   onClose: () => void;
   stageId: number;
   runbookStatus?: string;
   IsEdit: boolean;
+  hasBlockedTask?:boolean;
   TaskDetails?: {
     taskId?: number;
     taskName?: string;
@@ -112,7 +113,7 @@ type RunbookAddTaskFormProp = {
     estimatedDuration?: number | string;
     description?: string;
     assignedToId?: number;
-    attachments?: string;
+    attachments?: string|null;
     dependency?: string | null;
     dependencyTaskId?: number | null;
     desiredOutput?: string;
@@ -128,26 +129,22 @@ export default function RunbookAddTaskForm({
   onClose,
   stageId,
   IsEdit,
+  hasBlockedTask,
   TaskDetails,
 }: RunbookAddTaskFormProp) {
-  const {
-    fetchRunbookDetails,
-    users,
-    runbookId
-  } = useRunbookStore();
-  const {  refetch: onTaskAdded } = useTasks(Number(runbookId));
-  const {id} = useParams<{ id: string }>();
-  const runbookIdFromRoute=Number(id)
- const [snack, setSnack] = useState({
-  open: false,
-  message: "",
-  isSuccess: true,
-});
-const closeSnack = () => {
-  setSnack((prev) => ({ ...prev, open: false }));
-};
-  
- 
+  const { fetchRunbookDetails, users, runbookId } = useRunbookStore();
+  const { refetch: onTaskAdded } = useTasks(Number(runbookId));
+  const { id } = useParams<{ id: string }>();
+  const runbookIdFromRoute = Number(id);
+  const [snack, setSnack] = useState({
+    open: false,
+    message: "",
+    isSuccess: true,
+  });
+  const closeSnack = () => {
+    setSnack((prev) => ({ ...prev, open: false }));
+  };
+
   const { mutateAsync: createTask, isPending: isCreating } =
     useCreateTask(runbookIdFromRoute);
   const { mutateAsync: updateTask, isPending: isUpdating } =
@@ -202,15 +199,22 @@ const closeSnack = () => {
     stageId?: number;
   };
   const formatFileSize = (bytes: number) => {
-  if (!bytes) return "0 B";
-  const sizes = ["B", "KB", "MB", "GB"];
-  const i = Math.floor(Math.log(bytes) / Math.log(1024));
-  return `${(bytes / Math.pow(1024, i)).toFixed(2)} ${sizes[i]}`;
-};
-  const isValidRunbookStatus = runbookStatus === RUNBOOK_STATUS.READY || runbookStatus === RUNBOOK_STATUS.ACTIVE 
-  const isNotValidRunbookStatus=runbookStatus === RUNBOOK_STATUS.UPCOMING||runbookStatus === RUNBOOK_STATUS.COMPLETED
+    if (!bytes) return "0 B";
+    const sizes = ["B", "KB", "MB", "GB"];
+    const i = Math.floor(Math.log(bytes) / Math.log(1024));
+    return `${(bytes / Math.pow(1024, i)).toFixed(2)} ${sizes[i]}`;
+  };
+  const isValidRunbookStatus =
+    runbookStatus === RUNBOOK_STATUS.READY ||
+    runbookStatus === RUNBOOK_STATUS.ACTIVE;
+  const isNotValidRunbookStatus =
+    runbookStatus === RUNBOOK_STATUS.UPCOMING ||
+    runbookStatus === RUNBOOK_STATUS.COMPLETED;
   const isTaskBlocked = TaskDetails?.taskStatus?.statusName === "BLOCKED";
-  const canEdit = (!isStartSimulate && isValidRunbookStatus && isTaskBlocked)||isNotValidRunbookStatus;
+  const canEdit =
+    (!isStartSimulate && isValidRunbookStatus && isTaskBlocked ) || isNotValidRunbookStatus;
+  
+
   const [dependencyTasks, setDependencyTasks] = useState<{
     acyclic: Task[];
     cyclic: Task[];
@@ -347,7 +351,7 @@ const closeSnack = () => {
     setPdfViewerModalOpen(true);
     setPdfFileLink(file?.previewUrl);
   };
- 
+
   const onSubmitHandler = async (data: any): Promise<boolean> => {
     try {
       const formData = new FormData();
@@ -408,6 +412,31 @@ const closeSnack = () => {
         onClose();
       }
 
+        if (runbookStatus === RUNBOOK_STATUS.ACTIVE) {
+        await assignUser({
+          taskId,
+          assigneeId: Number(data.assignedTo),
+        });
+        const res = await getSameDepartment(taskId);
+        const assignedUser = users.find(
+          (u: any) =>
+            u.userId === Number(data.assignedTo || TaskDetails?.assignedToId),
+        );
+
+        setAssignUserDetails({
+          userName: assignedUser?.username || "Unknown",
+          count: res.data,
+          role: TaskDetails?.department || "other",
+        });
+
+        if (res.data === 0) {
+          setUserAssignModalOpen(false);
+          onClose();
+        } else {
+          setUserAssignModalOpen(true);
+        }
+      }
+
       if (runbookStatus === RUNBOOK_STATUS.READY) {
         await assignUser({
           taskId,
@@ -450,19 +479,19 @@ const closeSnack = () => {
         await onTaskAdded();
         setUserAssignModalOpen(false);
         onClose();
-         setSnack({
-        open: true,
-        message: "Users assigned successfully",
-        isSuccess: true,
-      });
+        setSnack({
+          open: true,
+          message: "Users assigned successfully",
+          isSuccess: true,
+        });
       }
     } catch (error) {
       console.error(error);
-       setSnack({
-      open: true,
-      message: "Failed to assign users",
-      isSuccess: false,
-    });
+      setSnack({
+        open: true,
+        message: "Failed to assign users",
+        isSuccess: false,
+      });
     }
   };
 
@@ -511,7 +540,8 @@ const closeSnack = () => {
               paddingRight: 2,
               maxHeight:
                 runbookStatus === RUNBOOK_STATUS.DRAFT ||
-                runbookStatus === RUNBOOK_STATUS.READY
+                runbookStatus === RUNBOOK_STATUS.READY ||
+                runbookStatus === RUNBOOK_STATUS.ACTIVE
                   ? "calc(100vh - 200px)"
                   : "",
               overflowY: "auto",
@@ -643,9 +673,9 @@ const closeSnack = () => {
                 label="Assigned To"
                 noColon
                 menus={assignedToMenu}
-                disabled={canEdit
-                  
-                }
+                disabled=
+                // { canEdit }
+                {RUNBOOK_STATUS.ACTIVE===runbookStatus ? !hasBlockedTask : canEdit}
               />
             ) : null}
 
@@ -672,7 +702,7 @@ const closeSnack = () => {
                     sx={{
                       display: "flex",
                       border: "1px solid ",
-                      borderColor:theme.palette.secondary.light,
+                      borderColor: theme.palette.secondary.light,
                       justifyContent: "space-between",
                       alignItems: "center",
 
@@ -707,7 +737,12 @@ const closeSnack = () => {
                           handleDeleteAttachment(file.fileId);
                         }}
                       >
-                        <DeleteIcon sx={{ color: theme.palette.runbookStatuses.reject.main, fontSize: 20 }} />
+                        <DeleteIcon
+                          sx={{
+                            color: theme.palette.runbookStatuses.reject.main,
+                            fontSize: 20,
+                          }}
+                        />
                       </Button>
                     ) : null}
                   </Box>
@@ -773,7 +808,7 @@ const closeSnack = () => {
                         justifyContent: "space-between",
                         alignItems: "center",
                         border: "1px solid ",
-                        borderColor:theme.palette.secondary.light,
+                        borderColor: theme.palette.secondary.light,
                         p: 1,
                         borderRadius: 1,
                         mt: 1,
@@ -789,8 +824,8 @@ const closeSnack = () => {
           </Box>
 
           {runbookStatus === RUNBOOK_STATUS.DRAFT ||
-          runbookStatus === RUNBOOK_STATUS.READY 
-          ? (
+          runbookStatus === RUNBOOK_STATUS.READY ||
+          runbookStatus === RUNBOOK_STATUS.ACTIVE ? (
             <Box>
               <Box
                 sx={{
@@ -821,7 +856,11 @@ const closeSnack = () => {
                     startIcon={<DeleteOutlineIcon />}
                     onClick={() => setIsDeleteModalOpen(true)}
                     sx={{
-                      visibility:RUNBOOK_STATUS.READY===runbookStatus?"hidden":"visible",
+                      visibility:
+                        runbookStatus === RUNBOOK_STATUS.READY ||
+                        runbookStatus === RUNBOOK_STATUS.ACTIVE
+                          ? "hidden"
+                          : "visible",
                       textTransform: "none",
                       borderColor: theme.palette.runbookStatuses.reject.bg,
                       color: theme.palette.runbookStatuses.reject.main,
@@ -864,7 +903,6 @@ const closeSnack = () => {
           onSubmit={() => handleDeleteConfirm()}
           width={450}
           okText="Delete"
-
         >
           <Typography>
             Are you sure you want to delete the step{" "}
@@ -898,7 +936,11 @@ const closeSnack = () => {
         openSnackbar={snack.open}
         onClose={closeSnack}
         messageSnackBar={snack.message}
-        backgroundcolor={snack.isSuccess ? theme.palette.runbookStatuses.approve.bg : theme.palette.runbookStatuses.reject.bg}
+        backgroundcolor={
+          snack.isSuccess
+            ? theme.palette.runbookStatuses.approve.bg
+            : theme.palette.runbookStatuses.reject.bg
+        }
         icon={snack.isSuccess ? CheckCircleOutlineIcon : CancelIcon}
       />
     </Box>

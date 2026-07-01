@@ -8,7 +8,7 @@ import { completeGateSimulation } from "../../../services/simulation";
 import { RunbookStatus } from "../../../components/UI/runbookDataCards/RunbookStatus";
 import { useCompleteGate } from "../../../hooks/executions/useExecutionMutation";
 import { RUNBOOK_STATUS } from "../../../constants/constants";
-
+import { useMyTaskStore } from "../../../store/MyTaskStore";
 type Runbook = {
   runbookId: number;
   runbookName: string;
@@ -30,6 +30,7 @@ export const MyTaskGateFeedback = () => {
   const isSimulation = searchParams.get("simulate") === "true";
   const navigate = useNavigate();
   const [runbookData, setRunbookData] = useState<Runbook | null>(null);
+  const {presentRunbookStatus}=useMyTaskStore();
   const [gate, setGate] = useState<any | null>(null);
   const [_submitting, setSubmitting] = useState(false);
   const { mutateAsync: completeGate } = useCompleteGate();
@@ -145,6 +146,7 @@ export const MyTaskGateFeedback = () => {
         <RunbookHeader
           runbookId={id}
           runbookData={runbookData}
+          presentRunbookStatus={presentRunbookStatus}
           title={runbookData.runbookName}
           status={isSimulation ? "READY" : runbookData.runbookStatus.statusName}
           description={runbookData.description}

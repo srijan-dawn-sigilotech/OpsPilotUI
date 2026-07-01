@@ -48,11 +48,10 @@ const RunbookDataCard = ({ data, isMyTaskView,isSimulate }: RunbookDataCardProps
         </Box>
       </Box>
     ) : (
-      <Box sx={{ display: "flex", gap: 2, flexWrap: "wrap", justifyContent: "center" }}>
+      <Box sx={{ display: "flex", gap: 2, flexWrap: "wrap", justifyContent: "center", border:0, paddingBottom:{xs:'150px',sm:'150px',md:'50px',lg:'50px'} }}>
         {data.map((item: any) => {
           const statusKey = isSimulate ? "READY" : item?.runbookStatus?.statusName;
           const CardComponent = cardComponentMap[statusKey]  ;
-
           if (!CardComponent) return null;
 
           return (
