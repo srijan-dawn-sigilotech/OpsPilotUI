@@ -37,11 +37,11 @@ const ActiveRunbookCard = ({ item, isMyTaskView }: ActiveRunbookCardProps) => {
           statusName: "BLOCKED",
           ...theme.palette.runbookStatuses.blocked,
         };
-      case "REJECTED":
-        return {
-          statusName: "REJECTED",
-          ...theme.palette.runbookStatuses.reject,
-        };
+      // case "REJECTED":
+      //   return {
+      //     statusName: "REJECTED",
+      //     ...theme.palette.runbookStatuses.reject,
+      //   };
       default:
         return {
           statusName: "ACTIVE",
@@ -58,16 +58,7 @@ const ActiveRunbookCard = ({ item, isMyTaskView }: ActiveRunbookCardProps) => {
       textColor: status.main,
     });
   }, [item]);
-  //  const setPresentStatus =
-  //     item.executionPaused
-  //   ? 'Paused'
-  //   : item.presentStatus === 'OK'
-  //   ? 'Running'
-  //   : item.presentStatus === 'BLOCKED'
-  //   ? 'BLOCKED'
-  //   : item.presentStatus === 'REJECTED'
-  //   ? 'REJECTED'
-  //   : 'Active';
+
   const { runbookId, runbookName, runbookDescription, createdAt } = item;
   const navigate = useNavigate();
   const handleClick = (): void => {

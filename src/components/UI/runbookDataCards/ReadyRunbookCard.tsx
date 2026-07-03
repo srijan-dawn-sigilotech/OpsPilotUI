@@ -53,14 +53,14 @@ const ReadyRunbookCard = ({
                 display: { xs: "none", sm: "none", md: "flex" },
                 backgroundColor: isMyTaskView
                   ? theme.palette.runbookStatuses.simulate.bg
-                  : theme.palette.runbookStatuses.ready.bg,
+                  :  item.isSimulating?theme.palette.runbookStatuses.simulate.bg:theme.palette.runbookStatuses.ready.bg,
                 border: 1,
                 borderColor: isMyTaskView
                   ? theme.palette.runbookStatuses.simulate.main
-                  : theme.palette.runbookStatuses.ready.main,
+                  :  item.isSimulating?theme.palette.runbookStatuses.simulate.main:theme.palette.runbookStatuses.ready.main,
                 color: isMyTaskView
                   ? theme.palette.runbookStatuses.simulate.main
-                  : theme.palette.runbookStatuses.ready.main,
+                  :  item.isSimulating?theme.palette.runbookStatuses.simulate.main:theme.palette.runbookStatuses.ready.main,
                 fontSize: "12px",
                 padding: 0.7,
                 fontWeight: "bold",
@@ -71,7 +71,7 @@ const ReadyRunbookCard = ({
                 wordBreak: "normal",
               }}
             >
-              {isMyTaskView?"Simulate":"Ready"}
+             {isMyTaskView ? "Simulating" : item.isSimulating?"Simulating":"Ready"}
             </Box>
           </Box>
           <Box
@@ -151,7 +151,7 @@ const ReadyRunbookCard = ({
               wordBreak: "normal",
             }}
           >
-            {isMyTaskView ? "Simulate" : "Ready"}
+            {isMyTaskView ? "Simulating" : item.isSimulating?"Simulating":"Ready"}
           </Box>
         </Box>
       </Box>

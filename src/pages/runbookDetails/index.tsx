@@ -28,9 +28,9 @@ import theme from "../../theme/Theme";
   const { data: stageData, refetch: refetchStageData } = useStages(Number(id));
   const { data: taskData, refetch: refetchTaskData } = useTasks(Number(id));
    const { data: gateData, refetch: refetchGateData } = useGates(Number(id));
-  const [presentRunbookStatus, setPresentRunbookStatus] = useState<"ACTIVE"|"PAUSED" | "BLOCKED" | "REJECTED" | "OK">("OK");
+  const [presentRunbookStatus, setPresentRunbookStatus] = useState<"ACTIVE"|"PAUSED" | "BLOCKED"  | "OK">("OK");
 useEffect(() => {
-  let status:"ACTIVE"| "PAUSED" |"BLOCKED" | "REJECTED" | "OK" = "OK";
+  let status:"ACTIVE"| "PAUSED" |"BLOCKED"  | "OK" = "OK";
   const hasBlockedTask =
     taskData?.some(
       (task: Tasks) => task?.taskStatus?.statusName === "BLOCKED"
@@ -47,7 +47,7 @@ useEffect(() => {
     status = "BLOCKED";
   } 
   else if (hasRejectedGate) {
-    status = "REJECTED";
+    status = "BLOCKED";
   }
   else{
     status = "ACTIVE";

@@ -19,9 +19,10 @@ type RunbookDataCardProps = {
   data: any[];
   isMyTaskView?: boolean,
   isSimulate?:boolean; 
+  templateIds:any[];
 };
 
-const RunbookDataCard = ({ data, isMyTaskView,isSimulate }: RunbookDataCardProps) => {
+const RunbookDataCard = ({ data, isMyTaskView,isSimulate,templateIds }: RunbookDataCardProps) => {
    return (
   <>
   <Box sx={{border:0,maxHeight: "calc(100vh - 200px)", overflowY: "auto", pt: 3, pb:5, pl:2, pr:2, m:2}}>
@@ -60,6 +61,7 @@ const RunbookDataCard = ({ data, isMyTaskView,isSimulate }: RunbookDataCardProps
               item={item}
               isMyTaskView={isMyTaskView}
               isSimulate={isSimulate}
+              templateIds={templateIds}
             />
           );
         })}

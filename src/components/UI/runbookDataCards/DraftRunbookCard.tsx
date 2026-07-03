@@ -4,6 +4,7 @@ import { RunbookButton } from "./RunbookButton";
 import MobileActionMenu from "./MobileActionMenu";
 import { useNavigate } from "react-router-dom";
 import { ROUTES } from "../../../routes/Routes";
+import theme from "../../../theme/Theme";
 
 const DraftRunbookCard = ({ item }: { item: any }) => {
   const { runbookId, runbookName, runbookDescription, createdAt, modifiedAt } =
@@ -43,10 +44,10 @@ const DraftRunbookCard = ({ item }: { item: any }) => {
             <Box
               sx={{
                 display: { xs: "none", sm: "none", md: "flex" },
-                backgroundColor: "grey.300",
+                backgroundColor: theme.palette.runbookStatuses.draft.bg,
                 border: 1,
-                borderColor: "grey.400",
-                color: "grey.800",
+                borderColor: theme.palette.runbookStatuses.draft.main,
+                color: theme.palette.runbookStatuses.draft.main,
                 fontSize: "12px",
                 padding: 0.7,
                 fontWeight: "bold",
@@ -137,11 +138,11 @@ const DraftRunbookCard = ({ item }: { item: any }) => {
             sx={{
               display: "flex",
 
-              backgroundColor: "grey.300",
+              backgroundColor: theme.palette.runbookStatuses.draft.bg,
 
               border: 1,
-              borderColor: "grey.400",
-              color: "grey.800",
+              borderColor: theme.palette.runbookStatuses.draft.main,
+              color: theme.palette.runbookStatuses.draft.main,
               fontSize: "12px",
               padding: 0.7,
               fontWeight: "bold",

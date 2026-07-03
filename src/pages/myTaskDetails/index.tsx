@@ -31,7 +31,7 @@ export const MyTaskDetails = () => {
  
   const { presentRunbookStatus, setPresentRunbookStatus } = useMyTaskStore();
   useEffect(() => {
-    let status:"ACTIVE"| "PAUSED" |"BLOCKED" | "REJECTED" | "OK" = "OK";
+    let status:"ACTIVE"| "PAUSED" |"BLOCKED" | "REJECTED" | "OK" = "ACTIVE";
     const hasBlockedTask =
        data.some((stage: any) => 
     stage?.tasks?.some((task: any) => task?.taskStatus?.statusName === "BLOCKED")
@@ -39,7 +39,7 @@ export const MyTaskDetails = () => {
 
     const hasRejectedGate =
     data.some((stage: any) => 
-    stage?.gates?.some((gate: any) => gate?.gateStatus === "REJECTED")
+    stage?.gates?.some((gate: any) => gate?.gateStatus === "BLOCKED")
   );
   
     if(runbookData?.executionPaused){
@@ -49,11 +49,14 @@ export const MyTaskDetails = () => {
       status = "BLOCKED";
     } 
     else if (hasRejectedGate) {
-      status = "REJECTED";
+      status = "BLOCKED";
     }
+    
     else{
       status = "ACTIVE";
     }
+
+
     setPresentRunbookStatus(status);
   }, [data]);
 

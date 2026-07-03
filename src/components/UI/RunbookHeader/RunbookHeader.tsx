@@ -106,7 +106,8 @@ export const RunbookHeader = ({
   const [showConfirmStop, setShowConfirmStop] = useState(false);
   const [activeRunbook, setActiveRunbook] = useState(false);
   const [openTemplateDeleteModal, setOpenTemplateDeleteModal] = useState(false);
-  const { setIsStartSimulate, resetStartSimulate } = useSimulationStore();
+  const { isStartSimulate, setIsStartSimulate, resetStartSimulate } =
+    useSimulationStore();
   const [openRunbookDeleteModal, setOpenRunbookDeleteModal] = useState(false);
   const { refetch: fetchTasks } = useTasks(Number(runbookId));
   const { refetch: fetchGates } = useGates(Number(runbookId));
@@ -140,16 +141,25 @@ export const RunbookHeader = ({
   });
 
   const computedStatus = useMemo(() => {
-  if (isPaused) return "PAUSED";
-  if (isSimulation) return "Simulate";
-  if (status === RUNBOOK_STATUS.ACTIVE) {
-    return presentRunbookStatus ?? "";
-  }
-  return status ?? "";
-}, [isPaused, isSimulation, status, presentRunbookStatus]);
+    
+    if (isPaused) return "PAUSED";
+
+    if (status === RUNBOOK_STATUS.READY) {
+      return isStartSimulate ? "Simulate" : "READY";
+    }
+
+    if (isSimulation) return "Simulate";
+
+    if (status === RUNBOOK_STATUS.ACTIVE) {
+      return presentRunbookStatus === "OK"
+        ? "ACTIVE"
+        : (presentRunbookStatus ?? "");
+    }
+
+    return status ?? "";
+  }, [isPaused, isSimulation, status, presentRunbookStatus, isStartSimulate]);
 
   useEffect(() => {
-  
     if (runbookId) {
       fetchRunbookDetails(Number(runbookId));
     }
@@ -157,8 +167,6 @@ export const RunbookHeader = ({
     fetchCounts();
     closeExecutionSnack();
   }, []);
-
-
 
   const handleSnackClose = () => setSnack((prev) => ({ ...prev, open: false }));
   const handleExecutionSnackClose = () =>
@@ -491,12 +499,9 @@ export const RunbookHeader = ({
               }}
             >
               {runbookDataStore?.runbookName}
-        
             </Typography>
 
-            <RunbookStatus
-              status={computedStatus}
-            />
+            <RunbookStatus status={computedStatus} />
 
             {status === RUNBOOK_STATUS.DRAFT ? (
               <Box
@@ -551,7 +556,7 @@ export const RunbookHeader = ({
                 <DeleteOutlineIcon
                   sx={{
                     fontSize: 18,
-                    color: theme.palette.runbookStatuses.reject.main,
+                    color: theme.palette.runbookStatuses.blocked.main,
                   }}
                 />
               </Box>
@@ -589,7 +594,12 @@ export const RunbookHeader = ({
             )}
           </Stack>
 
-          <Stack direction="row" spacing={3} alignItems="center" sx={{color:theme.palette.secondary.main}}>
+          <Stack
+            direction="row"
+            spacing={3}
+            alignItems="center"
+            sx={{ color: theme.palette.secondary.main }}
+          >
             {/* <RunbookProgressBar /> */}
             <Box>{runbookDataStore?.runbookDescription}</Box>
           </Stack>
@@ -710,7 +720,7 @@ export const RunbookHeader = ({
         backgroundcolor={
           snack.isSuccess
             ? theme.palette.runbookStatuses.approve.bg
-            : theme.palette.runbookStatuses.reject.bg
+            : theme.palette.runbookStatuses.blocked.bg
         }
         icon={snack.isSuccess ? CheckCircleOutlineIcon : CancelIcon}
       />
@@ -722,7 +732,7 @@ export const RunbookHeader = ({
         backgroundcolor={
           executionSnack.isSuccess
             ? theme.palette.runbookStatuses.approve.bg
-            : theme.palette.runbookStatuses.reject.bg
+            : theme.palette.runbookStatuses.blocked.bg
         }
         icon={executionSnack.isSuccess ? CheckCircleOutlineIcon : CancelIcon}
       />

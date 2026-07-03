@@ -15,7 +15,7 @@ interface CreateGatePayload {
 
 interface UpdateGatePayload extends CreateGatePayload {
   assignedToId: number;
-  gateStatus: "LOCKED" | "ACTIVE" | "APPROVED" | "REJECTED" | string;
+  gateStatus: "LOCKED" | "ACTIVE" | "APPROVED" | "BLOCKED" | string;
 }
 
 export const useCreateGate = () => {

@@ -64,7 +64,7 @@ export const RunbookStage = ({
     (task) => task?.taskStatus?.statusName === "BLOCKED"
   ) ||
   gateData?.some(
-    (gate) => gate?.gateStatus === "REJECTED"
+    (gate) => gate?.gateStatus === "BLOCKED"
   ) ||
   false;
  

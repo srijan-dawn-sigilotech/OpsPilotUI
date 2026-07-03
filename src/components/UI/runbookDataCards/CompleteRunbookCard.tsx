@@ -6,23 +6,30 @@ import MobileActionMenu from "./MobileActionMenu";
 import { useNavigate } from "react-router-dom";
 import { ROUTES } from "../../../routes/Routes";
 import theme from "../../../theme/Theme";
+import { useMemo } from "react";
 
 interface CompleteRunbookCardProps {
   item: any;
-  isMyTaskView?: boolean; 
+  isMyTaskView?: boolean;
+  templateIds: any[];
 }
 const CompleteRunbookCard = ({
   item,
   isMyTaskView,
+  templateIds,
 }: CompleteRunbookCardProps) => {
   const { runbookId, runbookName, runbookDescription, createdAt } = item;
   const navigate = useNavigate();
   const handleClick = (): void => {
-     if (isMyTaskView) {
-    navigate(`/mytask/${runbookId}`);
-  }
-   
+    if (isMyTaskView) {
+      navigate(`/mytask/${runbookId}`);
+    }
   };
+  const isRunbookTemplate = useMemo(() => {
+    return templateIds?.some(
+      (template) => template.runbookId === item.runbookId,
+    );
+  }, [templateIds, item.runbookId]);
   const actions = [
     {
       label: "Open runbook",
@@ -31,7 +38,6 @@ const CompleteRunbookCard = ({
         navigate(ROUTES.runbookDetails.replace(":id", String(runbookId)));
       },
     },
-   
   ];
   return (
     <DataCardContainer>
@@ -61,10 +67,10 @@ const CompleteRunbookCard = ({
               <Box
                 sx={{
                   display: { xs: "none", sm: "none", md: "flex" },
-                  backgroundColor: theme.palette.runbookStatuses.active.bg,
+                  backgroundColor: theme.palette.runbookStatuses.completed.bg,
                   border: 1,
-                  borderColor: theme.palette.runbookStatuses.active.main,
-                  color: theme.palette.runbookStatuses.active.main,
+                  borderColor: theme.palette.runbookStatuses.completed.main,
+                  color: theme.palette.runbookStatuses.completed.main,
                   fontSize: "12px",
                   padding: 0.7,
                   fontWeight: "bold",
@@ -77,6 +83,27 @@ const CompleteRunbookCard = ({
               >
                 Completed
               </Box>
+                {/* {isRunbookTemplate && (
+                    <Box
+                      sx={{
+                        px: 1.5,
+                        py: 0.5,
+                        borderRadius: 10,
+                        border: "1px solid",
+                         height: "70%",
+                        borderColor: theme.palette.secondary.dark,
+                        bgcolor: theme.palette.secondary.light,
+                        color: theme.palette.secondary.dark,
+                        fontSize: "12px",
+                        fontWeight: 500,
+                        display: "flex",
+                        alignItems: "center",
+                        whiteSpace: "nowrap",
+                      }}
+                    >
+                      Used as Template
+                    </Box>
+                  )} */}
             </Box>
             {/* <Box
             sx={{
@@ -104,6 +131,8 @@ const CompleteRunbookCard = ({
                     height: 35,
                   }}
                 >
+                
+
                   {actions.map((action, index) => (
                     <RunbookButton
                       key={index}
@@ -127,11 +156,11 @@ const CompleteRunbookCard = ({
           <Box sx={{ color: "gray", marginBottom: 1 }}>
             <Box
               sx={{
-                display: {xs:"-webkit-box",md:'block'},
-                WebkitLineClamp: 1, 
+                display: { xs: "-webkit-box", md: "block" },
+                WebkitLineClamp: 1,
                 WebkitBoxOrient: "vertical",
-                overflow: "hidden", 
-                textOverflow: {xs:"ellipsis" ,md:'clip',lg:'clip'}, 
+                overflow: "hidden",
+                textOverflow: { xs: "ellipsis", md: "clip", lg: "clip" },
                 width: "100%",
               }}
             >

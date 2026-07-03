@@ -47,12 +47,12 @@ export const MyTaskGateFeedback = () => {
         displayStatus:
           g.simStatus === "APPROVE"
             ? "APPROVED"
-            : g.simStatus === "REJECT"
-              ? "REJECTED"
+            : g.simStatus === "BLOCK"
+              ? "BLOCKED"
               : g.approved === true
                 ? "APPROVED"
                 : g.approved === false
-                  ? "REJECTED"
+                  ? "BLOCKED"
                   : "",
       });
 
@@ -88,45 +88,46 @@ export const MyTaskGateFeedback = () => {
     if (!gate) return "";
     if (isSimulation) {
       if (gate?.simStatus === "APPROVE") return "APPROVED";
-      if (gate?.simStatus === "REJECT") return "REJECTED";
+       if (gate?.simStatus === "BLOCK") return "BLOCKED";
       else return gate?.simStatus;
     }
     if (gate?.approved === true) return "APPROVED";
-    if (gate?.approved === false) return "REJECTED";
+    if (gate?.approved === false) return "BLOCKED";
     return "";
   }, [gate, isSimulation]);
 
 
-  const handleDecision = async (decision: "APPROVE" | "REJECT") => {
+  const handleDecision = async (decision: "APPROVED" | "BLOCKED") => {
     if (!id || !gateId || !gate) return;
 
     setSubmitting(true);
     try {
       setGate((prev: any) => ({
         ...prev,
-        approved: decision === "APPROVE",
+        approved: decision === "APPROVED",
         simStatus: isSimulation
-          ? decision === "APPROVE"
-            ? "APPROVED"
-            : "REJECTED"
+          ? decision === "APPROVED"
+            ? "APPROVE"
+             : "BLOCK"
           : prev.simStatus,
       }));
    
       if (isSimulation) {
         await completeGateSimulation({
           gateId: Number(gateId),
-          status: decision ,
+          status: decision === "APPROVED" ? "APPROVE" : "BLOCK",
         });
       } else if (!runbookData?.executionPaused) {
         let status = "";
-        if (decision === "APPROVE")     { status = "APPROVED"; }
-        else if (decision === "REJECT") { status = "REJECTED"; }
+        if (decision === "APPROVED")     { status = "APPROVED"; }
+        else if (decision === "BLOCKED") { status = "BLOCKED"; }
         else { console.error("Wrong Decision"); }
         await completeGate({ gateId: Number(gateId), status });
       } else {
         await editGateById(Number(gateId), {
           assignedToId: gate?.assignedToId ?? null,
-          gateStatus: (decision === "APPROVE" ? "APPROVED" : "REJECTED") as any,
+          // gateStatus: (decision === "APPROVE" ? "APPROVED" : "REJECTED") as any,
+          gateStatus: (decision === "APPROVED" ? "APPROVED" : "BLOCKED") as any,
           gateName: gate?.gateName ?? null,
           decisionMaker: gate?.decisionMaker ?? null,
           stageId: gate?.stageId ?? null,
@@ -187,16 +188,16 @@ export const MyTaskGateFeedback = () => {
               <Button
                 variant="contained"
                 color="success"
-                onClick={() => handleDecision("APPROVE")}
+                onClick={() => handleDecision("APPROVED")}
               >
                 Approve
               </Button>
               <Button
                 variant="contained"
                 color="error"
-                onClick={() => handleDecision("REJECT")}
+                onClick={() => handleDecision("BLOCKED")}
               >
-                Reject
+                Block
               </Button>
             </Box>
           ))}

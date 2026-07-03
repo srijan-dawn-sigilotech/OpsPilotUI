@@ -84,6 +84,7 @@ const MyRunbook = () => {
   const [openCreateManualModal, setOpenCreateManualModal] = useState(false);
   const [openTemplateModal, setOpenTemplateModal] = useState(false);
   const [statusFilterRefreshToken, setStatusFilterRefreshToken] = useState(0);
+  const [templateIds, setTemplateIds] = useState<number[]>([]);
   const [snack, setSnack] = useState({
     open: false,
     message: "",
@@ -96,11 +97,8 @@ const MyRunbook = () => {
   const [pendingTemplateId, setPendingTemplateId] = useState<number | null>(
     null,
   );
-  const {
-    selectedFilterStatus,
-    setSelectedFilterStatus,
-    fetchCounts,
-  } = useRunbookStore();
+  const { selectedFilterStatus, setSelectedFilterStatus, fetchCounts } =
+    useRunbookStore();
   const navigate = useNavigate();
 
   const extractRunbookIdFromAIResponse = (data: any): number | null => {
@@ -239,7 +237,6 @@ const MyRunbook = () => {
       setOpenAIModal(false);
       setOpenModal(false);
       if (!didNavigate) {
-     
         console.warn("AI runbook creation did not return a runbook id");
       }
     } catch (error) {
@@ -268,6 +265,18 @@ const MyRunbook = () => {
     handleRunbookFetch(selectedFilterStatus);
   }, [selectedFilterStatus, completeRunbook]);
 
+  useEffect(() => {
+    const handleGetCompleteTemplate = async () => {
+      try {
+        const res = await getRunbookTemplates();
+        setTemplateIds(res.data);
+      } catch (error) {
+        console.error(error);
+      }
+    };
+    handleGetCompleteTemplate();
+  }, []);
+
   return (
     <>
       <Box sx={{ overflow: "hidden" }}>
@@ -295,7 +304,7 @@ const MyRunbook = () => {
           onStatusChange={setSelectedFilterStatus}
           refreshToken={statusFilterRefreshToken}
         />
-        <RunbookDataCard data={runbooks} isMyTaskView={false} />
+        <RunbookDataCard data={runbooks} isMyTaskView={false} templateIds={templateIds} />
 
         {/* Button */}
         {isMobile && (
@@ -449,7 +458,7 @@ const MyRunbook = () => {
               },
               gap: 2,
               p: 2,
-              
+
               overflowY: "auto",
             }}
           >
@@ -461,7 +470,7 @@ const MyRunbook = () => {
                     sx={{
                       textTransform: "none",
                       borderRadius: "10px",
-                     
+
                       "&:hover": {
                         backgroundColor: theme.palette.secondary.light,
                         boxShadow: "0px 4px 10px rgba(0,0,0,0.05)",
@@ -556,7 +565,7 @@ const MyRunbook = () => {
                     position: "absolute",
                     inset: -22,
                     borderRadius: "50%",
-                    border:`2px solid ${theme.palette.runbookStatuses.aiTheme.main}`,
+                    border: `2px solid ${theme.palette.runbookStatuses.aiTheme.main}`,
                     animation: "aiRing 2s linear infinite",
                     animationDelay: "1s",
                   },
@@ -626,7 +635,7 @@ const MyRunbook = () => {
                     height: "100%",
                     width: "35%",
                     borderRadius: 10,
-                    background:`linear-gradient(90deg, 
+                    background: `linear-gradient(90deg, 
                       ${theme.palette.runbookStatuses.aiTheme.main}, 
                       ${theme.palette.runbookStatuses.aiTheme.bg}
                     )`,

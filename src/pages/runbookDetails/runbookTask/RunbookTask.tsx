@@ -7,10 +7,13 @@ import CommonFormModal from "../../../components/UI/CommonFormModal";
 import { useState } from "react";
 import { RunbookStatus } from "../../../components/UI/runbookDataCards/RunbookStatus";
 import { RUNBOOK_STATUS } from "../../../constants/constants";
-import { useActivateTask } from "../../../hooks/executions/useExecutionMutation";
+import {
+  useActivateTask,
+  useCompleteGate,
+} from "../../../hooks/executions/useExecutionMutation";
 import theme from "../../../theme/Theme";
 import MobileActionMenu from "../../../components/UI/runbookDataCards/MobileActionMenu";
-import RestartAltIcon from '@mui/icons-material/RestartAlt';
+import RestartAltIcon from "@mui/icons-material/RestartAlt";
 type FeedbackItem = {
   question: string;
   answer: string;
@@ -25,7 +28,7 @@ export const RunbookTask = ({
   onClick,
   isGate,
   allSimsLocked,
-  hasBlockedTask
+  hasBlockedTask,
 }: any) => {
   const { users } = useRunbookStore();
   const getDisplayName = () => {
@@ -50,21 +53,34 @@ export const RunbookTask = ({
   const [executionActiveModal, setExecutionActiveModal] = useState(false);
   const { mutateAsync: activateTask, isPending: isActivating } =
     useActivateTask();
+  const { mutateAsync: completeGate } = useCompleteGate();
 
-  const handleExecutionActive = () => {
-    activateTask(task.taskId, {
-      onSuccess: () => {
-        setExecutionActiveModal(false);
-      },
-    });
-  };
+  const handleExecutionActive = async () => {
+  try {
+    if (isGate) {
+      await completeGate({
+        gateId: gate?.gateId,
+        status: "ACTIVE",
+      });
+    } else {
+      await activateTask(task.taskId);
+    }
+
+    setExecutionActiveModal(false);
+  } catch (error) {
+    console.error(error);
+  }
+};
   const actions = [
     {
       label: "Revert Step",
       icon: <RestartAltIcon />,
-       onClick:() => setExecutionActiveModal(true)
+      onClick: () => setExecutionActiveModal(true),
     },
   ];
+
+  const visibilityRevertButton =
+    task?.taskStatus?.statusName === "NOT STARTED" ? "hidden" : "visible";
 
   return (
     <Box
@@ -142,7 +158,10 @@ export const RunbookTask = ({
                   }}
                 />
                 <Typography variant="caption">
-                  {task?.taskStatus?.statusName==="DONE"?task?.actualDuration: task?.estimatedDuration} min{" "}
+                  {task?.taskStatus?.statusName === "DONE"
+                    ? task?.actualDuration
+                    : task?.estimatedDuration}{" "}
+                  min{" "}
                 </Typography>
               </Box>
             ) : null}
@@ -201,8 +220,8 @@ export const RunbookTask = ({
         </Button>
       ) : null}
 
-      {(hasBlockedTask &&
-        <Box>
+      {hasBlockedTask && (
+        <Box sx={{ visibility: visibilityRevertButton }}>
           <MobileActionMenu
             actions={actions.map(({ label, onClick }) => ({
               label,
@@ -271,7 +290,9 @@ export const RunbookTask = ({
         okText={isActivating ? "Starting..." : "Done"}
         cancelText=""
       >
-        <Box><RestartAltIcon/> Do you want to start the execution from this step ?</Box>
+        <Box>
+          <RestartAltIcon /> Do you want to start the execution from this step ?
+        </Box>
       </CommonFormModal>
     </Box>
   );

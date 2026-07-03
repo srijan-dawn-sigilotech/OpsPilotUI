@@ -69,14 +69,14 @@ export const useRunbookActions = (props: Props): RunbookAction[] => {
           props.status === RUNBOOK_STATUS.READY &&
           props.startSimulate &&
           !props.isMyTaskView,
-        icon: <StopCircleIcon sx={{ color: theme.palette.runbookStatuses.reject.main }} />,
+        icon: <StopCircleIcon sx={{ color: theme.palette.runbookStatuses.blocked.main }} />,
         onClick: () => props.handleStopSimulate(props.runbookId),
         sx: {
-          bgcolor: { xs: "transparent", lg: theme.palette.runbookStatuses.reject.bg },
-          color: theme.palette.runbookStatuses.reject.main,
-          border: { xs: "none", lg: `1px solid ${theme.palette.runbookStatuses.reject.main}` },
+          bgcolor: { xs: "transparent", lg: theme.palette.runbookStatuses.blocked.bg },
+          color: theme.palette.runbookStatuses.blocked.main,
+          border: { xs: "none", lg: `1px solid ${theme.palette.runbookStatuses.blocked.main}` },
           fontWeight: "bold",
-          "&:hover": { bgcolor: theme.palette.runbookStatuses.reject.bg},
+          "&:hover": { bgcolor: theme.palette.runbookStatuses.blocked.bg},
         },
       },
       {
@@ -179,14 +179,14 @@ export const useRunbookActions = (props: Props): RunbookAction[] => {
       {
         label: "Abort",
         show: props.status === RUNBOOK_STATUS.ACTIVE && !props.isMyTaskView,
-        icon: <CancelIcon sx={{ color: theme.palette.runbookStatuses.reject.main }} />,
+        icon: <CancelIcon sx={{ color: theme.palette.runbookStatuses.blocked.main }} />,
         onClick: () => props.handleExecutionStop(props.runbookId),
         sx: {
-          bgcolor: { xs: "transparent", lg: theme.palette.runbookStatuses.reject.bg },
-          border: { xs: "none", lg: `1px solid ${theme.palette.runbookStatuses.reject.main}` },
-          color: theme.palette.runbookStatuses.reject.main,
+          bgcolor: { xs: "transparent", lg: theme.palette.runbookStatuses.blocked.bg },
+          border: { xs: "none", lg: `1px solid ${theme.palette.runbookStatuses.blocked.main}` },
+          color: theme.palette.runbookStatuses.blocked.main,
           fontWeight: "bold",
-          "&:hover": { bgcolor: theme.palette.runbookStatuses.reject.bg },
+          "&:hover": { bgcolor: theme.palette.runbookStatuses.blocked.bg },
         },
       },
       {
@@ -196,7 +196,7 @@ export const useRunbookActions = (props: Props): RunbookAction[] => {
           <ViewQuiltIcon
             sx={{ 
               color: showDeleteTemplate
-                  ? theme.palette.runbookStatuses.reject.main
+                  ? theme.palette.runbookStatuses.blocked.main
                   : theme.palette.primary.dark,
             }}
           />
@@ -217,17 +217,17 @@ export const useRunbookActions = (props: Props): RunbookAction[] => {
           bgcolor: {
             xs: "transparent",
             lg: showDeleteTemplate
-              ? theme.palette.runbookStatuses.reject.bg
+              ? theme.palette.runbookStatuses.blocked.bg
               : theme.palette.runbookStatuses.ready.bg,
           },
           color: showDeleteTemplate
-              ? theme.palette.runbookStatuses.reject.main
+              ? theme.palette.runbookStatuses.blocked.main
               : theme.palette.runbookStatuses.ready.main,
           border: {
             xs: "transparent",
              lg: `1px solid ${
                 showDeleteTemplate
-                  ? theme.palette.runbookStatuses.reject.main
+                  ? theme.palette.runbookStatuses.blocked.main
                   : theme.palette.runbookStatuses.ready.main
               }`,
           },
