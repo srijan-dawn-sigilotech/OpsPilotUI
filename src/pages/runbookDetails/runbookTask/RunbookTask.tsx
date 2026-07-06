@@ -80,7 +80,7 @@ export const RunbookTask = ({
   ];
 
   const visibilityRevertButton =
-    task?.taskStatus?.statusName === "NOT STARTED" ? "hidden" : "visible";
+    task?.taskStatus?.statusName === "NOT STARTED" || gate?.gateStatus === "LOCKED" ? "hidden" : "visible";
 
   return (
     <Box
