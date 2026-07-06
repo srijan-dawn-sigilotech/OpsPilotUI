@@ -55,6 +55,7 @@ export const useActivateTask = () => {
 
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["tasks"] });
+      queryClient.invalidateQueries({ queryKey: ["gates"] });
       queryClient.invalidateQueries({ queryKey: ["runbook"] }); 
     },
     onError: (error) => {
