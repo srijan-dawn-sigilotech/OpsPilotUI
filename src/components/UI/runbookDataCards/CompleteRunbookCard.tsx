@@ -6,7 +6,6 @@ import MobileActionMenu from "./MobileActionMenu";
 import { useNavigate } from "react-router-dom";
 import { ROUTES } from "../../../routes/Routes";
 import theme from "../../../theme/Theme";
-import { useMemo } from "react";
 
 interface CompleteRunbookCardProps {
   item: any;
@@ -16,7 +15,6 @@ interface CompleteRunbookCardProps {
 const CompleteRunbookCard = ({
   item,
   isMyTaskView,
-  templateIds,
 }: CompleteRunbookCardProps) => {
   const { runbookId, runbookName, runbookDescription, createdAt } = item;
   const navigate = useNavigate();
@@ -25,11 +23,11 @@ const CompleteRunbookCard = ({
       navigate(`/mytask/${runbookId}`);
     }
   };
-  const isRunbookTemplate = useMemo(() => {
-    return templateIds?.some(
-      (template) => template.runbookId === item.runbookId,
-    );
-  }, [templateIds, item.runbookId]);
+  // const isRunbookTemplate = useMemo(() => {
+  //   return templateIds?.some(
+  //     (template) => template.runbookId === item.runbookId,
+  //   );
+  // }, [templateIds, item.runbookId]);
   const actions = [
     {
       label: "Open runbook",

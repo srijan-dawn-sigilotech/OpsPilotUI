@@ -40,7 +40,6 @@ export default function RunbookAddGateForm({
   stageId,
   IsEdit,
   runbookStatus,
-  hasBlockedTask,
   GateDetails,
 }: RunbookAddGateFormProp) {
   const { id } = useParams<{ id: string }>();

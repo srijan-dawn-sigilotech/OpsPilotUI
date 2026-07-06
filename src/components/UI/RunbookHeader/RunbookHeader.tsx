@@ -77,7 +77,6 @@ export const RunbookHeader = ({
   runbookId,
   runbookData,
   status,
-  description,
   onBack,
   isMyTaskView,
   isSimulating,
