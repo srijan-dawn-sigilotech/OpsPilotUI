@@ -69,7 +69,7 @@ const SettingsSideMenu = () => {
           return (
             <ListItemButton
               key={item.text}
-              onClick={(e) => navigate(item.path)}
+              onClick={() => navigate(item.path)}
               sx={{
                 minHeight: 48,
                 justifyContent: isCollapsed ? "center" : "flex-start",

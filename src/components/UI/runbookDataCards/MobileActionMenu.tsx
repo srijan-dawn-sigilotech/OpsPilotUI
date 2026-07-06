@@ -40,7 +40,7 @@ export default function MobileActionMenu({ actions,threeDotbuttonSx  }: MobileAc
     setOpen(false);
   };
 
-     const handleActionClick = (event: React.MouseEvent, actionOnClick: () => void) => {
+     const handleActionClick = (_event: React.MouseEvent, actionOnClick: () => void) => {
         actionOnClick();
         setOpen(false);  
         };

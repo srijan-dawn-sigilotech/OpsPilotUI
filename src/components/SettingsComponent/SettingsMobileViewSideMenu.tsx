@@ -46,7 +46,7 @@ const SettingsMobileViewSideMenu = () => {
       >
         <Tabs
           value={activeIndex === -1 ? 0 : activeIndex} 
-          onChange={(e, newValue) =>
+          onChange={(_, newValue) =>
             navigate(menuItems[newValue].path)
           }
           variant="fullWidth"

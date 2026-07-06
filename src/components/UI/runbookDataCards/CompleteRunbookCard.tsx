@@ -6,7 +6,6 @@ import MobileActionMenu from "./MobileActionMenu";
 import { useNavigate } from "react-router-dom";
 import { ROUTES } from "../../../routes/Routes";
 import theme from "../../../theme/Theme";
-import { useMemo } from "react";
 
 interface CompleteRunbookCardProps {
   item: any;
