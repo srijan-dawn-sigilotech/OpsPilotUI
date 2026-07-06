@@ -7,7 +7,6 @@ import { useNavigate } from "react-router-dom";
 import { ROUTES } from "../../../routes/Routes";
 import theme from "../../../theme/Theme";
 import { useEffect, useState } from "react";
-import { getTaskDetailsById } from "../../../services/task";
 
 interface ActiveRunbookCardProps {
   item: any;

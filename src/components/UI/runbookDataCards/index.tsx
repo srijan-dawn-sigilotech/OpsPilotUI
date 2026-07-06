@@ -19,7 +19,7 @@ type RunbookDataCardProps = {
   data: any[];
   isMyTaskView?: boolean,
   isSimulate?:boolean; 
-  templateIds:any[];
+  templateIds?:any[];
 };
 
 const RunbookDataCard = ({ data, isMyTaskView,isSimulate,templateIds }: RunbookDataCardProps) => {

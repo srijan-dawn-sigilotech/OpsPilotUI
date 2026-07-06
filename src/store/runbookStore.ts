@@ -174,7 +174,7 @@ interface RunbookStore {
 }
 
 // 2. Implementation
-export const useRunbookStore = create<RunbookStore>((set, get) => ({
+export const useRunbookStore = create<RunbookStore>((set) => ({
   users: [],
   commander: [],
   stages: [],
