@@ -91,7 +91,7 @@ export default function LoginForm() {
     >
       <Paper elevation={6} sx={{ width: 400, p: 4, borderRadius: 3 }}>
         <Typography variant="h5" fontWeight={600} textAlign="center" mb={3}>
-            {clientConfig.companyName}
+            {clientConfig.companyName} : Dev
         </Typography>
 
         <form onSubmit={handleSubmit((data: any) => onSubmitHandler(data))}>
