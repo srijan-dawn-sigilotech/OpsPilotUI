@@ -391,7 +391,7 @@ export function FormInputSelect({
   });
 
   if (error?.type === "required") {
-    error.message = "Please fill out this required field";
+    error.message = "This field is required";
   }
 
   if (isHidden) return <></>;

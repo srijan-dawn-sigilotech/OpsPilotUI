@@ -37,7 +37,6 @@ export default function CompanyOnboardingSignIn() {
     }
   }, [openSnackbar, isSuccess, navigate]);
 
-  
   const onSubmit = async (data: any) => {
     try {
       await companyRegister({
@@ -82,8 +81,20 @@ export default function CompanyOnboardingSignIn() {
             control={control}
             label="Company Name"
             placeholder="Company Name"
-            labelIcon={<ApartmentRoundedIcon color="primary"/>}
-            rules={{ required: true }}
+            labelIcon={<ApartmentRoundedIcon color="primary" />}
+            rules={{
+              required: "Please enter the company name.",
+              minLength: {
+                value: 2,
+                message: "Company name must be at least 2 characters long.",
+              },
+              maxLength: {
+                value: 100,
+                message: "Company name cannot exceed 100 characters.",
+              },
+              
+
+            }}
           />
 
           <FormInputText
@@ -92,8 +103,18 @@ export default function CompanyOnboardingSignIn() {
             label="Company Email"
             type="email"
             placeholder="Company Email"
-            labelIcon={<PersonIcon color="primary"/>}
-            rules={{ required: true }}
+            labelIcon={<PersonIcon color="primary" />}
+            rules={{
+              required: "Please enter the company email address.",
+              pattern: {
+                value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+                message: "Please enter a valid email address.",
+              },
+              validate: {
+                noSpaces: (value: string) =>
+                  !/\s/.test(value) || "Email address cannot contain spaces.",
+              },
+            }}
           />
 
           <FormInputText
@@ -102,10 +123,35 @@ export default function CompanyOnboardingSignIn() {
             label="Password"
             type={showPassword ? "text" : "password"}
             placeholder="Enter Password"
-            labelIcon={showPassword ? <LockOpenIcon color="primary"/> : <LockOutlineIcon color="primary"/>}
+            labelIcon={
+              showPassword ? (
+                <LockOpenIcon color="primary" />
+              ) : (
+                <LockOutlineIcon color="primary" />
+              )
+            }
             icon={showPassword ? <RemoveRedEyeIcon /> : <VisibilityOffIcon />}
             onIconClick={() => setShowPassword((prev) => !prev)}
-            rules={{ required: true }}
+            rules={{
+              required: "Please enter password",
+              validate: {
+                hasMinLength: (v: any) =>
+                  v.length >= 8 || "Password must be at least 8 characters",
+                hasUppercase: (v: any) =>
+                  /[A-Z]/.test(v) ||
+                  "Password must contain an uppercase letter",
+                hasLowercase: (v: any) =>
+                  /[a-z]/.test(v) || "Password must contain a lowercase letter",
+                hasNumber: (v: any) =>
+                  /\d/.test(v) || "Password must contain a number",
+                hasSpecial: (v: any) =>
+                  /[!@#$%^&*(),.?":{}|<>]/.test(v) ||
+                  "Password must contain a special character",
+                noSpaces: (value: string) =>
+                  !/\s/.test(value) || "Password cannot contain spaces.",
+              },
+              
+            }}
           />
 
           <Button
@@ -117,7 +163,6 @@ export default function CompanyOnboardingSignIn() {
             Sign Up
           </Button>
         </form>
-        
       </Paper>
 
       <NotificationAppSnackbar

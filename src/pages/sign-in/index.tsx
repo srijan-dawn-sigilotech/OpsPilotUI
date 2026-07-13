@@ -13,18 +13,15 @@ import { useAuthStore } from "../../store/AuthStore";
 import { FormInputText } from "../../components/UI/InputFields";
 import { useForm } from "react-hook-form";
 import { useState, useEffect } from "react";
-import VisibilityOffIcon from '@mui/icons-material/VisibilityOff';
-import VisibilityIcon from '@mui/icons-material/Visibility';
+import VisibilityOffIcon from "@mui/icons-material/VisibilityOff";
+import VisibilityIcon from "@mui/icons-material/Visibility";
 import { clientConfig } from "../../config/appConfig";
 import theme from "../../theme/Theme";
 
 export default function LoginForm() {
   const navigate = useNavigate();
   const setToken = useAuthStore((state) => state.setToken);
-  const {
-    control,
-    handleSubmit,
-  } = useForm();
+  const { control, handleSubmit } = useForm();
 
   const [showPassword, _setShowPassword] = useState(false);
   const [openSnackbar, setOpenSnackbar] = useState(false);
@@ -36,11 +33,10 @@ export default function LoginForm() {
   useEffect(() => {
     if (resetRequired) {
       navigate(ROUTES.setPassword);
-    }
-    else if (openSnackbar && isSuccess && !resetRequired && !isProcessing) {
+    } else if (openSnackbar && isSuccess && !resetRequired && !isProcessing) {
       navigate("/");
     }
-  }, [openSnackbar, isSuccess,isProcessing, resetRequired, navigate]);
+  }, [openSnackbar, isSuccess, isProcessing, resetRequired, navigate]);
 
   const handleCompanyOnBoard = () => navigate(ROUTES.onBoarding);
   const onSubmitHandler = async (data: any) => {
@@ -87,14 +83,15 @@ export default function LoginForm() {
       justifyContent="center"
       alignItems="center"
       height="100vh"
-      sx={{backgroundColor:theme.palette.primary.contrastText}}
+      sx={{ backgroundColor: theme.palette.primary.contrastText }}
     >
       <Paper elevation={6} sx={{ width: 400, p: 4, borderRadius: 3 }}>
         <Typography variant="h5" fontWeight={600} textAlign="center" mb={3}>
-            {clientConfig.companyName}
+          {clientConfig.companyName}
         </Typography>
 
         <form onSubmit={handleSubmit((data: any) => onSubmitHandler(data))}>
+          {/* <Box sx={{ border: 2 }}> */}
           <FormInputText
             control={control}
             name="email"
@@ -102,22 +99,19 @@ export default function LoginForm() {
             label="Email"
             noColon
             placeholder="Enter your email"
-            rules={{ required: "Please enter email" }}
+            rules={{
+              required: "Please enter email",
+              pattern: {
+                value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+                message: "Please enter a valid email address",
+              },
+            }}
             required
             labelIcon={<PersonIcon color="primary" />}
           />
+          {/* <Box sx={{ pl: 2, pr: 2 }}>hi</Box>
+          </Box> */}
 
-          {/* <FormInputText
-            control={control}
-            name="password"
-            type={showPassword ? "text" : "password"}
-            label="Password"
-            noColon
-            placeholder="Enter your password"
-            rules={{ required: "Please enter password" }}
-            required
-            labelIcon={<LockIcon color="primary" />}
-          /> */}
           <FormInputText
             control={control}
             name="password"
@@ -126,7 +120,14 @@ export default function LoginForm() {
             required
             type={showPassword ? "text" : "password"}
             noColon
-            rules={{ required: "Please enter password" }}
+            // Separating the regex into individual keys allows you to track exactly which rules fail
+            rules={{
+              required: "Please enter your password.",
+              minLength: {
+                value: 8,
+                message: "Password must be at least 8 characters long.",
+              },
+            }}
             labelIcon={<LockIcon color="primary" />}
             showPassword
             icon={showPassword ? <VisibilityOffIcon /> : <VisibilityIcon />}
