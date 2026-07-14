@@ -80,10 +80,7 @@ export default function OnboardUsers({
         labelIcon={<PhoneIcon color="primary" />}
         required={false}
         rules={{
-          pattern: {
-            value: /^[0-9]{7,15}$/,
             message: "Enter a valid phone number",
-          },
         }}
         countryCodeName="countryCode"
       />

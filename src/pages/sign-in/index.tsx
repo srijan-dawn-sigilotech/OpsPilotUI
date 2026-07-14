@@ -99,13 +99,6 @@ export default function LoginForm() {
             label="Email"
             noColon
             placeholder="Enter your email"
-            rules={{
-              required: "Please enter email",
-              pattern: {
-                value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
-                message: "Please enter a valid email address",
-              },
-            }}
             required
             labelIcon={<PersonIcon color="primary" />}
           />
@@ -120,14 +113,6 @@ export default function LoginForm() {
             required
             type={showPassword ? "text" : "password"}
             noColon
-            // Separating the regex into individual keys allows you to track exactly which rules fail
-            rules={{
-              required: "Please enter your password.",
-              minLength: {
-                value: 8,
-                message: "Password must be at least 8 characters long.",
-              },
-            }}
             labelIcon={<LockIcon color="primary" />}
             showPassword
             icon={showPassword ? <VisibilityOffIcon /> : <VisibilityIcon />}

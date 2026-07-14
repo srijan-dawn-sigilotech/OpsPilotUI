@@ -84,16 +84,7 @@ export default function CompanyOnboardingSignIn() {
             labelIcon={<ApartmentRoundedIcon color="primary" />}
             rules={{
               required: "Please enter the company name.",
-              minLength: {
-                value: 2,
-                message: "Company name must be at least 2 characters long.",
-              },
-              maxLength: {
-                value: 100,
-                message: "Company name cannot exceed 100 characters.",
-              },
               
-
             }}
           />
 
@@ -106,14 +97,6 @@ export default function CompanyOnboardingSignIn() {
             labelIcon={<PersonIcon color="primary" />}
             rules={{
               required: "Please enter the company email address.",
-              pattern: {
-                value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
-                message: "Please enter a valid email address.",
-              },
-              validate: {
-                noSpaces: (value: string) =>
-                  !/\s/.test(value) || "Email address cannot contain spaces.",
-              },
             }}
           />
 
@@ -132,25 +115,9 @@ export default function CompanyOnboardingSignIn() {
             }
             icon={showPassword ? <RemoveRedEyeIcon /> : <VisibilityOffIcon />}
             onIconClick={() => setShowPassword((prev) => !prev)}
+            validatePassword
             rules={{
               required: "Please enter password",
-              validate: {
-                hasMinLength: (v: any) =>
-                  v.length >= 8 || "Password must be at least 8 characters",
-                hasUppercase: (v: any) =>
-                  /[A-Z]/.test(v) ||
-                  "Password must contain an uppercase letter",
-                hasLowercase: (v: any) =>
-                  /[a-z]/.test(v) || "Password must contain a lowercase letter",
-                hasNumber: (v: any) =>
-                  /\d/.test(v) || "Password must contain a number",
-                hasSpecial: (v: any) =>
-                  /[!@#$%^&*(),.?":{}|<>]/.test(v) ||
-                  "Password must contain a special character",
-                noSpaces: (value: string) =>
-                  !/\s/.test(value) || "Password cannot contain spaces.",
-              },
-              
             }}
           />
 

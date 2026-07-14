@@ -129,23 +129,9 @@ export default function ChangePasswordForm({
               required
               type={showPassword ? "text" : "password"}
               noColon
+              validatePassword
               rules={{
                 required: "Please enter password",
-                validate: {
-                  hasMinLength: (v: any) =>
-                    v.length >= 8 || "Password must be at least 8 characters",
-                  hasUppercase: (v: any) =>
-                    /[A-Z]/.test(v) ||
-                    "Password must contain an uppercase letter",
-                  hasLowercase: (v: any) =>
-                    /[a-z]/.test(v) ||
-                    "Password must contain a lowercase letter",
-                  hasNumber: (v: any) =>
-                    /\d/.test(v) || "Password must contain a number",
-                  hasSpecial: (v: any) =>
-                    /[!@#$%^&*(),.?":{}|<>]/.test(v) ||
-                    "Password must contain a special character",
-                },
               }}
               showPassword
               icon={showPassword ? <VisibilityOffIcon /> : <VisibilityIcon />}
@@ -165,25 +151,9 @@ export default function ChangePasswordForm({
               noColon
               rules={{
                 required: "Please enter your new password.",
-                validate: {
-                  hasMinLength: (v: any) =>
-                    v.length >= 8 ||
-                    "Password must be at least 8 characters long.",
-                  hasUppercase: (v: any) =>
-                    /[A-Z]/.test(v) ||
-                    "Password must contain at least one uppercase letter.",
-                  hasLowercase: (v: any) =>
-                    /[a-z]/.test(v) ||
-                    "Password must contain at least one lowercase letter.",
-                  hasNumber: (v: any) =>
-                    /\d/.test(v) ||
-                    "Password must contain at least one number.",
-                  hasSpecial: (v: any) =>
-                    /[!@#$%^&*(),.?":{}|<>]/.test(v) ||
-                    "Password must contain at least one special character.",
-                },
               }}
               showNewPassword
+              validatePassword
               icon={
                 showNewPassword ? <VisibilityOffIcon /> : <VisibilityIcon />
               }
@@ -206,20 +176,6 @@ export default function ChangePasswordForm({
                 validate: (value: string) =>
                   value === newPassword ||
                   "The confirmation password must match the new password.",
-                hasMinLength: (v: any) =>
-                  v.length >= 8 ||
-                  "Password must be at least 8 characters long.",
-                hasUppercase: (v: any) =>
-                  /[A-Z]/.test(v) ||
-                  "Password must contain at least one uppercase letter.",
-                hasLowercase: (v: any) =>
-                  /[a-z]/.test(v) ||
-                  "Password must contain at least one lowercase letter.",
-                hasNumber: (v: any) =>
-                  /\d/.test(v) || "Password must contain at least one number.",
-                hasSpecial: (v: any) =>
-                  /[!@#$%^&*(),.?":{}|<>]/.test(v) ||
-                  "Password must contain at least one special character.",
               }}
               icon={
                 showConfirmPassword ? <VisibilityOffIcon /> : <VisibilityIcon />

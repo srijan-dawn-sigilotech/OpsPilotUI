@@ -14,7 +14,7 @@ import {
   ListItem,
   ListItemText,
 } from "@mui/material";
-import PhoneIcon from '@mui/icons-material/Phone'; 
+import PhoneIcon from "@mui/icons-material/Phone";
 import CallOutlinedIcon from "@mui/icons-material/CallOutlined";
 
 import React, { useRef } from "react";
@@ -66,8 +66,6 @@ const getPhoneCountryCode = (value: string) => {
   const parsed = parsePhoneNumber(value);
   return parsed?.country ?? "";
 };
-
-
 
 export function FormInputTextArea({
   id,
@@ -162,11 +160,11 @@ export function FormInput({
         <InputLabel
           htmlFor={id ?? name}
           sx={{
-            mb: {xs:0,md:1,lg:1},
+            mb: { xs: 0, md: 1, lg: 1 },
             textWrap: "wrap",
             color: "label.default",
             fontWeight: bold ? "bold" : "normal",
-            ...theme.typography.body1
+            ...theme.typography.body1,
           }}
         >
           {labelIcon && <span>{labelIcon}</span>} {label ?? defaultLabel}
@@ -190,11 +188,11 @@ export function FormInput({
 
 export function InputText({ type = "text", onChange, ...props }: any) {
   const patterns: Record<Exclude<InputType, "text">, string> = {
-    numeric: "^-?[0-9]\\d*\\.?\\d*$", 
-    int: "^-?[0-9]\\d*$", 
-    tel: "^\\d{0,10}$", 
-    alpha: "^[A-Za-z ]+$", 
-    positivenumeric: "^[0-9]\\d*\\.?\\d*$", 
+    numeric: "^-?[0-9]\\d*\\.?\\d*$",
+    int: "^-?[0-9]\\d*$",
+    tel: "^\\d{0,10}$",
+    alpha: "^[A-Za-z ]+$",
+    positivenumeric: "^[0-9]\\d*\\.?\\d*$",
   };
 
   let onChangeFinal = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -206,18 +204,18 @@ export function InputText({ type = "text", onChange, ...props }: any) {
         changeVal !== "" &&
         (type === "positivenumeric" || changeVal !== "-")
       ) {
-        return; 
+        return;
       }
     }
 
     if (type === "positivenumeric") {
       const numericValue = parseFloat(changeVal);
       if (numericValue < 0) {
-        return; 
+        return;
       }
     }
 
-    onChange?.(e); 
+    onChange?.(e);
   };
 
   return (
@@ -227,7 +225,7 @@ export function InputText({ type = "text", onChange, ...props }: any) {
       {...props}
       sx={{
         "& .MuiOutlinedInput-notchedOutline": {
-          border: "none", 
+          border: "none",
         },
         "&:hover .MuiOutlinedInput-notchedOutline": {
           border: "none",
@@ -240,8 +238,8 @@ export function InputText({ type = "text", onChange, ...props }: any) {
         ? { type: type === "positivenumeric" ? "decimal" : "tel" }
         : { type: type })}
       inputProps={{
-        pattern: (patterns as Record<string, string>)[type], 
-        inputMode: type === "positivenumeric" ? "decimal" : undefined, 
+        pattern: (patterns as Record<string, string>)[type],
+        inputMode: type === "positivenumeric" ? "decimal" : undefined,
         form: {
           autoComplete: "off",
         },
@@ -254,6 +252,41 @@ export function InputText({ type = "text", onChange, ...props }: any) {
   );
 }
 
+const PASSWORD_REGEX =
+  /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,15}$/;
+const passwordValidationRules = {
+  isStrong: (v: string) => {
+    if (!v) return true;
+
+    return (
+      PASSWORD_REGEX.test(v) ||
+      `Password must meet the following:
+\u2022 8–15 characters long
+\u2022 At least 1 uppercase letter
+\u2022 At least 1 lowercase letter
+\u2022 At least 1 number
+\u2022 At least 1 special character`
+    );
+  },
+};
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+const emailValidationRules = {
+  isValid: (v: string) => {
+    if (!v) return "Please enter a valid email address.";
+
+    const input = document.createElement("input");
+    input.type = "email";
+    input.value = v;
+
+    const isNativeValid = input.checkValidity();
+    const isRegexValid = EMAIL_REGEX.test(v);
+
+    return (
+      (isNativeValid && isRegexValid) || "Please enter a valid email address."
+    );
+  },
+};
 export function FormInputText({
   id,
   name,
@@ -268,21 +301,31 @@ export function FormInputText({
   readonly = false,
   isHidden,
   bold = false,
+  validatePassword = false,
   ...props
 }: any) {
   const fieldName = id ?? name ?? "field";
-
+  const validationRules = {
+    ...rules,
+    validate: {
+      ...(validatePassword
+        ? passwordValidationRules
+        : {}),
+      ...( props?.type === "email" ? emailValidationRules : {}),
+      ...rules?.validate,
+    },
+  };
   const {
     field,
     fieldState: { invalid, error },
   } = useController({
     name: fieldName,
     control,
-    rules,
+    rules: validationRules,
   });
 
   if (error?.type == "required") {
-    error.message = errorMessage;
+    error.message = errorMsg;
   }
 
   let onChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -304,7 +347,9 @@ export function FormInputText({
       labelIcon={props.labelIcon}
       error={invalid}
       noColon={noColon}
-      errorMsg={errorMsg || error?.message}
+      errorMsg={
+        error?.message
+      }
       required={required}
       bold={bold}
     >
@@ -315,51 +360,48 @@ export function FormInputText({
           border: `1px solid ${theme.palette.secondary.contrastText}`,
           borderRadius: "6px",
           width: "100%",
-          backgroundColor: isDisabled ? `${theme.palette.secondary.light}` : `${theme.palette.primary.contrastText}`,
+          backgroundColor: isDisabled
+            ? `${theme.palette.secondary.light}`
+            : `${theme.palette.primary.contrastText}`,
           "&:focus-within": {
             borderColor: theme.palette.primary.main,
             boxShadow: "0 0 0 0.2rem #bfdbfe",
           },
         }}
       >
-          <InputText
-            {...props}
-            disabled={isDisabled}
-            readOnly={readonly}
-            value={field.value ?? ""}
-            name={field.name}
-            inputRef={field.ref}
-            onChange={onChange}
-            className="w-full border-none shadow-none"
-            style={{
-              flex: 1,
-              border: "0px !important",
-              boxShadow: "none !important", 
-              outline: "none !important",
-              
-              
-            }}
-          />
+        <InputText
+          {...props}
+          disabled={isDisabled}
+          readOnly={readonly}
+          value={field.value ?? ""}
+          name={field.name}
+          inputRef={field.ref}
+          onChange={onChange}
+          className="w-full border-none shadow-none"
+          style={{
+            flex: 1,
+            border: "0px !important",
+            boxShadow: "none !important",
+            outline: "none !important",
+          }}
+        />
 
-          {props.icon && (
-            <Box
-              onClick={props.onIconClick}
-              sx={{
-                cursor: "pointer",
-                display: "flex",
-                alignItems: "center",
-                px: 1, 
-                color: "#6c757d",
-                
-              }}
-            >
-              {props.icon}
-            </Box>
-          )}
-        </Box>
-      
+        {props.icon && (
+          <Box
+            onClick={props.onIconClick}
+            sx={{
+              cursor: "pointer",
+              display: "flex",
+              alignItems: "center",
+              px: 1,
+              color: "#6c757d",
+            }}
+          >
+            {props.icon}
+          </Box>
+        )}
+      </Box>
     </FormInput>
-    
   );
 }
 
@@ -420,7 +462,7 @@ export function FormInputSelect({
         <MenuItem value="" disabled>
           Select {label}
         </MenuItem>
-      
+
         {menus.map((item: any) => {
           const val = typeof item === "object" ? item.value : item;
           const lab = typeof item === "object" ? item.label : item;
@@ -517,7 +559,7 @@ export function FormButton({
   className = "",
   disabledFn,
   isHidden = false,
-  sx = {}, 
+  sx = {},
   startIcon,
   endIcon,
   onClick,
@@ -541,7 +583,7 @@ export function FormButton({
     height: height ?? "auto",
     textTransform: "none",
     border: borderStyle,
-    ...sx, 
+    ...sx,
   };
 
   return (
@@ -610,7 +652,7 @@ export function FormInputNumber({
           htmlInput: {
             min: 0,
             step: 1,
-            style: { appearance: "textfield" }, 
+            style: { appearance: "textfield" },
           },
         }}
         sx={{
@@ -799,11 +841,10 @@ export function FormInputFile({
   );
 }
 
-
 interface FormInputPhoneProps {
   id?: string;
   name?: string;
-  control?: Control<any>; 
+  control?: Control<any>;
   rules?: Record<string, any>;
   defaultLabel?: string;
   label?: string;
@@ -814,12 +855,18 @@ interface FormInputPhoneProps {
   noColon?: boolean;
   isHidden?: boolean;
   bold?: boolean;
-  defaultCountry?: MuiTelInputCountry; 
+  defaultCountry?: MuiTelInputCountry;
   countryCodeName?: string;
   phoneNumberName?: string;
-  [key: string]: any; 
+  [key: string]: any;
 }
 
+const phoneValidationRules = {
+  isValid: (v: string) =>
+    !v ||
+    /^[0-9]{7,15}$/.test(v) ||
+    "Please enter a valid phone number (7–15 digits).",
+};
 export function FormInputPhone({
   id,
   name,
@@ -827,7 +874,7 @@ export function FormInputPhone({
   rules,
   defaultLabel,
   label,
-   labelIcon = <PhoneIcon sx={{ fontSize: '1rem', marginRight: '4px' }} />,
+  labelIcon = <PhoneIcon sx={{ fontSize: "1rem", marginRight: "4px" }} />,
   required,
   errorMsg = "",
   disabledFn,
@@ -842,17 +889,21 @@ export function FormInputPhone({
   const fieldName = id ?? name ?? "phoneField";
   const resolvedPhoneName = phoneNumberName ?? fieldName;
   const resolvedCountryCodeName = countryCodeName ?? "countryCode";
-
+  const mergedRules = {
+    required: required ? "Phone number is required" : false,
+    ...rules,
+    validate: {
+      ...phoneValidationRules,
+      ...rules?.validate,
+    },
+  };
   const {
     field,
     fieldState: { invalid, error },
   } = useController({
     name: resolvedPhoneName,
     control,
-    rules: {
-      required: required ? "Phone number is required" : false,
-      ...rules,
-    },
+    rules: mergedRules,
   });
 
   const { field: countryCodeField } = useController({
@@ -860,9 +911,14 @@ export function FormInputPhone({
     control,
   });
 
-  const handlePhoneChange = (newValue: string, info: { countryCode: MuiTelInputCountry | null }) => {
+  const handlePhoneChange = (
+    newValue: string,
+    info: { countryCode: MuiTelInputCountry | null },
+  ) => {
     field.onChange?.(newValue || "");
-    countryCodeField.onChange?.((info.countryCode ?? getPhoneCountryCode(newValue) ?? "").toUpperCase());
+    countryCodeField.onChange?.(
+      (info.countryCode ?? getPhoneCountryCode(newValue) ?? "").toUpperCase(),
+    );
   };
 
   const isDisabled = props.disabled || (disabledFn && disabledFn(fieldName));
@@ -893,7 +949,9 @@ export function FormInputPhone({
           width: "100%",
           px: 1.5,
           minHeight: 44,
-          backgroundColor: isDisabled ? `${theme.palette.secondary.light}` : `${theme.palette.primary.contrastText}`,
+          backgroundColor: isDisabled
+            ? `${theme.palette.secondary.light}`
+            : `${theme.palette.primary.contrastText}`,
           "&:focus-within": {
             borderColor: theme.palette.primary.main,
             boxShadow: "0 0 0 0.2rem #bfdbfe",
@@ -913,9 +971,10 @@ export function FormInputPhone({
           "& .MuiOutlinedInput-root:hover .MuiOutlinedInput-notchedOutline": {
             border: "none",
           },
-          "& .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline": {
-            border: "none",
-          },
+          "& .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline":
+            {
+              border: "none",
+            },
           "& .MuiInput-root:before, & .MuiInput-root:after": {
             borderBottom: "none !important",
           },
@@ -924,7 +983,7 @@ export function FormInputPhone({
           },
           "& .MuiInput-root.Mui-focused:after": {
             borderBottom: "none !important",
-          }
+          },
         }}
       >
         <MuiTelInput
@@ -941,7 +1000,11 @@ export function FormInputPhone({
           fullWidth
           size="small"
           variant="outlined"
-          unknownFlagElement={<CallOutlinedIcon sx={{ fontSize: 18, color: theme.palette.text.secondary }} />}
+          unknownFlagElement={
+            <CallOutlinedIcon
+              sx={{ fontSize: 18, color: theme.palette.text.secondary }}
+            />
+          }
           sx={{
             "& .MuiInputBase-input": {
               py: 1.15,
