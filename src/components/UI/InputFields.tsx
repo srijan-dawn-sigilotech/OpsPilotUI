@@ -59,8 +59,6 @@ type InputType =
   | "alpha"
   | "positivenumeric";
 
-const errorMessage = "Please fill out this required field";
-
 const getPhoneCountryCode = (value: string) => {
   if (!value) return "";
   const parsed = parsePhoneNumber(value);
