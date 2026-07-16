@@ -37,7 +37,6 @@ export default function CompanyOnboardingSignIn() {
     }
   }, [openSnackbar, isSuccess, navigate]);
 
-  
   const onSubmit = async (data: any) => {
     try {
       await companyRegister({
@@ -82,8 +81,11 @@ export default function CompanyOnboardingSignIn() {
             control={control}
             label="Company Name"
             placeholder="Company Name"
-            labelIcon={<ApartmentRoundedIcon color="primary"/>}
-            rules={{ required: true }}
+            labelIcon={<ApartmentRoundedIcon color="primary" />}
+            rules={{
+              required: "Please enter the company name.",
+              
+            }}
           />
 
           <FormInputText
@@ -92,8 +94,10 @@ export default function CompanyOnboardingSignIn() {
             label="Company Email"
             type="email"
             placeholder="Company Email"
-            labelIcon={<PersonIcon color="primary"/>}
-            rules={{ required: true }}
+            labelIcon={<PersonIcon color="primary" />}
+            rules={{
+              required: "Please enter the company email address.",
+            }}
           />
 
           <FormInputText
@@ -102,10 +106,19 @@ export default function CompanyOnboardingSignIn() {
             label="Password"
             type={showPassword ? "text" : "password"}
             placeholder="Enter Password"
-            labelIcon={showPassword ? <LockOpenIcon color="primary"/> : <LockOutlineIcon color="primary"/>}
+            labelIcon={
+              showPassword ? (
+                <LockOpenIcon color="primary" />
+              ) : (
+                <LockOutlineIcon color="primary" />
+              )
+            }
             icon={showPassword ? <RemoveRedEyeIcon /> : <VisibilityOffIcon />}
             onIconClick={() => setShowPassword((prev) => !prev)}
-            rules={{ required: true }}
+            validatePassword
+            rules={{
+              required: "Please enter password",
+            }}
           />
 
           <Button
@@ -117,7 +130,6 @@ export default function CompanyOnboardingSignIn() {
             Sign Up
           </Button>
         </form>
-        
       </Paper>
 
       <NotificationAppSnackbar

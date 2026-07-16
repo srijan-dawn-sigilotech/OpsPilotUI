@@ -36,7 +36,7 @@ export const GeneralSettingsForm = () => {
   };
 
   const { isPending } = useEditUserDetails();
-  const { control, handleSubmit } = useForm({
+  const { control, handleSubmit,watch } = useForm({
     defaultValues: {
       firstName: userDetails?.username || "",
       role: userDetails?.role || "",
@@ -44,7 +44,9 @@ export const GeneralSettingsForm = () => {
       companyContact: convertBackendToE164(userDetails?.phoneNumber || ""),
       countryCode: (userDetails?.countryCode || getCountryCodeFromPhone(userDetails?.phoneNumber || "") || "").toUpperCase(),
     },
+    
   });
+  const companyContact = watch("companyContact");
 
   const onSubmit = async (formData: any) => {
     try {
@@ -208,7 +210,7 @@ export const GeneralSettingsForm = () => {
         <Button
           type="submit"
           variant="contained"
-          disabled={isPending}
+          disabled={isPending || !companyContact || !companyContact.trim()}
           sx={{
             textTransform: "none",
             backgroundColor: theme.palette.primary.main,

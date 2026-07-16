@@ -30,7 +30,7 @@ const SettingsHeader = () => {
               fontSize: "0.875rem",
             }}
           >
-            Manage all the Runbook available on the platform
+            Manage all the Runbooks available on the platform
           </Typography>
         </Box>
   )

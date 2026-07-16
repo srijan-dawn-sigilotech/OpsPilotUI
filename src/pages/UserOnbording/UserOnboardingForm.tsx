@@ -43,7 +43,13 @@ export default function OnboardUsers({
         type="email"
         label="User Email"
         placeholder="User Email"
-        rules={{ required: "Please enter email" }}
+        rules={{
+          required: "Please enter email",
+          pattern: {
+            value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+            message: "Please enter a valid email address",
+          },
+        }}
         required
         noColon
         labelIcon={<PersonIcon color="primary" />}
@@ -54,7 +60,13 @@ export default function OnboardUsers({
         name="username"
         label="User Name"
         placeholder="User Name"
-        rules={{ required: "Please enter username" }}
+        rules={{
+          required: "Please enter username",
+          minLength: {
+            value: 3,
+            message: "Username must be at least 3 characters",
+          },
+        }}
         required
         noColon
         labelIcon={<ApartmentRoundedIcon color="primary" />}
@@ -67,6 +79,9 @@ export default function OnboardUsers({
         placeholder="Enter Phone Number"
         labelIcon={<PhoneIcon color="primary" />}
         required={false}
+        rules={{
+            message: "Enter a valid phone number",
+        }}
         countryCodeName="countryCode"
       />
       <FormInputSelect
@@ -77,7 +92,6 @@ export default function OnboardUsers({
         rules={{ required: "Please select role" }}
         noColon
       />
-     
     </CommonFormModal>
   );
 }

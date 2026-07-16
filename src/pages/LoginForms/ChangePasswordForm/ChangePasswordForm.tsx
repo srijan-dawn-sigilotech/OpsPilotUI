@@ -94,7 +94,9 @@ export default function ChangePasswordForm({
       justifyContent={settingsView ? "flex-start" : "center"}
       alignItems={settingsView ? "flex-start" : "center"}
       height={settingsView ? "auto" : "100vh"}
-      bgcolor={settingsView ? "transparent" : theme.palette.primary.contrastText}
+      bgcolor={
+        settingsView ? "transparent" : theme.palette.primary.contrastText
+      }
       sx={{
         width: "100%",
         p: settingsView ? { xs: 0, sm: 2, md: 4 } : 2,
@@ -105,7 +107,7 @@ export default function ChangePasswordForm({
         sx={{
           width: "100%",
           maxWidth: settingsView ? { xs: "100%", sm: 500, md: 600 } : 400,
-          p: { xs: settingsView ? 0 : 2, sm: 3, md: 4 }, 
+          p: { xs: settingsView ? 0 : 2, sm: 3, md: 4 },
           borderRadius: 3,
           boxSizing: "border-box",
         }}
@@ -127,7 +129,10 @@ export default function ChangePasswordForm({
               required
               type={showPassword ? "text" : "password"}
               noColon
-              rules={{ required: "Please enter current password" }}
+              validatePassword
+              rules={{
+                required: "Please enter password",
+              }}
               showPassword
               icon={showPassword ? <VisibilityOffIcon /> : <VisibilityIcon />}
               onIconClick={() => setShowPassword((prev) => !prev)}
@@ -144,8 +149,11 @@ export default function ChangePasswordForm({
               required
               type={showNewPassword ? "text" : "password"}
               noColon
-              rules={{ required: "Please enter new password" }}
+              rules={{
+                required: "Please enter your new password.",
+              }}
               showNewPassword
+              validatePassword
               icon={
                 showNewPassword ? <VisibilityOffIcon /> : <VisibilityIcon />
               }
@@ -164,9 +172,10 @@ export default function ChangePasswordForm({
               noColon
               type={showConfirmPassword ? "text" : "password"}
               rules={{
-                required: "Please confirm password",
+                required: "Please confirm your password.",
                 validate: (value: string) =>
-                  value === newPassword || "Passwords do not match",
+                  value === newPassword ||
+                  "The confirmation password must match the new password.",
               }}
               icon={
                 showConfirmPassword ? <VisibilityOffIcon /> : <VisibilityIcon />
@@ -176,14 +185,19 @@ export default function ChangePasswordForm({
           </Box>
 
           {settingsView ? (
-            <Box sx={{ display: {sm:"block",ms:"flex",lg:"flex"}, justifyContent: "space-between" }}>
+            <Box
+              sx={{
+                display: { sm: "block", ms: "flex", lg: "flex" },
+                justifyContent: "space-between",
+              }}
+            >
               <Button
                 type="submit"
                 variant="contained"
                 sx={{
                   textTransform: "none",
                   backgroundColor: theme.palette.primary.main,
-                  width: { xs: "100%", sm: "auto" }, 
+                  width: { xs: "100%", sm: "auto" },
                   px: 5,
                   py: 1.2,
                   borderRadius: 2.5,
@@ -191,14 +205,13 @@ export default function ChangePasswordForm({
                   "&:hover": {
                     backgroundColor: theme.palette.primary.dark,
                   },
-                  
                 }}
               >
                 Save Changes
               </Button>
               <Box
                 sx={{
-                  display: {xs:"block",md:"block",lg:"flex"},
+                  display: { xs: "block", md: "block", lg: "flex" },
                   justifyContent: "center",
                   alignItems: "center",
                 }}
@@ -207,15 +220,15 @@ export default function ChangePasswordForm({
                   onClick={() => handleForgetPassword()}
                   sx={{
                     color: "primary.main",
-                    border:0,
-                    display:"flex",
-                    justifyContent:'center',
-                    marginTop:{xs:1,md:0,lg:0},
-                    cursor: "pointer", 
-                    userSelect: "none", 
+                    border: 0,
+                    display: "flex",
+                    justifyContent: "center",
+                    marginTop: { xs: 1, md: 0, lg: 0 },
+                    cursor: "pointer",
+                    userSelect: "none",
                     ...theme.typography.body1,
                     "&:hover": {
-                      color: "primary.dark", 
+                      color: "primary.dark",
                       textDecoration: "underline",
                     },
                   }}

@@ -34,7 +34,7 @@ const HeroSection = ({primaryLabel,secondaryLabel,userName}:HeroSectionProp) => 
             </Box>
             <Box sx={{border:0,display:'flex',gap:3,justifyContent:'center',padding:3,flexDirection:{xs:'column', md:'row'}}}>
                 <HeroCards icon={ImportContactsTwoTone} bgColorIcon={theme.palette.runbookStatuses.upcoming.bg} colorIcon={theme.palette.runbookStatuses.upcoming.main} title='Open Runbooks' count={openCount}/>
-                <HeroCards icon={MoreHorizTwoToneIcon}  bgColorIcon={theme.palette.runbookStatuses.active.bg} colorIcon={theme.palette.runbookStatuses.active.main} title='Inprogress Runbook'count={inProgressCount}/>
+                <HeroCards icon={MoreHorizTwoToneIcon}  bgColorIcon={theme.palette.runbookStatuses.active.bg} colorIcon={theme.palette.runbookStatuses.active.main} title='Inprogress Runbooks'count={inProgressCount}/>
                 <HeroCards icon={ImportContactsTwoTone} bgColorIcon={theme.palette.runbookStatuses.completed.bg} colorIcon={theme.palette.runbookStatuses.completed.main} title='Closed Runbooks'count={closedCount}/>
             </Box>
         </Box>  
