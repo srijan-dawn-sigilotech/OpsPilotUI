@@ -1,10 +1,3 @@
-import { axiosClient } from "./axios";
-
-const activitylogApi = () =>
-  axiosClient().create({
-    baseURL: `${axiosClient().defaults.baseURL}/activity-logs`,
-  });
-
-export const getActivitylog = async (runbookId:number) => {
-  return await activitylogApi().get(`/runbook/${runbookId}`);
-}
+import { api } from "./axios";
+export const getActivitylog = (runbookId: number) =>
+  api.get(`activity-logs/runbook/${runbookId}`);

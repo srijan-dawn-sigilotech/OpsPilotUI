@@ -1,8 +1,11 @@
-import { axiosClient } from "./axios";
+import { api } from "./axios";
 
-const gateApi = () => axiosClient().create({
-  baseURL: `${axiosClient().defaults.baseURL}/gates`
-});
+const gate = {
+  post: (url = "", data?: unknown) => api.post(`gate/${url}`, data),
+  get: (url = "", config?: object) => api.get(`gate/${url}`, config),
+  put: (url: string, data?: unknown) => api.put(`gate/${url}`, data),
+  delete: (url: string) => api.delete(`gate/${url}`),
+};
 
 type postRunbookGateType = {
   gateName: string | null,
@@ -18,18 +21,14 @@ type editGateByIdType = {
   stageId: number
 }
 
-export const getAllGates = async (runbookId: number) => {
-  return await gateApi().get("", { params: { runbookId } });
-}
+export const postRunbookGate = (data: postRunbookGateType) =>
+  gate.post("", data);
 
-export const postRunbookGate = async (data: postRunbookGateType) => {
-  return await gateApi().post("", data);
-}
+export const getAllGates = (runbookId: number) =>
+  gate.get("", { params: { runbookId } });
 
-export const editGateById = async (id: number , data: editGateByIdType) => {
-  return await gateApi().put(String(id), data);
-}
+export const editGateById = (id: number , data: editGateByIdType) =>
+  gate.put(`${id}`, data);
 
-export const deleteGateById = async (id: number) => {
-  return await gateApi().delete(String(id));
-}
+export const deleteGateById = (id: number) =>
+  gate.delete(`${id}`);

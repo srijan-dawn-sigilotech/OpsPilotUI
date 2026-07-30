@@ -1,52 +1,40 @@
-import { axiosClient } from "./axios";
+import { api } from "./axios";
 
-const executionApi = () =>
-  axiosClient().create({
-    baseURL: `${axiosClient().defaults.baseURL}/execution`,
-  });
-
+const execution = (url: string, data?: unknown, config?: object) =>
+  api.post(`execution/${url}`, data, config);
 
 type completeGateProp = {
-  status: string,
-  gateId: number
-}
-type blockTaskProp ={
-   taskId: 0,
-   feedback: string
+  status: string;
+  gateId: number;
 }
 
-export const executionStart = async (id: string | number) => {
-  return await executionApi().post(`/${id}/start`);
-};
-
-export const executionStop = async(id: string | number) => {
-  return await executionApi().post(`/${id}/stop`);
+type blockTaskProp = {
+   taskId: 0;
+   feedback: string;
 }
 
-export const startTask = async(taskId: string| number) =>{
-    return await executionApi().post(`/start-task/${taskId}`)
-}
+export const executionStart = (id: string | number) =>
+  execution(`${id}/start`);
 
-export const completeTask = async (data: FormData) => {
-  return await executionApi().post("/complete-task", data, {
-    headers: {
-      "Content-Type": "multipart/form-data",
-    },
+export const executionStop = (id: string | number) =>
+  execution(`${id}/stop`);
+
+export const startTask = (taskId: string | number) =>
+  execution(`start-task/${taskId}`);
+
+export const completeTask = (data: FormData) =>
+  execution("complete-task", data, {
+    headers: { "Content-Type": "multipart/form-data" }
   });
-};
 
-export const completeGate = async (data:completeGateProp) => {
-    return await executionApi().post('/complete-gate',data)
-}
+export const completeGate = (data: completeGateProp) =>
+  execution("complete-gate", data);
 
-export const pauseResumeRunbook = async (runbookId: string|number) => {
-    return await executionApi().post(`/${runbookId}/pause`);
-}
+export const pauseResumeRunbook = (runbookId: string | number) =>
+  execution(`${runbookId}/pause`);
 
-export const blockTask = async (data:blockTaskProp) => {
-    return await executionApi().post('/block-task',data)
-}
+export const blockTask = (data: blockTaskProp) =>
+  execution("block-task", data);
 
-export const executionActiveTaskByID = async (taskid:number)=>{
-  return await executionApi().post(`/activate-task/${taskid}`)
-}
+export const executionActiveTaskByID = (taskId: number) =>
+  execution(`activate-task/${taskId}`);

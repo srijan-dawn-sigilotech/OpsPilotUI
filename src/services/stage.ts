@@ -1,23 +1,24 @@
-import type { CreateStagePayload, UpdateStagePayload } from "../store/runbookStore";
-import { axiosClient } from "./axios";
+import type {
+  CreateStagePayload,
+  UpdateStagePayload,
+} from "../store/runbookStore";
+import { api } from "./axios";
 
-const stageApi = () => axiosClient().create({
-  baseURL: `${axiosClient().defaults.baseURL}/stages`
-});
+const stage = {
+  get: (url = "", config?: object) => api.get(`stages/${url}`, config),
+  post: (url = "", data?: unknown) => api.post(`stages/${url}`, data),
+  put: (url: string, data?: unknown) => api.put(`stages/${url}`, data),
+  delete: (url: string) => api.delete(`stages/${url}`),
+};
 
+export const postRunbookStage = (data: CreateStagePayload) =>
+  stage.post("", data);
 
-export const postRunbookStage = async (data: CreateStagePayload) => {
-  return await stageApi().post("", data);
-}
+export const getAllStage = (runbookId: number) =>
+  stage.get("", { params: { runbookId } });
 
-export const getAllStage = async (runbookId: number) => {
-  return await stageApi().get("", { params: { runbookId } });
-}
+export const editStageById = (id: number, data: UpdateStagePayload) =>
+  stage.put(`${id}`, data);
 
-export const editStageById = async (id: number , data: UpdateStagePayload) => {
-  return await stageApi().put(String(id), data);
-}
-
-export const deleteStageById = async (id: number) => {
-  return await stageApi().delete(String(id));
-}
+export const deleteStageById = (id: number) =>
+  stage.delete(`${id}`);

@@ -1,73 +1,69 @@
-import { axiosClient } from "./axios";
+import { api } from "./axios";
 
-const runbookApi = () => axiosClient().create({
-  baseURL: `${axiosClient().defaults.baseURL}/runbooks`
-});
+const runbook = {
+  get: (url = "", config?: object) => api.get(`runbooks/${url}`, config),
+  post: (url = "", data?: unknown) => api.post(`runbooks/${url}`, data),
+  patch: (url: string, data?: unknown) => api.patch(`runbooks/${url}`, data),
+  put: (url: string, data?: unknown) => api.put(`runbooks/${url}`, data),
+  delete: (url: string) => api.delete(`runbooks/${url}`),
+};
 
-type createRunbookType = {
+type CreateRunbookType = {
   startDate: string | null;
   runbookName: string;
   description: string | null;
-}
+};
 
-type scheduleUpcomingRunbookType = {
-  startDate: string | null,
-  runbookId: number | null
-}
-type editRunbookByIdType = {
+type ScheduleUpcomingRunbookType = {
+  startDate: string | null;
+  runbookId: number | null;
+};
+
+type EditRunbookByIdType = {
   runbookStatus: string;
   runbookName: string;
   description: string;
-}
+};
 
-export const createRunbook = async (data: createRunbookType) => {
-  return await runbookApi().post("", data);
-}
+export const createRunbook = (data: CreateRunbookType) =>
+  runbook.post("", data);
 
-export const getAllRunbooks = async (status?: string) => {
-  return await runbookApi().get("", {
-    params: status ? { status: status.toLowerCase() } : {} });
-}
+export const getAllRunbooks = (status?: string) =>
+  runbook.get("", {
+    params: status ? { status: status.toLowerCase() } : undefined,
+  });
 
-export const scheduleUpcomingRunbook = async (data: scheduleUpcomingRunbookType) => {
-  return await runbookApi().post("/schedule", data);
-}
+export const scheduleUpcomingRunbook =
+  (data: ScheduleUpcomingRunbookType) =>
+    runbook.post("schedule", data);
 
-export const countRunbooksByStatus = async () => {
-  return await runbookApi().get("/status-count");
-}
+export const countRunbooksByStatus = () =>
+  runbook.get("status-count");
 
-export const getRunbookDetailsById=async (id:string|number) => {
-  return await runbookApi().get(`${id}`)
-}
+export const getRunbookDetailsById = (id: string | number) =>
+  runbook.get(`${id}`);
 
-export const getAssignedRunbooks = async (status?: string) =>{
- return await runbookApi().get("/assigned-runbooks", {
-    params: status ? { status: status.toLowerCase() } : {} });
-}
+export const getAssignedRunbooks = (status?: string) =>
+  runbook.get("assigned-runbooks", {
+    params: status ? { status: status.toLowerCase() } : undefined,
+  });
 
-export const publishRunbook = async (runbookId: number) => {
-  return await runbookApi().patch(`${runbookId}/publish`);
-}
-export const getRunbookTemplates = async () => {
-  return await runbookApi().get("/get-templates");
-}
-export const createRunbookTemplate = async (runbookId:number) => {
-  return await runbookApi().patch(`/${runbookId}/create-template`);
-}
+export const publishRunbook = (runbookId: number) =>
+  runbook.patch(`${runbookId}/publish`);
 
+export const getRunbookTemplates = () =>
+  runbook.get("get-templates");
 
-export const useRunbookTemplate = async (runbookId:number) => {
-  return await runbookApi().patch(`/${runbookId}/use-template`);
-}
+export const createRunbookTemplate = (runbookId: number) =>
+  runbook.patch(`${runbookId}/create-template`);
 
-export const editRunbookById = async (runbookId: number , data: editRunbookByIdType) => {
-  return await runbookApi().put(`/${runbookId}`, data);
-}
+export const useRunbookTemplate = (runbookId: number) =>
+  runbook.patch(`${runbookId}/use-template`);
 
-export const deleteRunbookById = async (runbookId: number) => {
-  return await runbookApi().delete(`/${runbookId}`)
-}
+export const editRunbookById = (
+  runbookId: number,
+  data: EditRunbookByIdType,
+) => runbook.put(`${runbookId}`, data);
 
-
-
+export const deleteRunbookById = (runbookId: number) =>
+  runbook.delete(`${runbookId}`);

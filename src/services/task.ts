@@ -1,61 +1,56 @@
-import { axiosClient } from "./axios";
+import { api } from "./axios";
 
-const taskApi = () => axiosClient().create({
-  baseURL: `${axiosClient().defaults.baseURL}/tasks`
-});
-
-type assignUserType = {
-  taskId:number;
-  assigneeId:number
-}
-
-export const postRunbookTask = async (data: FormData) => {
-  return await taskApi().post("", data, {
-    headers: {
-      "Content-Type": "multipart/form-data",
-    },
-  });
+const task = {
+  get: (url = "", config?: object) => api.get(`tasks/${url}`, config),
+  post: (url = "", data?: unknown, config?: object) =>
+    api.post(`tasks/${url}`, data, config),
+  put: (url: string, data?: unknown, config?: object) =>
+    api.put(`tasks/${url}`, data, config),
+  patch: (url: string, data?: unknown) =>
+    api.patch(`tasks/${url}`, data),
+  delete: (url: string) => api.delete(`tasks/${url}`),
 };
 
-export const getAllTask = async (runbookId: number) => {
-  return await taskApi().get("", { params: { runbookId } });
-}
-
-export const getAllTasksInsideAStage = async (runbookId: number, stageId: number) => {
-  return await taskApi().get("", { params: { runbookId, stageId } });
-}
-
-export const getDependencyOptions = async (id: number | undefined) => {
-  return await taskApi().get(`${id}/dependency-options`);
-}
-
-export const getTaskDetailsById = async (id: string | number) => {
-  return await taskApi().get(String(id));
-}
-
-export const editTaskById = async (id: number, data: FormData) => {
-  return await taskApi().put(String(id), data, {
-    headers: {
-      "Content-Type": "multipart/form-data",
-    },
-  });
+type AssignUserType = {
+  taskId: number;
+  assigneeId: number;
 };
 
-export const deleteTaskById = async (id: number) => {
-  return await taskApi().delete(String(id));
-}
+const formDataConfig = {
+  headers: { "Content-Type": "multipart/form-data" },
+};
 
-export const getAllAssignedTasks = async (runbookId: number) => {
-   return await taskApi().get("/my-tasks", { params: { runbookId } });
-}
+export const postRunbookTask = (data: FormData) =>
+  task.post("", data, formDataConfig);
 
-export const getSameDepartment = async (taskId: number) => {
-  return await taskApi().get(`/${taskId}/same-department`)
-}
-export const multipleUserAssign = async (taskId: number) => {
-  return await taskApi().patch(`/${taskId}/multiple-assign`)
-}
+export const getAllTask = (runbookId: number) =>
+  task.get("", { params: { runbookId } });
 
-export const assignUser = async (data:assignUserType ) =>{
-  return await taskApi().patch("/assign-user",data)
-}
+export const getAllTasksInsideAStage = (
+  runbookId: number,
+  stageId: number,
+) => task.get("", { params: { runbookId, stageId } });
+
+export const getDependencyOptions = (id?: number) =>
+  task.get(`${id}/dependency-options`);
+
+export const getTaskDetailsById = (id: string | number) =>
+  task.get(`${id}`);
+
+export const editTaskById = (id: number, data: FormData) =>
+  task.put(`${id}`, data, formDataConfig);
+
+export const deleteTaskById = (id: number) =>
+  task.delete(`${id}`);
+
+export const getAllAssignedTasks = (runbookId: number) =>
+  task.get("my-tasks", { params: { runbookId } });
+
+export const getSameDepartment = (taskId: number) =>
+  task.get(`${taskId}/same-department`);
+
+export const multipleUserAssign = (taskId: number) =>
+  task.patch(`${taskId}/multiple-assign`);
+
+export const assignUser = (data: AssignUserType) =>
+  task.patch("assign-user", data);

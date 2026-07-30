@@ -1,30 +1,27 @@
-import { axiosClient } from "./axios";
+import { api } from "./axios";
 
-type userRegisterType = {
+type UserRegisterType = {
   role: string,
   email: string,
   username: string,
   countryCode?: string,
   phoneNumber?: string,
 }
+
 export type EditUserDetailsPayload = {
   username?: string;
   countryCode?: string;
   phoneNumber?: string;
 }
 
-export const getUsersByCompanyId = async (companyId: string) => {
-  return await axiosClient().get("/users", { params: {companyId} });
-}
+export const getUsersByCompanyId = (companyId: string) =>
+  api.get("users", { params: { companyId } });
 
-export const userRegister = async (data: userRegisterType) => {
-  return await axiosClient().post("auth/register", data);
-}
+export const userRegister = (data: UserRegisterType) =>
+  api.post("auth/register", data);
 
-export const getCommanderRegister = async () => {
-  return await axiosClient().get("/users/commanders")
-}
+export const getCommanderRegister = () =>
+  api.get("users/commanders");
 
-export const editUserDetails =  async (data: EditUserDetailsPayload) => {
-  return await axiosClient().patch("/users", data)
-}
+export const editUserDetails = (data: EditUserDetailsPayload) =>
+  api.patch("users", data);

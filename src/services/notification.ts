@@ -1,34 +1,30 @@
-import { axiosClient } from "./axios";
+import { api } from "./axios";
 
-const notificationApi = () => axiosClient().create({
-  baseURL: `${axiosClient().defaults.baseURL}/notifications`
-});
+const notifications = {
+  get: (url = "", config?: object) => api.get(`notifications/${url}`, config),
+  patch: (url: string, data?: unknown) => api.patch(`notifications/${url}`, data),
+  delete: (url: string) => api.delete(`notifications/${url}`),
+};
 
-interface getUserNotificationType{
-    isRead:boolean,
-    cursor:number|null
+interface GetUserNotificationType {
+  isRead: boolean;
+  cursor: number | null;
 }
 
-export const getUserNotification = async (data:getUserNotificationType)=> {
-    return await notificationApi().get('',{params:data})
-}
+export const getUserNotification = (params: GetUserNotificationType) =>
+  notifications.get("", { params });
 
-export const readAllNotification = async () =>{
-    return await notificationApi().patch('read-all')
-}
+export const readAllNotification = () =>
+  notifications.patch("read-all");
 
-export const readOneNotification = async (id:number) => {
-    return await notificationApi().patch(`${id}/read`)
-}
+export const readOneNotification = (id: number) =>
+  notifications.patch(`${id}/read`);
 
-export const deleteAllNotification = async () => {
-    return await notificationApi().delete('delete-all-read')
-}
+export const deleteAllNotification = () =>
+  notifications.delete("delete-all-read");
 
-export const deleteOneNotification = async(id:number) =>{
-    return await notificationApi().delete(`${id}`)
-}
+export const deleteOneNotification = (id: number) =>
+  notifications.delete(`${id}`);
 
-export const syncUserNotification = async () => {
-    return await notificationApi().get('/sync')
-}
+export const syncUserNotification = () =>
+  notifications.get("sync");
